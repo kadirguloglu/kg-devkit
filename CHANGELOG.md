@@ -4,7 +4,7 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
-## Yayınlanmadı
+## 1.2.0 – 2026-12-04 ([#31](https://github.com/kadirguloglu/kg-devkit/pull/31))
 - **Eklenen:** `kg-devkit-seo:seo-release-reviewer`: web sitesi diff'ini indeksleme gerilemesi (robots/`noindex`, canonical,
   hreflang, sitemap, redirect/durum kodu, render, JSON-LD) için salt-okuma inceler ve `VERDICT` verir. Varsayılan gate onu
   zorunlu kılmaz; profilin `Finish gate` alanı adlandırırsa zorunlu olur.

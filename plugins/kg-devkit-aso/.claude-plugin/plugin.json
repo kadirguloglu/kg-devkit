@@ -1,6 +1,6 @@
 {
   "name": "kg-devkit-aso",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Read-only Apple App Store and Google Play optimization (ASO) agents and the aso-audit skill for Claude Code; project facts come from each repo's Project profile.",
   "author": {
     "name": "Kadir Güloğlu"
