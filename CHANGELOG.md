@@ -4,7 +4,7 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
-## Yayınlanmadı (öneri: patch)
+## 1.0.1 – 2026-12-04 ([#28](https://github.com/kadirguloglu/kg-devkit/pull/28))
 - **Doküman/Altyapı:** Sürüm workflow'u (`bump-version.py`) CHANGELOG'daki ilk `## Yayınlanmadı` başlığını
   `## X.Y.Z – YYYY-MM-DD ([#N](…))` olarak çevirip sürüm commit'ine ekler; böylece sürüm başlıkları artık eksik kalmaz
   (`scripts/test_bump_version.py` CI'da çalışır).
