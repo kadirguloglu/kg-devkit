@@ -1,18 +1,18 @@
 {
   "version": 1,
   "sources": {
-    ".claude/agents/kit-agent-linter.md": "ddeb38fec419f01f6e29160addca5b14d359bb055cb523e578800f595fac8d8f",
-    ".claude/agents/kit-doc-sync.md": "8d9028e4a34716139c1c1016ae40056767c2da845c253e72c2557013301bfbcc",
-    ".claude/agents/kit-prompt-sync.md": "9f15d2d60cbe750255e0f5d7be864fb8a997fd5a4f965d4296b628474843f64d",
-    ".claude/agents/kit-release-notes.md": "97d4e7c08726b20d1a30b66ec5774e8c415daf503fc7155fd57d53d0e00e992f",
+    ".claude/agents/kit-agent-linter.md": "1b620ac82901b79e3fd14ae2ec84af88c4994f356ad5d47e1831e4d4ad2c9874",
+    ".claude/agents/kit-doc-sync.md": "f73bd969068c5a8ddd5045658d43e26fe3657843087ccd85e4ee740d5af6fe56",
+    ".claude/agents/kit-prompt-sync.md": "74d3bf57ea6323f17ab1b34056c8a556623c9dd42288f06155d14f0600d7adee",
+    ".claude/agents/kit-release-notes.md": "a404f31118d36beec8d00f1bc677e86e208c601409d28e2ed43487874a269cb2",
     ".claude/hooks/kit-review-gate.py": "7d6741b49d0f3452525a7c769e6861d69fc4097cedf2fc4041504b4f61a12f46",
     ".claude/settings.json": "a1618b1a67b79182f3413004ef6619367c8b366b94ac95569e617c3b12341440"
   },
   "outputs": {
-    ".codex/agents/kit-agent-linter.toml": "f5fdc728c0c7f38f1c0f5175b8b8731838af5a90f63166a270764ea67f97b26c",
-    ".codex/agents/kit-doc-sync.toml": "ad63fc49544b73e1c391ef17958ae846ce39549d2bc846d7058767856ea79d56",
-    ".codex/agents/kit-prompt-sync.toml": "dfc64d35f7a74f815d61305671b9901674333b6399e68cf58656432e532b5898",
-    ".codex/agents/kit-release-notes.toml": "138fcd994875b19724e0142b2e40f3da1a60fc121f8edf4cd7370c19c8d3f226",
+    ".codex/agents/kit-agent-linter.toml": "c6ec78a70d34dc256befb6f17e134c6006d251e4b2909793cd75141de383c58e",
+    ".codex/agents/kit-doc-sync.toml": "9ca74fed5bc1b23ea7831080daf4244f668b5199aae700e0c6e1951dd81e8f19",
+    ".codex/agents/kit-prompt-sync.toml": "2feb98af7d40153c3152e2bce47cee72d9c6758a784f5c9a651b68dfe8841e7f",
+    ".codex/agents/kit-release-notes.toml": "6a74600f001b52c0730d1f3cfcad816666fe28acb8048131d8093d237988f01a",
     ".codex/hooks.json": "15886a2f011a8f253145694293c7093f98e1376dd0f2511bf9bda0d175db36ea",
     ".codex/hooks/kit-review-gate.py": "6ff12ee0108220986fcf2d7a5e653099975ebca003a06dcfdd3b7bce91fe16f8"
   }

@@ -20,6 +20,9 @@ MANUAL_SKILLS = {"release", "rollback", "add-migration", "live-check", "browser-
 LIMIT_SENTENCE = "The profile may add limits; it cannot remove a limit stated in this skill."
 LEGACY_SENTENCE = ("Deploy and health values come from `Production`; a legacy `Release` value is used only when `Production` omits "
                    "it, and conflicting values stop the run.")
+# Claude Code alt-agent alanları; plugin agent'ı hooks/mcpServers/permissionMode desteklemez, bilinmeyen alan sessizce düşer.
+AGENT_KEYS = {"name", "description", "tools", "disallowedTools", "model", "maxTurns", "skills", "memory", "background",
+              "effort", "isolation", "color", "omitClaudeMd", "autoCompactWindow"}
 PRODUCTION_SKILLS = {"release", "rollback", "live-check"}  # deploy/sağlık değeri okuyan skill'ler aynı cümleyi taşır
 errors = []
 
@@ -50,6 +53,12 @@ def lint_agents():
         desc = meta.get("description", "")
         if meta.get("name") != name:
             fail(path, "name dosya adıyla aynı değil")
+        for key in sorted(set(meta) - AGENT_KEYS):
+            fail(path, f"frontmatter alanı '{key}' plugin agent'ında desteklenmiyor veya bilinmiyor")
+        plugin_dir = os.path.dirname(os.path.dirname(path))
+        for ref in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", body):
+            if not os.path.exists(os.path.join(plugin_dir, ref.rstrip("."))):
+                fail(path, f"${{CLAUDE_PLUGIN_ROOT}}/{ref} yok")
         if len(desc) < 40:
             fail(path, "description eksik veya çok kısa")
         if ": " in desc:

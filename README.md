@@ -66,7 +66,7 @@ agent'ı/skill'i plugin'i ezer. Betikler yalnız sembolik bağ kurar, var olan d
   yetki vermediği için model iş bitiminde kendiliğinden de çağırabilir. Reviewer tetikleme profilin `Finish gate` alanından,
   o yoksa kit'in varsayılan tablosundan (`references/finish-gate-default.md`) gelir.
 - **SEO ekibi (`kg-devkit-seo`):** sekiz salt-okuma web SEO agent'ı ve çok aşamalı audit'ler için `seo-audit` skill'i. `SEO` project profile alanı isteğe bağlıdır; eksik profil çalışmayı engellemez. Ana oturum yalnız ilgili uzmanları seçer, paralel görevleri delege eder ve bulguları backlog'a dönüştürür. ASO app-store listing'lerini, SEO web aramasını kapsar; teknik uygulama mevcut developer agent'larına gider. Kullanım/ayrım ve yetki sınırları için [agent gereksinimleri](docs/agent-requirements.md) ve [SEO rapor sözleşmesi](plugins/kg-devkit-seo/references/seo-report-contract.md).
-  Claude örnekleri: `kg-devkit-seo:seo-technical-specialist` ile tek teknik soruyu yönelt; çok alanlı çalışma için `/kg-devkit-seo:seo-audit` çağır. Codex örneği: agent seçicisinden `seo-data-analyst` rolünü seçip ölçüm export'u ve tarih aralığını ver; çok uzmanlı audit'te ana oturuma yalnız ilgili `seo-*` agent'larını paralel görevlendirmesini söyle. Her iki platformda da SEO agent'ları salt-okumadır; Codex agent tanımları `scripts/build-codex.py` ile üretilir.
+  Claude örnekleri: `kg-devkit-seo:seo-technical-specialist` ile tek teknik soruyu yönelt; çok alanlı çalışma için `/kg-devkit-seo:seo-audit` çağır. Codex örneği: agent seçicisinden `seo-data-analyst` rolünü seçip ölçüm export'u ve tarih aralığını ver; çok uzmanlı audit'te ana oturuma yalnız ilgili `seo-*` agent'larını paralel görevlendirmesini söyle. SEO agent'ları salt-okumadır (Claude'da araç listesi zorlar; Codex'te sınır talimat düzeyindedir, güvence için oturum `-s read-only` başlatılır); Codex agent tanımları `scripts/build-codex.py` ile üretilir.
 - **Kurallar** (`rules/` tek kaynak): `kg-test-discipline`, `kg-documentation-maintenance`, `kg-ops-safety`. Plugin içinde
   `test-discipline`, `docs-maintenance`, `ops-safety` skill'leri olarak gelir (model ilgili dosyalarla çalışırken yükler; Codex'te
   de skill olarak kurulur). İstersen aynı kuralları `~/.claude/rules` altına da bağlayabilirsin (`install-claude-rules.sh`).
@@ -106,7 +106,7 @@ arama haritası çıkarır. `aso-copy-localization-specialist` alan başına kar
 Kapsamlı denetimde ana oturum önce liderden kapsam ve girdi listesi alır, bağımsız uzmanları paralel çağırabilir ve
 hazırlanan taslakları reviewer'a verir. Tek görevde ilgili uzman doğrudan çağrılır. İsteğe bağlı `ASO` profil alanını
 veya çağrıyla paylaşılan kanıtı kullan. Mağaza konsolu çıktıları ve güncel resmî belge bölümleri dosya olarak verilebilir.
-Altı rol de salt-okuma çalışır. ASO incelemesi isteğe bağlıdır ve mevcut mobil kod, QA ve yayın sorumlulukları ilgili ekiplerdedir.
+Altı rol de salt-okuma çalışır (Codex'te talimat düzeyinde). Ortak kanıt, huni, deney ve güvenlik kuralları ile tarihli mağaza gerçekleri [ASO rapor sözleşmesindedir](plugins/kg-devkit-aso/references/aso-report-contract.md). ASO incelemesi isteğe bağlıdır ve mevcut mobil kod, QA ve yayın sorumlulukları ilgili ekiplerdedir.
 
 Claude Code ana oturumundan `kg-devkit-aso:<ad>` adlı alt agent'ı çağırmasını iste. Codex'te `./scripts/install-codex.sh`
 ile kurulumdan sonra ana oturumda yalnız `<ad>` kullan. Örnek istemlerdeki dosya yollarını kendi projene göre değiştir.
@@ -140,12 +140,14 @@ python3 scripts/test_verify_reminder.py   # Stop kancası (doğrulama hatırlatm
 claude plugin validate . && for p in plugins/*; do claude plugin validate "$p"; done
 claude plugin eval plugins/kg-devkit --trust-plugin --allow-tools Bash --runs 1 --no-publish   # davranış testleri (ücretli, elle)
 claude plugin eval plugins/kg-devkit-seo --trust-plugin --runs 1 --no-publish                   # SEO davranış testleri (ücretli, elle)
+claude plugin eval plugins/kg-devkit-aso --trust-plugin --runs 1 --no-publish                   # ASO davranış testleri (ücretli, elle)
 ```
 
 Bu repoyu geliştirirken dört bakım agent'ı kullanılır: `kit-doc-sync`, `kit-agent-linter`, `kit-release-notes`,
 `kit-prompt-sync`. Kaynakları `.claude/agents/`, Codex karşılıkları `.codex/agents/*.toml` altındadır.
 Claude'un `sonnet`/`opus` model adları Codex'e taşınmaz; Codex agent'ları oturumun modelini devralır. İlk üçü
-`read-only`, yalnız iki profil prompt'unu güncelleyebilen `kit-prompt-sync` ise `workspace-write` kullanır.
+`read-only`, yalnız iki profil prompt'unu güncelleyebilen `kit-prompt-sync` ise `workspace-write` taşır; Codex alt-agent'ı
+ana oturumun sandbox'ını devraldığı için bu alan güvence değildir, sınır talimatta korunur.
 Bakım araçları yalnız bu repo içindir; `install-codex.sh` bunları global olarak kurmaz ve tüketici projelerin
 `Project profile` alanlarına yeni bir gereksinim eklenmez.
 

@@ -6,16 +6,16 @@ halidir. Projeye özgü bilgi (komutlar, yollar, cluster adları, kural belgeler
 
 ## Ne nerede
 
-Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü taşır: `kg-devkit` (çekirdek: 15 agent, 9 skill, kancalar), `kg-devkit-aso` (6 ASO agent'ı) ve `kg-devkit-seo` (8 SEO agent'ı, `seo-audit`, SEO rapor sözleşmesi, SEO eval'leri). Bölmenin amacı, ASO/SEO kullanmayan projede sürekli bağlamı azaltmaktır (v0.11.0 tek plugin ~4.006 token; çekirdek ~2.191, ASO ~783, SEO ~1.049). Codex çıktısı (`codex/`) üçünü tek kurulumda birleştirir; agent ve skill adları plugin'ler arasında benzersiz olmalıdır (`build-codex.py` ve `lint_plugin.py` denetler). SEO web arama ekibi ASO listing ekibinden ayrıdır. SEO agent'ları salt-okumadır. `seo-audit` ana oturumda yalnız gereken uzmanları seçen tekrar kullanılabilir akıştır. ASO ve SEO profile alanları isteğe bağlıdır.
+Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü taşır: `kg-devkit` (çekirdek: 15 agent, 9 skill, kancalar), `kg-devkit-aso` (6 ASO agent'ı, ASO rapor sözleşmesi, ASO eval'leri) ve `kg-devkit-seo` (8 SEO agent'ı, `seo-audit`, SEO rapor sözleşmesi, SEO eval'leri). Bölmenin amacı, ASO/SEO kullanmayan projede sürekli bağlamı azaltmaktır (v0.11.0 tek plugin ~4.006 token; çekirdek ~2.191, ASO ~783, SEO ~1.049). Codex çıktısı (`codex/`) üçünü tek kurulumda birleştirir; agent ve skill adları plugin'ler arasında benzersiz olmalıdır (`build-codex.py` ve `lint_plugin.py` denetler). SEO web arama ekibi ASO listing ekibinden ayrıdır. SEO agent'ları salt-okumadır (Codex'te talimat düzeyinde; bkz. Salt-okuma sınırı). `seo-audit` ana oturumda yalnız gereken uzmanları seçen tekrar kullanılabilir akıştır. ASO ve SEO profile alanları isteğe bağlıdır.
 
 
 | Tür | Kaynak | Claude | Codex |
 | --- | --- | --- | --- |
 | Agent (29) | `plugins/kg-devkit/agents/*.md` (15), `plugins/kg-devkit-aso/agents/*.md` (6), `plugins/kg-devkit-seo/agents/*.md` (8) | plugin, `<plugin>:<ad>` | `codex/agents/*.toml` → `~/.codex/agents` |
 | Skill (10) | `plugins/kg-devkit/skills/*/SKILL.md` (6 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills`, `$<ad>` |
-| Ortak referans (3) | `plugins/kg-devkit/references/*.md` (2), `plugins/kg-devkit-seo/references/seo-report-contract.md` | skill'ler `${CLAUDE_PLUGIN_ROOT}/references/...` yoluyla okur | ilgili skill'in `references/` klasörüne kopyalanır |
+| Ortak referans (4) | `plugins/kg-devkit/references/*.md` (2), `plugins/kg-devkit-seo/references/seo-report-contract.md`, `plugins/kg-devkit-aso/references/aso-report-contract.md` | skill'ler ve agent'lar `${CLAUDE_PLUGIN_ROOT}/references/...` yoluyla okur | skill'in `references/` klasörüne kopyalanır; agent'ın andığı SEO/ASO sözleşmesi Codex TOML'unun sonuna eklenir |
 | Kanca (4 betik, 4 olay) | `plugins/kg-devkit/hooks/` | çekirdek plugin ile gelir; sonuç satırı kancası `kg-devkit-aso:`/`kg-devkit-seo:` agent'larını da kapsar | yok |
-| Davranış testi (13 vaka) | `plugins/kg-devkit/evals/` (5), `plugins/kg-devkit-seo/evals/` (8) | `claude plugin eval` (elle) | yok |
+| Davranış testi (15 vaka) | `plugins/kg-devkit/evals/` (5), `plugins/kg-devkit-seo/evals/` (8), `plugins/kg-devkit-aso/evals/` (2) | `claude plugin eval` (elle) | yok |
 | Kural (3) | `rules/*.md` (tek kaynak) | plugin içinde disiplin skill'i olarak; isteğe bağlı `~/.claude/rules` symlink | disiplin skill'leri olarak (`$test-discipline` vb.) |
 | Repo bakım agent'ı (4) | `.claude/agents/*.md` | yalnız bu repoda | `.codex/agents/*.toml`, yalnız bu repoda |
 | Repo bakım kancası | `.claude/settings.json`, `.claude/hooks/kit-review-gate.py` | yerel `Stop` kancası | `.codex/hooks.json`, `.codex/hooks/kit-review-gate.py` |
@@ -33,7 +33,10 @@ olarak kurmaz.
 - **Reviewer çıktısı:** tüm reviewer agent'ları (`database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`, `performance-reviewer`, `observability-reviewer`, `aso-release-reviewer`) raporunda tek `VERDICT: PASS / FAIL / UNCLEAR` satırı verir.
   Profil farklı bir geçti ifadesi isterse onu da yazar. `aso-release-reviewer` mağaza taslağı veya diff'i, değişen varlıkları
   ve varsa ölçüm kanıtını alır. Hüküm için gerekli kanıt eksikse `NEEDS:` ve `VERDICT: UNCLEAR` döner.
-- **Salt-okuma sınırı:** Reviewer, danışman ve scope agent'ları yalnız `Read, Grep, Glob` kullanır (Codex'te `sandbox_mode = "read-only"`).
+- **Salt-okuma sınırı:** Reviewer, danışman ve scope agent'ları Claude'da yalnız `Read, Grep, Glob` kullanır (araç listesi zorlar).
+  Codex TOML'una `sandbox_mode = "read-only"` yazılır ama Codex alt-agent'ı ana oturumun sandbox'ını devralır
+  (codex-cli 0.172.0 deneyi: `workspace-write` oturumunda read-only agent dosya yazdı); orada sınır talimat düzeyindedir,
+  güvence için Codex oturumu `-s read-only` başlatılır.
 - **ASO rolleri:** `aso-lead` kapsamı ve öncelikleri, `aso-search-specialist` arama terimi haritasını ve rakip gözlemlerini,
   `aso-copy-localization-specialist` yerelleştirilmiş metinleri, `aso-creative-specialist` görsel brief ve varyant hipotezlerini,
   `aso-growth-analyst` ölçüm ve deney kararlarını, `aso-release-reviewer` bağımsız listeleme incelemesini yürütür.
@@ -97,9 +100,9 @@ olarak kurmaz.
   ve yazar agent'ların `STATUS` bitiş satırlarını tanımlar. Çağıranın göreceği girdi koşulu agent `description` alanındadır.
 - **Disiplin skill'leri:** `rules/*.md` tek kaynaktır; `build-codex.py` bunlardan `test-discipline`, `docs-maintenance` ve
   `ops-safety` skill'lerini üretir (`--check` eşitliği denetler). Böylece kurallar yalnız plugin kurulumuyla da gelir.
-- **Mekanik lint:** `scripts/lint_plugin.py` agent/skill frontmatter'ını, araç kısıtlarını, zorunlu cümleleri ve skill
-  atıflarını model çağrısı olmadan denetler (CI); yargı gerektiren kontroller `kit-agent-linter`'da kalır.
-- **Davranış testleri:** `plugins/kg-devkit/evals/` ve `plugins/kg-devkit-seo/evals/` altındaki vakalar `claude plugin eval` ile elle koşulur (ücretli model çağrısı).
+- **Mekanik lint:** `scripts/lint_plugin.py` agent/skill frontmatter'ını (bilinmeyen veya plugin'de desteklenmeyen
+  alanlar dahil), araç kısıtlarını, zorunlu cümleleri, skill atıflarını ve `${CLAUDE_PLUGIN_ROOT}/...` yollarını model çağrısı olmadan denetler (CI); yargı gerektiren kontroller `kit-agent-linter`'da kalır.
+- **Davranış testleri:** `plugins/kg-devkit/evals/`, `plugins/kg-devkit-seo/evals/` ve `plugins/kg-devkit-aso/evals/` altındaki vakalar `claude plugin eval` ile elle koşulur (ücretli model çağrısı).
 - **Modeller:** `devops-operator`, `database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer` ve `dependency-supply-chain-reviewer` `model: opus`, diğerleri `sonnet`.
 - **Kit bakım agent'ları:** kaynak `.claude/agents/`, üretilen Codex karşılığı `.codex/agents/` altındadır
   (yalnız bu repoda çalışırken; plugin'e ve `codex/` dağıtımına girmez):
@@ -107,8 +110,8 @@ olarak kurmaz.
   kontrollerin çoğunu `scripts/lint_plugin.py` yapar, agent çıktısını raporlar) ve `kit-release-notes` (sürüm notu ve `[minor]`/`[major]` önerisi; çıktısı `CHANGELOG.md` girdisi olarak kullanılır). Bu üçü salt-okuma
   çalışır, düzeltmeyi ana oturum yapar. `kit-prompt-sync` agent/skill/kanca/kural değişiminde profil gereksinimi değiştiyse prompt içeriğinin tek sahibidir ve yalnız
   `docs/prompts/generate-project-profile.md` ve `docs/prompts/project-readiness-report.md` dosyalarını günceller (`Edit` aracı vardır, başka dosyaya dokunmaz; `Stop` kancası `plugins/kg-devkit*/` altındaki herhangi bir dosya, kural, profil şablonu veya `agent-requirements.md` değişince ister).
-  Codex'te ilk üç agent `sandbox_mode = "read-only"`, `kit-prompt-sync` `workspace-write` kullanır; iki dosyalık
-  yazma sınırı agent talimatında korunur. Claude `tools` listesi Codex araç erişiminin birebir karşılığı değildir.
+  Codex'te ilk üç agent `sandbox_mode = "read-only"`, `kit-prompt-sync` `workspace-write` taşır; alan ana oturumun
+  sandbox'ını geçersiz kılmadığı için iki dosyalık yazma sınırı agent talimatında korunur. Claude `tools` listesi Codex araç erişiminin birebir karşılığı değildir.
   Claude kaynaklarındaki `sonnet`/`opus` model adları korunur; Codex karşılıkları model belirtmez, oturum modelini devralır.
 - **Bakım dönüşümü:** `python3 scripts/sync-claude-codex.py` `.claude` kaynaklarını `.codex` karşılıklarına çevirir;
   `--check` fark varsa başarısız olur, `--watch` bir saniyede bir kontrol eder ve Ctrl+C ile durur.

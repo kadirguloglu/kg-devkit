@@ -1,3 +1,3 @@
 __pycache__/
 *.pyc
-plugins/kg-devkit/evals/results/
+plugins/*/evals/results/
