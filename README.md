@@ -30,8 +30,8 @@ claude plugin install kg-devkit-aso@kg-devkit    # isteğe bağlı: App Store / 
 claude plugin install kg-devkit-seo@kg-devkit    # isteğe bağlı: web SEO ekibi ve `seo-audit`
 ```
 
-Her kurulu plugin'in agent/skill açıklamaları her oturumun bağlamına girer (tahmin: çekirdek ~2.190, ASO ~870, SEO ~1.140
-token). ASO ve SEO plugin'lerini yalnız ihtiyaç duyan projelerde kur; proje kapsamlı kurulum için
+Her kurulu plugin'in agent/skill açıklamaları her oturumun bağlamına girer (2026-12-04 ölçümü: çekirdek ~2.600, ASO ~960,
+SEO ~1.440 token). ASO ve SEO plugin'lerini yalnız ihtiyaç duyan projelerde kur; proje kapsamlı kurulum için
 `claude plugin install <ad>@kg-devkit --scope project`. ASO/SEO plugin'leri tek başına da çalışır; uygulama işini devrettikleri
 developer agent'ları ve sonuç satırı kancası çekirdek plugin'dedir. Üç plugin aynı sürümü taşır.
 
@@ -39,13 +39,14 @@ Codex agent/skill'leri ve genel kurallar için repoyu klonla (isteğe bağlı):
 
 ```bash
 git clone https://github.com/kadirguloglu/kg-devkit ~/kg-devkit && cd ~/kg-devkit
-./scripts/install-codex.sh          # ~/.codex/agents ve ~/.agents/skills altına symlink
+./scripts/install-codex.sh          # agent'lar ~/.codex/agents altına kopya, skill'ler ~/.agents/skills altına symlink
 ./scripts/install-claude-rules.sh   # ~/.claude/rules altına symlink
 ```
 
 Skill'ler `/<plugin>:<ad>`, agent'lar `<plugin>:<ad>` olarak görünür; ör. `kg-devkit:database-reviewer`,
 `kg-devkit-aso:aso-lead`, `/kg-devkit-aso:aso-audit`, `/kg-devkit-seo:seo-audit` (Codex'te skill: `$<ad>`; Codex kurulumu üç ekibin tamamını içerir). Aynı adlı proje
-agent'ı/skill'i plugin'i ezer. Betikler yalnız sembolik bağ kurar, var olan dosyaya dokunmaz; `--uninstall` ile kaldırılır.
+agent'ı/skill'i plugin'i ezer. Betikler kendilerine ait olmayan dosyaya dokunmaz; `--uninstall` ile kaldırılır. Codex sembolik
+bağlı agent TOML'unu yüklemediği için agent'lar kopyalanır: `git pull` sonrası `install-codex.sh`'i yeniden çalıştır.
 
 ## İçerik
 

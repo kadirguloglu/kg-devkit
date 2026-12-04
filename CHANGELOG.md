@@ -4,6 +4,15 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
+## Yayınlanmadı
+- **Düzeltilen:** `install-codex.sh` agent TOML'larını sembolik bağ yerine kopya olarak kurar. Codex (0.172.0) sembolik
+  bağlı agent'ı yüklemiyordu (`agent type is currently not available`); betikle kurulan Codex agent'larının hiçbiri
+  çağrılamıyor, ana oturum genel amaçlı alt-agent'a düşüyordu. Betik bu repoya işaret eden eski bağları kopyaya çevirir;
+  kopyalar `git pull` ile güncellenmez, güncellemeden sonra betiği yeniden çalıştır. Skill'ler bağ olarak kalır.
+- **Doküman/Altyapı:** `docs/analysis/13`'e `aso-audit` canlı denemesi (ASO-1: ekilen 12 sorunun 10'u, doğru uzman
+  sırası), Codex denemesi (K-13) ve gerçek bağlam ölçümü (CTX-1: çekirdek ~2.600, ASO ~960, SEO ~1.440 token;
+  `plugin details` tahmini ~%20 düşük) eklendi; README'deki token rakamları ölçümle güncellendi.
+
 ## 1.2.0 – 2026-12-04 ([#31](https://github.com/kadirguloglu/kg-devkit/pull/31))
 - **Eklenen:** `kg-devkit-seo:seo-release-reviewer`: web sitesi diff'ini indeksleme gerilemesi (robots/`noindex`, canonical,
   hreflang, sitemap, redirect/durum kodu, render, JSON-LD) için salt-okuma inceler ve `VERDICT` verir. Varsayılan gate onu
