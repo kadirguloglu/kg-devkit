@@ -37,7 +37,9 @@ Ardından bulgu olup olmamasına bakmadan ilgili her alanı kullanıcıya sor. D
   doğrulanmış özellikler, analitik olayları, veri dönemi ve mevcut mağaza varlıkları veya kanıt dosyalarının yolları
   (ASO agent'ları okur; kapsam ve kanıt çağrı sırasında da verilebilir)
 - SEO (isteğe bağlı): website URL/domain, iş türü ve framework; birincil/hedef ülkeler ve diller; hedef kitle; önemli landing page'ler; rakipler; organik dönüşüm hedefleri; Analytics/Search Console erişilebilirliği; CMS; sitemap konumu; SEO kısıtları; baseline raporlama dönemi
-- Finish gate: hangi değişiklik hangi bağımsız kontrolü/reviewer'ı zorunlu kılar (tek kaynak); reviewer geçti ifadesi
+- Finish gate: hangi değişiklik hangi bağımsız kontrolü/reviewer'ı zorunlu kılar (tek kaynak); reviewer geçti ifadesi.
+  Web sitesinde robots/meta/canonical/hreflang/sitemap/redirect değişikliği için `kg-devkit-seo:seo-release-reviewer`,
+  mağaza metni/görseli için `kg-devkit-aso:aso-release-reviewer` yalnız burada adlandırılırsa zorunlu olur
   (yazılmazsa kit'in varsayılan gate tablosu kullanılır)
 - Release: changelog dosyası + sürüm kuralı (özellik=minor, düzeltme=patch), commit stili (dil, önek),
   gizli dosya listesi (commit'e girmeyecek)
@@ -67,7 +69,7 @@ Her alan için değeri ve dayanak dosyayı (yol:satır) çıkar:
 - İsteğe bağlı `ASO` alanı için uygulama adını, mağaza bağlantılarını, platform/ülke/dil kapsamını, hedef kullanıcıyı, marka dilini,
   doğrulanmış özellikleri, analitik olaylarını, veri dönemini ve varlık veya kanıt dosyalarının yollarını ara. Ürün belgelerini,
   mağaza taslaklarını ve mevcut raporları kullan.
-- Finish gate: hangi değişiklik hangi bağımsız kontrolü/reviewer'ı gerektirir; reviewer geçti ifadesi (yalnız mevcut belgelerden)
+- Finish gate: hangi değişiklik hangi bağımsız kontrolü/reviewer'ı gerektirir; reviewer geçti ifadesi (yalnız mevcut belgelerden). Projede web sitesi (SEO) veya mağaza listelemesi (ASO) varsa, ilgili değişikliklerde `seo-release-reviewer` / `aso-release-reviewer` zorunlu olsun mu diye sor; adlandırılmazsa zorunlu olmaz
 - Release: changelog + sürüm kuralı, commit stili, commit'e girmeyecek gizli dosyalar (.gitignore ve belgelenmiş dosya listesinden; zaten izlenen/stage edilmiş dosyalar da kapsamdadır)
 - Production: orkestratör/hedef (Kubernetes: context+namespace; değilse host/proje/stack), bulut CLI kimlik komutu, status/deploy/rollback komutları,
   sağlık URL'leri ve beklenen kodlar, iş yükü adları, registry repoları, topoloji sınırları ve güncelleme stratejisi, runbook, secret KONUMLARI.

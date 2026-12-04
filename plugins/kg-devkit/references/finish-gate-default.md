@@ -13,7 +13,9 @@ Evaluate the triggers on the changed paths and the diff, not on the task descrip
 | Nothing above | none (do not call reviewers "to be safe") | n/a |
 
 `performance-reviewer` and `observability-reviewer` are advisory: call them only when the profile's gate names them
-or the user asks.
+or the user asks. The same holds for reviewers of the optional plugins (`kg-devkit-seo:seo-release-reviewer` for
+robots/noindex/canonical/hreflang/sitemap/redirect changes, `kg-devkit-aso:aso-release-reviewer` for store listings):
+this table never requires them, because the plugin may not be installed.
 
 Rules for every gate, profile-defined or default:
 1. Prepare the evidence once as `review-packet.md` (next to this file) describes, then launch all triggered reviewers

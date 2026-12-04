@@ -10,6 +10,7 @@ import os
 import re
 import subprocess
 import sys
+from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGINS = ("kg-devkit", "kg-devkit-aso", "kg-devkit-seo")  # aynı marketplace, aynı sürüm
@@ -24,7 +25,11 @@ LEGACY_SENTENCE = ("Deploy and health values come from `Production`; a legacy `R
 AGENT_KEYS = {"name", "description", "tools", "disallowedTools", "model", "maxTurns", "skills", "memory", "background",
               "effort", "isolation", "color", "omitClaudeMd", "autoCompactWindow"}
 PRODUCTION_SKILLS = {"release", "rollback", "live-check"}  # deploy/sağlık değeri okuyan skill'ler aynı cümleyi taşır
+# Sözleşmelerdeki tarihli mağaza/arama gerçekleri: WARN_DAYS sonra uyarı, MAX_DAYS sonra hata (yeniden doğrula, tarihi güncelle).
+FACTS_WARN_DAYS, FACTS_MAX_DAYS = 90, 180
+FACTS_DATE = re.compile(r"last verified (\d{4}-\d{2}-\d{2})")
 errors = []
+warnings = []
 
 
 def fail(path, message):
@@ -143,6 +148,24 @@ def lint_manifests():
         errors.append(f"plugins/{name}: PLUGINS listesinde yok")
 
 
+def lint_fact_dates(today=None):
+    """Tarihli gerçek tablosu olan her sözleşme bir doğrulama tarihi taşır ve bu tarih bayatlamamıştır."""
+    today = today or date.today()
+    for path in sorted(p for s in SRCS for p in glob.glob(os.path.join(s, "references", "*-contract.md"))):
+        text = open(path, encoding="utf-8").read()
+        found = FACTS_DATE.findall(text)
+        if not found:
+            if "facts" in text.lower():
+                fail(path, "tarihli gerçekler bölümünde 'last verified YYYY-MM-DD' yok")
+            continue
+        age = (today - date.fromisoformat(min(found))).days
+        rel = os.path.relpath(path, ROOT)
+        if age > FACTS_MAX_DAYS:
+            fail(path, f"gerçekler {age} gündür doğrulanmadı (> {FACTS_MAX_DAYS}); resmî kaynaklarla yeniden doğrula ve tarihi güncelle")
+        elif age > FACTS_WARN_DAYS:
+            warnings.append(f"{rel}: gerçekler {age} gündür doğrulanmadı; {FACTS_MAX_DAYS}. günde lint hata verir")
+
+
 def lint_repo():
     tracked = subprocess.run(["git", "-C", ROOT, "ls-files"], capture_output=True, text=True).stdout.split()
     for junk in [p for p in tracked if "__pycache__" in p or p.endswith(".pyc")]:
@@ -153,7 +176,10 @@ if __name__ == "__main__":
     lint_agents()
     lint_skills()
     lint_manifests()
+    lint_fact_dates()
     lint_repo()
+    for warning in warnings:
+        print("uyarı: " + warning)
     if errors:
         sys.exit("lint_plugin: " + str(len(errors)) + " hata\n" + "\n".join(errors))
     print("lint_plugin: agent, skill ve repo kontrolleri geçti")

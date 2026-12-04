@@ -12,12 +12,12 @@
     {
       "name": "kg-devkit-aso",
       "source": "./plugins/kg-devkit-aso",
-      "description": "Read-only Apple App Store and Google Play optimization (ASO) agents; install only in app projects."
+      "description": "Read-only Apple App Store and Google Play optimization (ASO) agents and the aso-audit skill; install only in app projects."
     },
     {
       "name": "kg-devkit-seo",
       "source": "./plugins/kg-devkit-seo",
-      "description": "Read-only web SEO agents and the seo-audit skill; install only in website projects."
+      "description": "Read-only web SEO agents, an indexing-regression reviewer and the seo-audit skill; install only in website projects."
     }
   ],
   "description": "Kadir's personal project-agnostic agents and skills"

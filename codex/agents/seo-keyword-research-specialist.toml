@@ -23,7 +23,8 @@ Use this shared contract for web SEO findings and handoffs. Keep reports proport
 - Source inspection must cite `path:line` when possible. Live observations must cite the URL and supplied observation context/date. Source code does not prove deployed behavior, indexing or rankings.
 - Never invent numeric traffic, impressions, clicks, rank, volume, difficulty, conversion, uplift, or causal impact. State source, period and metric definition for supplied numbers.
 - Findings should include severity, business impact (verified or potential), recommendation, validation method and success metric when applicable. Technical findings should add current/expected behavior, acceptance criteria and implementation handoff.
-- Distinguish `NOT-APPLICABLE` from missing evidence. Specialists may use `STATUS: COMPLETE`, `PARTIAL`, `BLOCKED`; local/international specialist may use `STATUS: NOT-APPLICABLE`.
+- Distinguish `NOT-APPLICABLE` from missing evidence. Specialists may use `STATUS: COMPLETE`, `PARTIAL`, `BLOCKED`; local/international specialist may use `STATUS: NOT-APPLICABLE`. `seo-release-reviewer` reviews a diff and ends with `VERDICT: PASS`, `FAIL` or `UNCLEAR` instead.
+- SEO agents cannot fetch pages. Live evidence comes from the main session (the `seo-audit` skill's evidence-collection guide) or the user; without it, say what is unobserved.
 
 ## Severity and priority
 
