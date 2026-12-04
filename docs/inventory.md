@@ -11,8 +11,8 @@ Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü ta�
 
 | Tür | Kaynak | Claude | Codex |
 | --- | --- | --- | --- |
-| Agent (30) | `plugins/kg-devkit/agents/*.md` (15), `plugins/kg-devkit-aso/agents/*.md` (6), `plugins/kg-devkit-seo/agents/*.md` (9) | plugin, `<plugin>:<ad>` | `codex/agents/*.toml` → `~/.codex/agents` |
-| Skill (11) | `plugins/kg-devkit/skills/*/SKILL.md` (6 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/`, `plugins/kg-devkit-aso/skills/aso-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills`, `$<ad>` |
+| Agent (30) | `plugins/kg-devkit/agents/*.md` (15), `plugins/kg-devkit-aso/agents/*.md` (6), `plugins/kg-devkit-seo/agents/*.md` (9) | plugin, `<plugin>:<ad>` | `codex/agents/*.toml` → `~/.codex/agents` (kopya) |
+| Skill (11) | `plugins/kg-devkit/skills/*/SKILL.md` (6 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/`, `plugins/kg-devkit-aso/skills/aso-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills` (symlink), `$<ad>` |
 | Ortak referans (6) | `plugins/kg-devkit/references/*.md` (2), `plugins/kg-devkit-seo/references/` (`seo-report-contract.md`, `seo-evidence-collection.md`), `plugins/kg-devkit-aso/references/` (`aso-report-contract.md`, `aso-evidence-collection.md`) | skill'ler ve agent'lar `${CLAUDE_PLUGIN_ROOT}/references/...` yoluyla okur | skill'in `references/` klasörüne kopyalanır; agent'ın andığı SEO/ASO sözleşmesi Codex TOML'unun sonuna eklenir |
 | Kanca (4 betik, 4 olay) | `plugins/kg-devkit/hooks/` | çekirdek plugin ile gelir; sonuç satırı kancası `kg-devkit-aso:`/`kg-devkit-seo:` agent'larını da kapsar | yok |
 | Davranış testi (21 vaka) | `plugins/kg-devkit/evals/` (5), `plugins/kg-devkit-seo/evals/` (10), `plugins/kg-devkit-aso/evals/` (6) | `claude plugin eval` (elle) | yok |
