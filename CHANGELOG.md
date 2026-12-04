@@ -1,10 +1,17 @@
 # Değişiklik günlüğü
 
 Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan patch, merge mesajında `[minor]`/`[major]`
-ile seviye seçilir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
+ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
-## Yayınlanmadı (öneri: major)
+## Yayınlanmadı (öneri: patch)
+- **Doküman/Altyapı:** Sürüm workflow'u (`bump-version.py`) CHANGELOG'daki ilk `## Yayınlanmadı` başlığını
+  `## X.Y.Z – YYYY-MM-DD ([#N](…))` olarak çevirip sürüm commit'ine ekler; böylece sürüm başlıkları artık eksik kalmaz
+  (`scripts/test_bump_version.py` CI'da çalışır).
+- **Doküman/Altyapı:** Bu repodaki `kit-review-gate` kancası `plugin.json` dosyalarındaki yalnız sürüm satırı değişikliğini
+  (sürüm botu) değişiklik saymaz.
+
+## 1.0.0 – 2026-12-04 ([#27](https://github.com/kadirguloglu/kg-devkit/pull/27))
 - **Kırıcı:** ASO ve SEO ekipleri ayrı plugin'lere taşındı. `kg-devkit` artık yalnız çekirdeği (15 agent, 9 skill, kancalar)
   içerir; ASO agent'ları `kg-devkit-aso`, SEO agent'ları ile `seo-audit` `kg-devkit-seo` plugin'indedir. Bunları kullananlar
   güncellemeden sonra `claude plugin install kg-devkit-aso@kg-devkit` / `kg-devkit-seo@kg-devkit` ile kurmalıdır. Adlar
