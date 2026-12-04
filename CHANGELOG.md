@@ -4,7 +4,7 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
-## Yayınlanmadı
+## 1.1.0 – 2026-12-04 ([#30](https://github.com/kadirguloglu/kg-devkit/pull/30))
 - **Eklenen:** `plugins/kg-devkit-aso/references/aso-report-contract.md`: altı ASO agent'ının ortak kanıt, huni, deney ve
   güvenlik kuralları ile 2026-12-04'te doğrulanmış Apple/Google Play gerçekleri (Apple anahtar kelime alanı 100 bayt, özel
   ürün sayfaları organik aramada, Play'de "conversion rate" yerine tekil tıklama/CTR). ASO için iki eval vakası.
