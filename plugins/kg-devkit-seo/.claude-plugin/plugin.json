@@ -1,6 +1,6 @@
 {
   "name": "kg-devkit-seo",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Read-only web SEO agents and the seo-audit skill for Claude Code; project facts come from each repo's Project profile.",
   "author": {
     "name": "Kadir Güloğlu"

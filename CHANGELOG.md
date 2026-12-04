@@ -4,7 +4,7 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
-## Yayınlanmadı
+## 1.0.2 – 2026-12-04 ([#29](https://github.com/kadirguloglu/kg-devkit/pull/29))
 - **Eklenen:** `verify-change` hatırlatma kancası (`hooks/verify_reminder.py`, Stop). Ana oturum git deposundaki dosyaları
   değiştirip son `verify-change` çalıştırmasından sonra durursa, model ya `verify-change`'i çalıştırır ya da neden
   atlandığını tek satırla söyler; aynı düzenlemeler için bir kez. Gerekçe: skill denemelerde ve gerçek transkriptlerde
