@@ -50,8 +50,6 @@ agent'ı/skill'i plugin'i ezer. Betikler yalnız sembolik bağ kurar, var olan d
   `seo-ai-search-specialist`, `seo-local-international-specialist`. Riskli işler için `devops-operator`, `database-reviewer`,
   `tenant-security-reviewer`, `api-contract-reviewer` ve `dependency-supply-chain-reviewer` `opus`, diğerleri `sonnet` modelini kullanır. `tenant-security-reviewer` ve `scope-advisor`
   çok kiracılı projeler içindir (tek müşterili projede `scope-advisor` `NOT-APPLICABLE` döner). Ayrıntı: [agent gereksinimleri](docs/agent-requirements.md).
-  `tenant-security-reviewer`, `api-contract-reviewer` ve `dependency-supply-chain-reviewer` `opus`, diğerleri `sonnet` modelini kullanır. `tenant-security-reviewer` ve `scope-advisor`
-  çok kiracılı projeler içindir (tek müşterili projede `scope-advisor` `NOT-APPLICABLE` döner). Ayrıntı: [agent gereksinimleri](docs/agent-requirements.md).
 - **Skill'ler:** yalnız açıkça çağrılanlar `browser-test`, `add-migration`, `release`, `rollback`, `live-check`; `verify-change`
   yetki vermediği için model iş bitiminde kendiliğinden de çağırabilir. Reviewer tetikleme profilin `Finish gate` alanından,
   o yoksa kit'in varsayılan tablosundan (`references/finish-gate-default.md`) gelir.
@@ -117,6 +115,7 @@ python3 scripts/build-codex.py --check    # üretilen dosyaların güncelliğini
 python3 scripts/test_guard_infra.py       # kanca testleri (kurallar, uçtan uca, süre sınırı, çalışma kaydı, sonuç satırı)
 python3 scripts/lint_plugin.py            # agent/skill mekanik kuralları
 python3 scripts/test_sync_claude_codex.py # bakım dönüşümü ve kanca testleri
+python3 scripts/test_kit_review_gate.py   # repo bakım kancası (oturum ve pull/merge davranışı)
 claude plugin validate . && claude plugin validate plugins/kg-devkit
 claude plugin eval plugins/kg-devkit --trust-plugin --allow-tools Bash --runs 1 --no-publish   # davranış testleri (ücretli, elle)
 ```

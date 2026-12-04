@@ -5,10 +5,28 @@ ile seviye seçilir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
 ## Yayınlanmadı (öneri: minor)
-- **Eklenen:** Apple App Store ve Google Play için altı salt-okuma ASO agent'ı (kapsam, arama, yerelleştirme, kreatif, büyüme analizi ve bağımsız mağaza incelemesi) ve Codex karşılıkları.
+- **Değişen:** `seo-audit` birden fazla dil veya bölge hedefleyen sitede `seo-local-international-specialist`'i seçer.
+  `seo-lead` yalnız büyük kapsamda (çok sayfa/pazar, çelişen bulgular, başkalarının uygulayacağı yol haritası) istenir;
+  küçük sitede birleştirmeyi ana oturum yapar ve bunu raporda söyler. Gerekçe: iki canlı denemede (`docs/analysis/13`, SEO-1/SEO-2)
+  ana oturum zaten böyle davrandı ve çok dilli sitede uluslararası uzmanı atladı.
+- **Doküman/Altyapı:** Bu repodaki `kit-review-gate` Stop kancası, yeni oturumda yalnız pull/merge ile gelen (zaten bir uzak dalda
+  bulunan) commit'ler için bakım agent'larını yeniden istemez; aynı oturumda atılan ve push edilmemiş commit'ler yine istenir.
+  `scripts/test_kit_review_gate.py` (8 test) CI'da çalışır. Plugin kullanıcısını etkilemez.
+- **Doküman/Altyapı:** `docs/analysis/13` SEO deneyleri ve v0.11.0 bağlam ölçümüyle (~4.006 token) güncellendi; README'de
+  yinelenen model satırı kaldırıldı; eksik 0.10.0–0.11.0 günlük başlıkları eklendi.
+
+## 0.11.0 – 2026-11-20 ([#26](https://github.com/kadirguloglu/kg-devkit/pull/26))
 - **Eklenen:** Sekiz salt-okuma web SEO agent'ı (`seo-lead` ve yedi uzman), çok aşamalı denetimler için `seo-audit` skill'i ve ortak SEO rapor sözleşmesi. Kanıt, belirsizlik, öncelik, handoff, SEO/ASO ayrımı ve developer handoff'u belgelenmiştir.
-- **Eklenen:** İsteğe bağlı `ASO` ve `SEO` project profile alanları; ikisi de profilde bulunmasa da çalışma eldeki kanıtla sürer. SEO için sekiz davranış eval vakası ve senaryo kapsama haritası.
-- **Doküman/Altyapı:** README, agent gereksinimleri, inventory ve iki profile prompt'u ASO/SEO takımları için güncellendi; Codex çıktısı üretim script'iyle oluşturulur.
+- **Eklenen:** İsteğe bağlı `SEO` project profile alanı; profilde bulunmasa da çalışma eldeki kanıtla sürer. SEO için sekiz davranış eval vakası ve senaryo kapsama haritası.
+- **Doküman/Altyapı:** README, agent gereksinimleri, inventory ve iki profile prompt'u SEO takımı için güncellendi; Codex çıktısı üretim script'iyle oluşturulur.
+
+## 0.10.1 – 2026-11-20 ([#25](https://github.com/kadirguloglu/kg-devkit/pull/25))
+- **Doküman/Altyapı:** Profil prompt'ları projeden çıkarılan bulguları yazmadan önce kullanıcıya doğrulatır.
+
+## 0.10.0 – 2026-11-20 ([#24](https://github.com/kadirguloglu/kg-devkit/pull/24))
+- **Eklenen:** Apple App Store ve Google Play için altı salt-okuma ASO agent'ı (kapsam, arama, yerelleştirme, kreatif, büyüme analizi ve bağımsız mağaza incelemesi) ve Codex karşılıkları.
+- **Eklenen:** İsteğe bağlı `ASO` project profile alanı; profilde bulunmasa da çalışma eldeki kanıtla sürer.
+- **Doküman/Altyapı:** README, agent gereksinimleri, inventory ve iki profile prompt'u ASO takımı için güncellendi.
 
 ## 0.9.0 – 2026-11-11 ([#22](https://github.com/kadirguloglu/kg-devkit/pull/22))
 - **Değişen:** Güvenlik kancası (`guard-infra.py`) yeniden yazıldı: komutu belirteçlere ayırır. Artık onaya düşenler:

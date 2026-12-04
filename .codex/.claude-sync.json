@@ -5,7 +5,7 @@
     ".claude/agents/kit-doc-sync.md": "662464b3a4a63c63af8995aeb151af21d1b13e160e1b44c3fd99487962a737f4",
     ".claude/agents/kit-prompt-sync.md": "f7d9374a70c1662e0bfd0a70a9e90e708cb5f2fed5c20ab6988fd614d1f924ce",
     ".claude/agents/kit-release-notes.md": "97d4e7c08726b20d1a30b66ec5774e8c415daf503fc7155fd57d53d0e00e992f",
-    ".claude/hooks/kit-review-gate.py": "8fb0f33403a355d1b26a3eea06e4ec6da2657f00fca3a621d2b84634d7d7f2e8",
+    ".claude/hooks/kit-review-gate.py": "0e42bbc4e0ab2a1b79acddc5a3f12d96295cf6e2f283c223d652240bf708b526",
     ".claude/settings.json": "a1618b1a67b79182f3413004ef6619367c8b366b94ac95569e617c3b12341440"
   },
   "outputs": {
@@ -14,6 +14,6 @@
     ".codex/agents/kit-prompt-sync.toml": "c52c2c5066ae9ac48d5d438ed2449569f49a2f1474bec69c929c27da0900802b",
     ".codex/agents/kit-release-notes.toml": "138fcd994875b19724e0142b2e40f3da1a60fc121f8edf4cd7370c19c8d3f226",
     ".codex/hooks.json": "15886a2f011a8f253145694293c7093f98e1376dd0f2511bf9bda0d175db36ea",
-    ".codex/hooks/kit-review-gate.py": "cd907b29a4e87ea93cde71eddbcc2d282a316e9b1f4b997deedde81957f1c885"
+    ".codex/hooks/kit-review-gate.py": "9a428d3229165905283dd7529fcd96441c4eb327988276a551dc6a0673f03082"
   }
 }

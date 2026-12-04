@@ -44,7 +44,7 @@ Apple veya Google belge bölümlerini iletebilir. ASO uzmanları gözlem, hipote
 Ana oturum uzman seçimini, paralel çağrıları ve bulguların ilgili ekibe devrini yürütür. Bu roller mağaza içeriği yayımlamaz,
 konsola yazmaz, canlı deney başlatmaz ve reklam harcaması yapmaz. Mobil kod, QA ve yayın kontrolleri ilgili ekibin sorumluluğundadır.
 
-`seo-audit`, birden çok SEO uzmanlığı gerektiren audit'leri ana oturumda kapsamlar ve konsolide eder; dar teknik soru/içerik brief'i için gerekmez. Gerçek agent delegasyonunu yalnız ana oturum yapar. `seo-audit` salt-okuma ve yetki vermez.
+`seo-audit`, birden çok SEO uzmanlığı gerektiren audit'leri ana oturumda kapsamlar ve konsolide eder; dar teknik soru/içerik brief'i için gerekmez. Birden fazla dil veya bölge hedefleyen sitede `seo-local-international-specialist` seçilir. `seo-lead` büyük kapsamda (çok sayfa/pazar, çelişen bulgular, başkalarının uygulayacağı yol haritası) planlar ve birleştirir; küçük sitede birleştirmeyi ana oturum yapabilir ve bunu raporda söyler. Gerçek agent delegasyonunu yalnız ana oturum yapar. `seo-audit` salt-okuma ve yetki vermez.
 
 ## Skill'ler
 
