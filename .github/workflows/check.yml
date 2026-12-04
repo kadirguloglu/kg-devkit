@@ -26,6 +26,8 @@ jobs:
         run: python3 scripts/test_kit_review_gate.py
       - name: Plugin kancaları (kurallar, uçtan uca, süre sınırı)
         run: python3 scripts/test_guard_infra.py
+      - name: Doğrulama hatırlatma kancası (verify-change)
+        run: python3 scripts/test_verify_reminder.py
       - name: Agent ve skill mekanik kuralları
         run: python3 scripts/lint_plugin.py
       - name: Betik sözdizimi

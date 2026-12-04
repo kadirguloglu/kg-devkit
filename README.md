@@ -89,6 +89,10 @@ agent'ı/skill'i plugin'i ezer. Betikler yalnız sembolik bağ kurar, var olan d
 - **Sonuç satırı zorlaması** (yalnız Claude): `hooks/require_outcome.py`, bir reviewer raporunu `VERDICT:` satırı olmadan veya bir
   yazar agent `STATUS:` satırı olmadan bitirirse agent'ı bir kez geri çevirip satırı ister (ikinci durmada karışmaz; satırın
   değerini denetlemez). Kapatmak için `KG_REQUIRE_OUTCOME=off`.
+- **Doğrulama hatırlatması** (yalnız Claude): `hooks/verify_reminder.py` (Stop), ana oturum git deposundaki dosyaları
+  `Edit`/`Write`/`MultiEdit`/`NotebookEdit` ile değiştirip son `verify-change` çalıştırmasından sonra durursa modelden ya
+  `verify-change`'i çalıştırmasını ya da neden çalıştırmadığını tek satırla söylemesini bir kez ister; aynı düzenlemeler için
+  tekrarlamaz. Bash ile yapılan değişiklikleri ve alt-agent düzenlemelerini görmez. Kapatmak için `KG_VERIFY_REMINDER=off`.
 
 ## App Store ve Google Play optimizasyonu
 
@@ -132,6 +136,7 @@ python3 scripts/lint_plugin.py            # agent/skill mekanik kuralları
 python3 scripts/test_sync_claude_codex.py # bakım dönüşümü ve kanca testleri
 python3 scripts/test_kit_review_gate.py   # repo bakım kancası (oturum ve pull/merge davranışı)
 python3 scripts/test_bump_version.py      # sürüm betiği (ortak sürüm, CHANGELOG başlığı)
+python3 scripts/test_verify_reminder.py   # Stop kancası (doğrulama hatırlatması)
 claude plugin validate . && for p in plugins/*; do claude plugin validate "$p"; done
 claude plugin eval plugins/kg-devkit --trust-plugin --allow-tools Bash --runs 1 --no-publish   # davranış testleri (ücretli, elle)
 claude plugin eval plugins/kg-devkit-seo --trust-plugin --runs 1 --no-publish                   # SEO davranış testleri (ücretli, elle)

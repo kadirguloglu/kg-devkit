@@ -14,7 +14,7 @@ Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü ta�
 | Agent (29) | `plugins/kg-devkit/agents/*.md` (15), `plugins/kg-devkit-aso/agents/*.md` (6), `plugins/kg-devkit-seo/agents/*.md` (8) | plugin, `<plugin>:<ad>` | `codex/agents/*.toml` → `~/.codex/agents` |
 | Skill (10) | `plugins/kg-devkit/skills/*/SKILL.md` (6 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills`, `$<ad>` |
 | Ortak referans (3) | `plugins/kg-devkit/references/*.md` (2), `plugins/kg-devkit-seo/references/seo-report-contract.md` | skill'ler `${CLAUDE_PLUGIN_ROOT}/references/...` yoluyla okur | ilgili skill'in `references/` klasörüne kopyalanır |
-| Kanca (3 betik, 3 olay) | `plugins/kg-devkit/hooks/` | çekirdek plugin ile gelir; sonuç satırı kancası `kg-devkit-aso:`/`kg-devkit-seo:` agent'larını da kapsar | yok |
+| Kanca (4 betik, 4 olay) | `plugins/kg-devkit/hooks/` | çekirdek plugin ile gelir; sonuç satırı kancası `kg-devkit-aso:`/`kg-devkit-seo:` agent'larını da kapsar | yok |
 | Davranış testi (13 vaka) | `plugins/kg-devkit/evals/` (5), `plugins/kg-devkit-seo/evals/` (8) | `claude plugin eval` (elle) | yok |
 | Kural (3) | `rules/*.md` (tek kaynak) | plugin içinde disiplin skill'i olarak; isteğe bağlı `~/.claude/rules` symlink | disiplin skill'leri olarak (`$test-discipline` vb.) |
 | Repo bakım agent'ı (4) | `.claude/agents/*.md` | yalnız bu repoda | `.codex/agents/*.toml`, yalnız bu repoda |
@@ -84,6 +84,13 @@ olarak kurmaz.
   tarayıcı testçisi raporunda `STATUS:` satırı yoksa `decision: block` ile bir kez hatırlatır. Döngü olmaz: ikinci durmada
   `stop_hook_active` gelir ve kanca karışmaz. Yalnız satırın varlığını zorlar; danışman agent'lara (architect, scope-advisor) ve
   kit'in üç plugin'i (`kg-devkit`, `kg-devkit-aso`, `kg-devkit-seo`) dışındaki agent'lara dokunmaz. Yazar agent listesi testte agent dosyalarıyla eşitlenir. `KG_REQUIRE_OUTCOME=off` kapatır.
+- **Doğrulama hatırlatma kancası:** `hooks/verify_reminder.py` (Stop, eşzamanlı) transkripti okur; son `verify-change`
+  çağrısından (Skill aracı veya `/…verify-change` komutu) sonra proje dizini içinde ana oturumun `Edit`/`Write`/`MultiEdit`/
+  `NotebookEdit` düzenlemesi varsa `decision: block` ile bir kez hatırlatır. Son düzenlemenin kimliği
+  `${CLAUDE_PLUGIN_DATA}/verify-reminder.json` dosyasında oturum başına tutulur; aynı düzenlemeler için tekrarlamaz,
+  `stop_hook_active` gelince karışmaz. Git deposu dışında, Bash ile yapılan değişikliklerde ve alt-agent düzenlemelerinde
+  çalışmaz. Gerekçe: `verify-change` denemelerde ve gerçek transkriptlerde kendiliğinden çağrılmadı (`docs/analysis/13`, S-02).
+  Testler: `python3 scripts/test_verify_reminder.py` (CI'da çalışır). `KG_VERIFY_REMINDER=off` kapatır.
 - **Varsayılan gate ve devir sözleşmesi:** `references/finish-gate-default.md` profilde `Finish gate` yokken hangi değişikliğin
   hangi reviewer'ı gerektirdiğini verir (profil gate'i her zaman önceliklidir); `release`, `verify-change` ve `add-migration`
   ona düşer. `references/review-packet.md` reviewer'a verilecek kanıtı (diff dosya yoluyla, tek paket, reviewer'lar aynı turda)
@@ -127,8 +134,10 @@ olarak kurmaz.
 - `frontend-browser-tester` gerçek Chrome oturumunda denenmedi.
 - Etkileşimli oturumda `bypassPermissions` modunda kancanın `ask` kararının davranışı ve Windows'ta `python` yedeği sınanmadı.
 - `verify-change` model tarafından çağrılabilir, ancak denemelerde model iş bitiminde onu kendiliğinden çağırmadı; pratikte
-  hâlâ çoğunlukla kullanıcı komutuyla çalışır.
-- Eval vakalarından kabuk gerektiren ikisi sandbox arka ucu (Linux'ta `bubblewrap` + `socat`) olmayan makinede koşmaz.
+  hâlâ çoğunlukla kullanıcı komutuyla çalışır. Claude'da `hooks/verify_reminder.py` bunu düzenleme sonrası bir kez
+  hatırlatarak telafi eder (Bash değişiklikleri ve alt-agent düzenlemeleri hariç); Codex'te yoktur.
+- Eval vakalarından kabuk gerektiren ikisi sandbox arka ucu olmayan makinede koşmaz (Linux'ta `bubblewrap` + `socat` gerekir;
+  macOS'ta yerleşik sandbox yeterlidir, 2026-12-04'te orada koşulup geçti).
 - `release`, `rollback`, `live-check`, `add-migration` canlı bir ortamda uçtan uca çalıştırılmadı; yalnız talimat düzeyinde gözden geçirildi.
 - Yerel `.codex/agents/` keşfi ve `Stop` kancası desteği istemciye bağlıdır. Eski veya bu özellikleri
   sunmayan istemcilerde üretilen dosyalar aynı çalışma davranışını garanti etmez; hook güveni ayrıca gereklidir.

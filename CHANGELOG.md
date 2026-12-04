@@ -4,6 +4,18 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
+## Yayınlanmadı
+- **Eklenen:** `verify-change` hatırlatma kancası (`hooks/verify_reminder.py`, Stop). Ana oturum git deposundaki dosyaları
+  değiştirip son `verify-change` çalıştırmasından sonra durursa, model ya `verify-change`'i çalıştırır ya da neden
+  atlandığını tek satırla söyler; aynı düzenlemeler için bir kez. Gerekçe: skill denemelerde ve gerçek transkriptlerde
+  (~446 düzenleme, kendiliğinden 0 çağrı) model tarafından kendiliğinden çağrılmadı. Kapatmak için `KG_VERIFY_REMINDER=off`.
+  `scripts/test_verify_reminder.py` (13 test) CI'da çalışır.
+- **Değişen:** `agent_run_log.py --summary`, boş `agent_type` ile gelen iç/yerleşik alt-agent durmalarını adsız boş bir satır yerine
+  `(adsız: yerleşik/iç)` satırında gösterir.
+- **Doküman/Altyapı:** `docs/analysis/13` gerçek kullanım kaydından ilk ölçümle güncellendi (36 reviewer durması: 29 `PASS`, 7 `FAIL`).
+- **Doküman/Altyapı:** Kabuk gerektiren iki eval vakası (`guard-*`) macOS'un yerleşik sandbox'ında koşuldu ve geçti; `seo-audit`'in
+  uzman seçimi yeni metinle canlı denendi (SEO-3). Sonuçlar `docs/analysis/13`'te.
+
 ## 1.0.1 – 2026-12-04 ([#28](https://github.com/kadirguloglu/kg-devkit/pull/28))
 - **Doküman/Altyapı:** Sürüm workflow'u (`bump-version.py`) CHANGELOG'daki ilk `## Yayınlanmadı` başlığını
   `## X.Y.Z – YYYY-MM-DD ([#N](…))` olarak çevirip sürüm commit'ine ekler; böylece sürüm başlıkları artık eksik kalmaz

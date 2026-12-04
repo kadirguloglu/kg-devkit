@@ -70,7 +70,7 @@ Olasılık/etki sütunları **nitel tahmindir**.
 | Test gereksinimi tespiti | Agent/skill işi | Yargı gerektirir; `verify-change` adım 3 |
 | Büyük dosyanın bağlama alınmasını engelleme | Ekleme | `Read` kancası her okumada süreç başlatır; eşik projeye göre değişir; agent metinleri zaten "read only the relevant section" der |
 | Secret'ın commit'e girmesi | **Ekle (P2), mevcut kancaya** | `git add/commit` sırasında `.env*`/secret manifest yolu → `ask`. `release:23-24` bugün yalnız metinle koruyor. Yanlış pozitif riski: `.env.example` → muaf tut |
-| Görev sonu doğrulama (`Stop` kancası) | Ekleme (şimdilik) | Her durmada tetiklenir, döngü riski; önce `verify-change`'in model tarafından çağrılmasının etkisi ölçülsün |
+| Görev sonu doğrulama (`Stop` kancası) | Ekleme (şimdilik) → **Eklendi (hatırlatma olarak)** | Her durmada tetiklenir, döngü riski; önce `verify-change`'in model tarafından çağrılmasının etkisi ölçülsün. Ölçüldü: kendiliğinden çağrılmadı ([13](13-implementation-status.md) §5 madde 1). `hooks/verify_reminder.py` doğrulamayı kendisi koşmaz; yalnız düzenleme sonrası bir kez hatırlatır, `stop_hook_active` ve durum dosyasıyla döngüyü önler |
 | Hatalı komut sınıflandırma (`PostToolUseFailure`) | Ekleme | Fayda belirsiz; ölçüm verisi yok |
 | Agent sonuç kaydı | **Ekle (P2)** | Sıfır token, eşzamansız, yalnız meta veri |
 

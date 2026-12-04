@@ -378,7 +378,9 @@ def test_run_log():
         assert len(rows) == 3 and "GIZLI" not in text
         # aynı agent iki kez durursa (sonuç satırı hatırlatması) özet tek çalışma sayar ve son sonucu alır
         run(RUNLOG, {**base, "hook_event_name": "SubagentStop", "last_assistant_message": "VERDICT: FAIL"}, [tmp])
+        run(RUNLOG, {"session_id": "s1", "agent_id": "a3", "agent_type": "", "hook_event_name": "SubagentStop"}, [tmp])
         out = subprocess.run([sys.executable, "-B", RUNLOG, "--summary", tmp], capture_output=True, text=True).stdout
+        assert any(row.startswith("(adsız: yerleşik/iç)") for row in out.splitlines()), out
         line = next(row for row in out.splitlines() if "database-reviewer" in row)
         assert " 1 " in line and "VERDICT:FAIL" in line and "VERDICT:PASS" not in line, line
         assert rows[1]["outcome"] == "VERDICT:PASS" and rows[2]["outcome"] == "STATUS:PARTIAL" and "outcome" not in rows[0]
