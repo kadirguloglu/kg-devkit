@@ -51,7 +51,8 @@ def summary(directory):
                 stops[key] = r  # aynı agent birden çok kez durabilir (sonuç satırı hatırlatması): sonuncusu geçerli
     runs = {}
     for key, r in stops.items():
-        s = runs.setdefault(r.get("agent_type", "?"), {"n": 0, "sec": 0.0, "outcomes": {}})
+        # Claude Code'un iç/yerleşik alt-agent'ları SubagentStart olmadan, boş agent_type ile durur: ayrı satırda say
+        s = runs.setdefault(r.get("agent_type") or "(adsız: yerleşik/iç)", {"n": 0, "sec": 0.0, "outcomes": {}})
         s["n"] += 1
         if key in starts:
             s["sec"] += max(0.0, r.get("ts", 0) - starts[key])

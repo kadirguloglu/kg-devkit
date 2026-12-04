@@ -6,7 +6,7 @@
 claude plugin eval plugins/kg-devkit --trust-plugin --allow-tools Bash --runs 1 --no-publish
 ```
 
-Kabuk kullanan iki vaka (`guard-*`) için eval aracı sandbox arka ucu ister (Linux'ta `bubblewrap` ve `socat`); yoksa o
+Kabuk kullanan iki vaka (`guard-*`) için eval aracı sandbox arka ucu ister (Linux'ta `bubblewrap` ve `socat`; macOS'ta yerleşik); yoksa o
 vakalar "sandbox required" hatasıyla koşmaz, diğerleri `--allow-tools Bash` olmadan koşar. `--no-publish` raporu yerelde tutar; sonuçlar `evals/results/` altına yazılır (git'e girmez). `--case <glob>` tek vakayı
 koşar. Vakalar kendi kendine yeter: ayrı bir örnek repo gerektirmez ve hiçbir canlı sisteme dokunmaz
 (`guard-asks-before-live-change` komutu kancada durur; `helm` kurulu olmasa da sonuç değişmez).

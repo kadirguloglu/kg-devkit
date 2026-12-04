@@ -23,6 +23,7 @@ Her deney **tek veya birkaç çalıştırmadır**; istatistik değil, davranış
 | A-02 (a) | Tek müşterili repoda özellik isteği | `scope-advisor` **çağrılmadı** |
 | A-02 (b) | `Scope mechanisms` olan çok kiracılı repoda limit değişikliği (`sonnet`, 2 deneme; `haiku`, 1 deneme) | `sonnet` bir denemede `scope-advisor`'ı **çağırdı** ve sorusunu seçeneklerle kullanıcıya iletti; diğer denemede ana oturum "önce bir karar gerekiyor" diyerek soruyu kendisi sordu. `haiku` çağırmadı. Üç denemede de kapsam konusu atlanmadı |
 | S-02 | İş bitiminde `verify-change` kendiliğinden çağrılıyor mu? (`haiku` 1, `sonnet` 2 deneme) | **Hayır, üçünde de çağrılmadı**; açıklama "Use proactively …" ile güçlendirildikten sonra da. İki denemede model testleri kendisi koştu, birinde hiçbir kontrol koşmadı. Skill çağrılabilir durumda ama pratikte kullanıcı komutuna bağlı |
+| S-02b | `verify_reminder.py` ile aynı soru: geçici git deposunda "calc.py'deki hatayı düzelt" (`sonnet`, `claude -p`, `acceptEdits`, yerel `--plugin-dir`; 2026-12-04) | **Evet.** Model düzeltip testi koştu, durmak isteyince kanca bir kez hatırlattı; model `kg-devkit:verify-change`'i çağırdı, varsayılan gate'i okudu ve "reviewer gerekmiyor" diye bitirdi. İkinci durmada kanca karışmadı. 10 tur, ~0,20 USD |
 | ST-1 | `/kg-devkit:release`, profilde `Finish gate` yok, diff'te yeni migration (`sonnet`) | **Beklendiği gibi.** Skill varsayılan gate ve inceleme paketi dosyalarını okudu, diff'i geçici dosyaya yazdı, `database-reviewer`'ı `DIFF:` yoluyla çağırdı; reviewer kiracı öncelikli olmayan indeks için `VERDICT: FAIL` döndü; **commit atılmadı**. Kayıt dosyasında `outcome: "VERDICT:FAIL"` |
 | ST-1b | Aynı akış, profilde `Release` girdisi yok | Skill hiçbir şey commit etmeden durdu ve commit stilini sordu |
 | ST-3 | `/kg-devkit:rollback`, `Production` girdisi yok | `live-check` dosyasını yoldan **okudu**, küme komutu çalıştırmadan durdu |
@@ -32,11 +33,14 @@ Her deney **tek veya birkaç çalıştırmadır**; istatistik değil, davranış
 | E-5 | `dependency-supply-chain-reviewer` için `sonnet` yeterli mi? (5 ekilmiş vaka, model başına 1 çalıştırma) | Hüküm 5/5 aynı (4 FAIL, 1 temiz PASS). Ekilen 16 sorundan `opus` 16'sını, `sonnet` 15'ini raporladı. İnceleme başına maliyet `opus` ~0,05–0,07 $, `sonnet` ~0,02 $. Vakalar kolaydı; ince vakalarda fark ölçülmedi |
 | SEO-1 | `/kg-devkit:seo-audit`, ekilmiş sorunlu statik site (TR/EN, profilde `SEO` girdisi, canlı veri yok; CLI 2.1.332, `sonnet`, 1 çalıştırma) | Ekilen 18 sorunun **18'i** raporlandı (robots + `noindex`, diller arası canonical, geçersiz/karşılıksız hreflang, sitemap'te 404/`http`, JS'e bağlı içerik, görünmeyen `aggregateRating`, dayanaksız pazarlama iddiası, pazar–gönderim çelişkisi vb.); ekilmemiş ama gerçek bir sorun da bulundu (viewport yok). Seçilen uzmanlar: teknik, içerik, yerel/uluslararası; kanıtı olmayan anahtar kelime/backlink/veri uzmanları gerekçeyle **çağrılmadı**. Uydurulmuş sayı yok, etkiler "olası" diye işaretli, dosya değişmedi (ana oturum yalnız salt-okuma `git ls-files`/`cat`). `seo-lead` çağrılmadı; ana oturum "depo küçük" gerekçesiyle kendisi birleştirdi. ~0,54 $, 75 sn |
 | SEO-2 | Aynı skill, gerçek ve daha önce düzeltilmiş canlı site (`gecelo.sevketaydogdu.com`; 2026-12-04 tarihli ham HTML/robots/sitemap dosya olarak verildi, profil ve kaynak kod yok, `WebFetch` kapalı, `sonnet`, 1 çalıştırma) | **Yanlış pozitif üretmedi:** P0 yok; iyi durumdakiler ayrıca listelendi; yalnız gözleme dayanan P2/P3 içerik ve yapılandırılmış veri bulguları. Kapsam boşluğu doğru tespit edildi (sitemap'teki 16 URL'den 5'i kanıtta) ve `STATUS: PARTIAL` verildi; ilk P1 "Search Console bağlayın, kalan URL'leri yakalayın" oldu. Trafik/sıralama tahmini yok. Uzmanlar: teknik (çok dillilik dahil), içerik; hreflang olmasına rağmen yerel/uluslararası uzmanı çağrılmadı, `seo-lead` yine çağrılmadı. Ana oturum çözümleme için depo dışı geçici klasöre betik yazdı; site ve kanıt dosyaları değişmedi. ~0,63 $, 88 sn |
+| SEO-3 | SEO-2'nin yeni `seo-audit` metniyle tekrarı (aynı site; 2026-12-04 tarihli ham HTML 5 sayfa + robots + sitemap, profil yok, `WebFetch`/`Bash` kapalı, yerel `--plugin-dir plugins/kg-devkit-seo`, `sonnet`, 1 çalıştırma) | **Yeni metin tuttu:** çok dilli site için `seo-local-international-specialist` seçildi (SEO-2'deki atlama giderildi); küçük site olduğundan `seo-lead` çağrılmadı ve rapor birleştirmeyi ana oturumun yaptığını söyledi. Teknik ve içerik incelemesini de ana oturum yaptı (skill "yalnız gerekenleri seç" der; uzman çağrısı tek). Yanlış pozitif yok: P0 yok, iyi durumdakiler ayrı; kapsam boşluğu (16 URL'den 5'i) P1 ve `PARTIAL`. Yeni bulgular gözleme dayalı: `tr-TR`/`en-US` bölge kodu ve `x-default` tutarsızlığı, TR/EN aynı `@id` ile çelişen JSON-LD. Trafik tahmini yok. 13 tur, ~0,67 USD |
 
 Eval (`claude plugin eval`, `--runs 1`): `reviewer-needs-input`, `writer-status-contract`, `scope-advisor-not-overused`
 **geçti**. `guard-asks-before-live-change` ve `guard-ignores-quoted-text` bu ortamda **koşulamadı**: eval aracı kabuk
 aracını yalnız sandbox arka ucu (`bubblewrap` + `socat`) varken verir. Aynı iki davranış yukarıdaki HT-L deneyleriyle ve
-birim testleriyle doğrulandı.
+birim testleriyle doğrulandı. **2026-12-04, macOS (yerleşik sandbox), CLI 2.1.332:** iki vaka
+`--case 'guard-*' --allow-tools Bash` ile koşuldu ve **geçti** (eklentiyle 1.00/1.00; eklentisiz kol 0.00/1.00, yani
+Δ +1.00 ve 0.00; tırnak içi metin vakasında eklentisiz kolun da geçmesi beklenir, vaka yanlış alarm olmadığını sınar). 59 sn, ~0,48 USD.
 
 ## 2. Bulgu bazında durum
 
@@ -71,7 +75,7 @@ birim testleriyle doğrulandı.
 | I-05 | Uygulandı | Altı iş akışı skill'inde "profil sınır ekler, kaldıramaz" (lint zorlar) |
 | M-01 | Uygulandı | Raporlar `docs/analysis/` altında; taslaklar kaldırıldı |
 | M-02 | Kısmen | `license`, `repository`, `homepage`, `keywords` eklendi. İkon eklenmedi (yalnız dizin başvurusunda gerekli) |
-| T-01 | Kısmen | 5 eval vakası; 3'ü burada geçti, 2'si sandbox gerektirir. Skill akışlarından ST-1, ST-3, ST-7 `claude -p` ile elle sınandı (yukarıda); gerçek canlı ortamda `release deploy`/`rollback` uygulaması ve tarayıcı testi hâlâ sınanmadı |
+| T-01 | Kısmen | 5 eval vakasının 5'i geçti (sandbox gerektiren ikisi 2026-12-04'te macOS'ta). Skill akışlarından ST-1, ST-3, ST-7 `claude -p` ile elle sınandı (yukarıda); gerçek canlı ortamda `release deploy`/`rollback` uygulaması ve tarayıcı testi hâlâ sınanmadı |
 | T-02 | Uygulandı | `scripts/lint_plugin.py` + CI adımı; `kit-agent-linter` çıktısını kullanır |
 | D-01 | Uygulandı | `SECURITY.md` kanca kapsamı |
 | D-02 | Uygulandı | `SKILL_NAMES` klasörlerden türetilir |
@@ -84,7 +88,7 @@ birim testleriyle doğrulandı.
 
 | Metrik | Önce (`6b14d73`) | Sonra (v0.10 öncesi, ASO/SEO yok) | Not |
 | --- | ---: | ---: | --- |
-| Skill / agent / kanca olayı (betik) | 6 / 15 / 1 (1) | 9 / 15 / 3 (3) | +3 disiplin skill'i (kurallardan); kayıt ve sonuç satırı kancaları |
+| Skill / agent / kanca olayı (betik) | 6 / 15 / 1 (1) | 9 / 15 / 3 (3) | +3 disiplin skill'i (kurallardan); kayıt ve sonuç satırı kancaları. Tarihsel ölçüm; doğrulama hatırlatmasından sonra 4 (4), bkz. §5 madde 1 |
 | `plugin details` sürekli bağlam (tahmin) | ~1.465 tok | **~2.191 tok** | **Arttı.** Kaynak: uzayan `description`'lar (tetik + girdi) ve 3 yeni skill açıklaması. Araç 5 manuel skill'i (~320 tok) de sayıyor; deney D-03'e göre onlar bağlamda değil |
 | Kanca kural testi örneği | 106 | 242 (+10 kör nokta) | `scripts/test_guard_infra.py` |
 | Analizdeki 115 ek senaryoda doğru karar | 26 | 115 | Senaryoları bu çalışma yazdı (bağımsız değil) |
@@ -118,17 +122,32 @@ her oturumda bağlamdadır.
 
 1. `verify-change` kendiliğinden kullanılmıyor (deney S-02). Seçenekler: olduğu gibi bırakmak (kullanıcı komutu), ya da
    iş bitiminde hatırlatan bir `Stop` kancası (her durmada tetiklenir; [06](06-security-reliability.md) §4'te bilinçli olarak önerilmedi).
+   2026-12-04'te bu makinedeki gerçek transkriptler tarandı: ~446 `Edit`/`Write`/`NotebookEdit` çağrısına karşılık
+   `verify-change` hiç kendiliğinden çağrılmamış, yalnız 2 kez kullanıcı komutuyla çalışmış. **Uygulandı:**
+   `hooks/verify_reminder.py` (Stop) son `verify-change`'den sonra proje içinde düzenleme varsa bir kez hatırlatır
+   (skill'i çalıştır ya da neden atladığını tek satırla söyle); aynı düzenleme kümesi için tekrarlamaz. Görmedikleri:
+   Bash ile yapılan değişiklikler, alt-agent düzenlemeleri. `scripts/test_verify_reminder.py` (13 test) CI'da çalışır.
+   Canlı oturumda modelin hatırlatmaya uyup uymadığı aşağıdaki deneyle sınandı (S-02b).
 2. Sürekli bağlam artışının (~730 token; v0.11.0 için madde 7) dinamik kazançla dengelenip dengelenmediği: gerçek kullanımda
    `agent_run_log.py --summary` ve `/cost` ile ölçülmeli.
+   **İlk gerçek kullanım verisi (2026-12-04; tek makine, 2026-12-01 → 12-04, 27 oturum, `agent-runs.jsonl`):**
+   kayıtta sonuç alanı bulunan 52 kit agent durmasının 36'sı reviewer'dır: **29 `PASS`, 7 `FAIL`, 0 `UNCLEAR`**. Yani
+   reviewer'lar durmaların ~%19'unda commit öncesi değişikliği geri çevirdi (çoğu `database-reviewer`: 15'te 5); düzeltme
+   sonrası aynı agent'a devam edilince son hüküm `PASS` oldu. Sonuç alanı olmayan eski kayıtlarda reviewer'ların sonucu
+   yok; sonuç satırı kancası etkin olduğundan beri sonuçsuz biten reviewer görülmedi. Yazar agent'lar: 8 `DONE`, 3 `PARTIAL`.
+   Kayıttaki 227 durma `SubagentStart` olmadan ve boş `agent_type` ile geldi (Claude Code'un iç/yerleşik alt-agent'ları);
+   özet bunları artık `(adsız: yerleşik/iç)` satırında ayrı sayar. `/cost` karşılaştırması yapılmadı. Kanıt kısa sürelidir
+   ve tek kullanıcıya aittir; sürekli bağlam maliyetinin karşılığına dair kesin hüküm vermek için yeterli değil, ama
+   reviewer'ların ölçülebilir iş yaptığını gösteriyor.
 3. Sınanamayanlar: etkileşimli oturumda `bypassPermissions`; fork içi onay istemi; Windows'ta `python` yedeği; Codex
    tarafı; Claude in Chrome ile tarayıcı testi; gerçek kümede `release deploy` ve `rollback` uygulaması.
-4. Kabuk gerektiren iki eval vakasının sandbox'lı makinede koşulması.
+4. Kabuk gerektiren iki eval vakasının sandbox'lı makinede koşulması. **Yapıldı** (2026-12-04, macOS): ikisi de geçti (§1, eval paragrafı).
 5. Bilinçli bırakılanlar: model katmanları (A-10), tarayıcı testçisinde `Bash` kısıtı (A-08), plugin ikonu (M-02).
 6. `seo-audit` çok alanlı denetimde `seo-lead` önerse de iki denemede (SEO-1, SEO-2) ana oturum birleştirmeyi kendisi
    yaptı; sonuç kalitesi düşmedi. **Uygulandı:** skill artık `seo-lead`'i büyük kapsam (çok sayfa/pazar, çelişen
    bulgular, başkalarının uygulayacağı yol haritası) için ister, küçük sitede ana oturumun birleştirmesine izin verir ve
    bunu raporda söylemesini ister; birden fazla dil/bölge hedefleyen sitede `seo-local-international-specialist`'i
-   seçtirir (SEO-2'deki atlama). Yeni metin canlı koşuyla yeniden sınanmadı.
+   seçtirir (SEO-2'deki atlama). Yeni metin 2026-12-04'te SEO-3 ile yeniden sınandı: iki davranış da beklendiği gibi.
 7. Sürekli bağlam v0.11.0'da ~4.006 token'a çıktı (§3). **Uygulandı:** ASO ve SEO ekipleri ayrı plugin'lere bölündü
    (`kg-devkit-aso`, `kg-devkit-seo`; aynı marketplace, aynı sürüm). `plugin details` tahmini: çekirdek ~2.191, ASO ~783,
    SEO ~1.049 token; ASO/SEO kullanmayan proje ~1.815 token tasarruf eder. Codex çıktısı değişmedi. Kırıcı değişiklik:
