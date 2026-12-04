@@ -119,3 +119,4 @@ dönüştüğü için kaldırıldı.
 | [11-test-strategy.md](11-test-strategy.md) | Kanca, eval ve lint test senaryoları |
 | [12-architecture-proposals.md](12-architecture-proposals.md) | A/B/C mimarileri, hedef yapı, nihai cevaplar |
 | [13-implementation-status.md](13-implementation-status.md) | Bulgu bazında uygulama durumu, canlı deney sonuçları, yeni ölçümler |
+| [14-agent-compression-analysis.md](14-agent-compression-analysis.md) | Agent sıkıştırma ve güncellik analizi: ölçümler, K-1..K-12 bulguları, agent bazında hedefler, uygulama planı |

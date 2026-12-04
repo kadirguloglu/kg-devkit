@@ -4,6 +4,26 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
+## Yayınlanmadı
+- **Eklenen:** `plugins/kg-devkit-aso/references/aso-report-contract.md`: altı ASO agent'ının ortak kanıt, huni, deney ve
+  güvenlik kuralları ile 2026-12-04'te doğrulanmış Apple/Google Play gerçekleri (Apple anahtar kelime alanı 100 bayt, özel
+  ürün sayfaları organik aramada, Play'de "conversion rate" yerine tekil tıklama/CTR). ASO için iki eval vakası.
+- **Eklenen:** `seo-report-contract.md`'ye tarihli "Search facts" bölümü (FAQ rich result kalktı, CWV eşikleri, AI özellikleri
+  için Google rehberi ve `llms.txt`, Search Console AI ayarı ve raporu, spam politikaları, hreflang, GSC/GA4 veri sınırları).
+- **Değişen:** 29 plugin agent'ının metni sadeleşti (ASO ~%42 kısa; profil, rapor dili ve `STATUS` cümleleri tek biçim).
+  Reviewer'lara yeni kontroller: nesne ve özellik düzeyi yetki (BOLA/BOPLA), istisnada fail-open, Action'ların tam SHA'ya
+  sabitlenmesi, `pull_request_target`, yayın yaşı/cooldown, OIDC trusted publishing, expand/contract ve çevrimiçi indeks,
+  RFC 9457/9745, sınırlı metrik etiketleri, otomatik memoization derleyicisinde elle memo yalnız ölçülmüş sorunda.
+  Mevcut projelerde yeni bulgular çıkabilir; profil alanı değişmedi.
+- **Değişen:** `seo-technical-specialist` artık `FAQPage`'i rich result için önermez.
+- **Değişen:** Codex agent'ları andıkları SEO/ASO sözleşmesini TOML'un sonunda tam metin olarak taşır (eskiden SEO için tek
+  cümlelik özet).
+- **Düzeltilen:** Codex'te `sandbox_mode = "read-only"` güvence değildir: alt-agent ana oturumun sandbox'ını devralır
+  (codex-cli 0.172.0 deneyi). Güvence isteyen Codex kullanıcısı oturumu `-s read-only` başlatır; doküman buna göre düzeltildi.
+- **Doküman/Altyapı:** `lint_plugin.py` bilinmeyen/plugin'de desteklenmeyen frontmatter alanlarını ve agent gövdesindeki
+  `${CLAUDE_PLUGIN_ROOT}` yollarını denetler. Bakım agent'larının tam okuma kuralı kısaldı; `kit-agent-linter` mekanik
+  kontrolleri `lint_plugin.py`'ye bırakır. Analiz: `docs/analysis/14-agent-compression-analysis.md`.
+
 ## 1.0.2 – 2026-12-04 ([#29](https://github.com/kadirguloglu/kg-devkit/pull/29))
 - **Eklenen:** `verify-change` hatırlatma kancası (`hooks/verify_reminder.py`, Stop). Ana oturum git deposundaki dosyaları
   değiştirip son `verify-change` çalıştırmasından sonra durursa, model ya `verify-change`'i çalıştırır ya da neden

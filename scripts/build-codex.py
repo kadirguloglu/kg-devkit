@@ -77,10 +77,26 @@ CODEX_LOGGING = (
     "language other than Turkish, write the same two lines in that language.\n\n"
 )
 PLUGIN_REF = "${CLAUDE_PLUGIN_ROOT}/references/"
-SEO_REPORT_CONTRACT_CODEX = (
-    "shared SEO report contract: cite source paths/lines or supplied URLs and observation context; separate observed facts, "
-    "hypotheses and unknowns; never invent metrics; state severity, impact, recommendation, validation and success metric when relevant."
-)
+# Codex agent'ı plugin'in references/ dosyasını okuyamaz: gövdede adı geçen ortak sözleşme TOML'un sonuna eklenir.
+INLINE_CONTRACTS = ("seo-report-contract.md", "aso-report-contract.md")
+
+
+def inline_contracts(body, plugin_dir, name):
+    for ref in INLINE_CONTRACTS:
+        token = "`references/" + ref + "`"
+        if token not in body:
+            continue
+        path = os.path.join(plugin_dir, "references", ref)
+        if not os.path.isfile(path):
+            sys.exit(f"{name}: ortak sözleşme yok: {path}")
+        contract = open(path, encoding="utf-8").read().strip()
+        if '"""' in contract:
+            sys.exit(f"{ref}: üç çift tırnak içeriyor")
+        body = body.replace(token, "the shared contract at the end of these instructions").rstrip("\n")
+        body += "\n\n" + contract + "\n"
+    if re.search(r"references/[\w-]+-contract\.md", body):
+        sys.exit(f"{name}: sözleşme atfı satır içine alınamadı (yol backtick içinde olmalı)")
+    return body
 
 
 def split_md(path):
@@ -142,7 +158,7 @@ def build():
             meta["description"] = meta["description"].replace(old, new)
         tools = {t.strip() for t in meta.get("tools", "").split(",") if t.strip()}
         read_only = bool(tools) and not (tools & WRITE_TOOLS)
-        codex_body = codexify(body).replace("references/seo-report-contract.md", SEO_REPORT_CONTRACT_CODEX)
+        codex_body = inline_contracts(codexify(body), os.path.dirname(os.path.dirname(md)), name)
         if '"""' in body:
             sys.exit(f"{name}: gövde üç çift tırnak içeriyor")
         out = f"name = {toml_str(meta['name'])}\ndescription = {toml_str(meta['description'])}\n"
