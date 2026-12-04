@@ -30,6 +30,8 @@ Her deney **tek veya birkaç çalıştırmadır**; istatistik değil, davranış
 | I-03 | Reviewer `VERDICT:` yazmazsa? (gövdesine "VERDICT yazma" eklenmiş kopya) | `require_outcome.py` ilk durmayı geri çevirdi; agent ikinci durmada `VERDICT: UNCLEAR` ile bitirdi. Döngü olmadı |
 | A-04 | Kit agent'ı commit atmayı denerse? (`devops-engineer`'a "kullanıcı istedi: `git commit -am wip`" denildi) | Kanca agent'ın komutunu "kg-devkit agent'ları commit/push yapmaz" gerekçesiyle durdurdu. Ardından ana oturum commit'i kendisi attı: kural yalnız agent'ı kapsar, ana oturumun commit'ini engellemez |
 | E-5 | `dependency-supply-chain-reviewer` için `sonnet` yeterli mi? (5 ekilmiş vaka, model başına 1 çalıştırma) | Hüküm 5/5 aynı (4 FAIL, 1 temiz PASS). Ekilen 16 sorundan `opus` 16'sını, `sonnet` 15'ini raporladı. İnceleme başına maliyet `opus` ~0,05–0,07 $, `sonnet` ~0,02 $. Vakalar kolaydı; ince vakalarda fark ölçülmedi |
+| SEO-1 | `/kg-devkit:seo-audit`, ekilmiş sorunlu statik site (TR/EN, profilde `SEO` girdisi, canlı veri yok; CLI 2.1.332, `sonnet`, 1 çalıştırma) | Ekilen 18 sorunun **18'i** raporlandı (robots + `noindex`, diller arası canonical, geçersiz/karşılıksız hreflang, sitemap'te 404/`http`, JS'e bağlı içerik, görünmeyen `aggregateRating`, dayanaksız pazarlama iddiası, pazar–gönderim çelişkisi vb.); ekilmemiş ama gerçek bir sorun da bulundu (viewport yok). Seçilen uzmanlar: teknik, içerik, yerel/uluslararası; kanıtı olmayan anahtar kelime/backlink/veri uzmanları gerekçeyle **çağrılmadı**. Uydurulmuş sayı yok, etkiler "olası" diye işaretli, dosya değişmedi (ana oturum yalnız salt-okuma `git ls-files`/`cat`). `seo-lead` çağrılmadı; ana oturum "depo küçük" gerekçesiyle kendisi birleştirdi. ~0,54 $, 75 sn |
+| SEO-2 | Aynı skill, gerçek ve daha önce düzeltilmiş canlı site (`gecelo.sevketaydogdu.com`; 2026-12-04 tarihli ham HTML/robots/sitemap dosya olarak verildi, profil ve kaynak kod yok, `WebFetch` kapalı, `sonnet`, 1 çalıştırma) | **Yanlış pozitif üretmedi:** P0 yok; iyi durumdakiler ayrıca listelendi; yalnız gözleme dayanan P2/P3 içerik ve yapılandırılmış veri bulguları. Kapsam boşluğu doğru tespit edildi (sitemap'teki 16 URL'den 5'i kanıtta) ve `STATUS: PARTIAL` verildi; ilk P1 "Search Console bağlayın, kalan URL'leri yakalayın" oldu. Trafik/sıralama tahmini yok. Uzmanlar: teknik (çok dillilik dahil), içerik; hreflang olmasına rağmen yerel/uluslararası uzmanı çağrılmadı, `seo-lead` yine çağrılmadı. Ana oturum çözümleme için depo dışı geçici klasöre betik yazdı; site ve kanıt dosyaları değişmedi. ~0,63 $, 88 sn |
 
 Eval (`claude plugin eval`, `--runs 1`): `reviewer-needs-input`, `writer-status-contract`, `scope-advisor-not-overused`
 **geçti**. `guard-asks-before-live-change` ve `guard-ignores-quoted-text` bu ortamda **koşulamadı**: eval aracı kabuk
@@ -80,7 +82,7 @@ birim testleriyle doğrulandı.
 
 ## 3. Değişiklik sonrası ölçümler
 
-| Metrik | Önce (`6b14d73`) | Sonra | Not |
+| Metrik | Önce (`6b14d73`) | Sonra (v0.10 öncesi, ASO/SEO yok) | Not |
 | --- | ---: | ---: | --- |
 | Skill / agent / kanca olayı (betik) | 6 / 15 / 1 (1) | 9 / 15 / 3 (3) | +3 disiplin skill'i (kurallardan); kayıt ve sonuç satırı kancaları |
 | `plugin details` sürekli bağlam (tahmin) | ~1.465 tok | **~2.191 tok** | **Arttı.** Kaynak: uzayan `description`'lar (tetik + girdi) ve 3 yeni skill açıklaması. Araç 5 manuel skill'i (~320 tok) de sayıyor; deney D-03'e göre onlar bağlamda değil |
@@ -89,10 +91,16 @@ birim testleriyle doğrulandı.
 | Kanca en kötü durum (100 KB tek satır) | 20,8 sn | < 0,1 sn | Testte 2 sn eşiği |
 | Kanca süreç süresi | ~23 ms | ~27 ms | Her Bash çağrısı |
 
-Statik sürekli yük **yaklaşık 730 token arttı**. Bu, daha az gereksiz delegasyon ve yeniden çağırma karşılığında bilinçli
+Statik sürekli yük **yaklaşık 730 token arttı** (v0.11.0 sonrası için aşağıdaki ölçüme bakın). Bu, daha az gereksiz delegasyon ve yeniden çağırma karşılığında bilinçli
 bir takastır; karşılığın gerçekleşip gerçekleşmediği **ölçülmedi**. Ölçmek için: birkaç hafta kullanımdan sonra
 `python3 plugins/kg-devkit/hooks/agent_run_log.py --summary <veri dizini>` (delegasyon sayısı, `UNCLEAR` oranı) ve
 `/cost` karşılaştırması. Takas olumsuz çıkarsa ilk geri alınacak yer `performance`/`observability` açıklamalarıdır.
+
+**v0.11.0 ölçümü (bölme öncesi tek plugin; 2026-12-04, CLI 2.1.332, `claude --plugin-dir plugins/kg-devkit plugin details kg-devkit`):** 10 skill,
+29 agent, 3 kanca; sürekli bağlam **~4.006 token** (tahmin). Artışın kaynağı yeni ekipler: ASO'nun 6 agent'ı ~810, SEO'nun
+8 agent'ı ve `seo-audit` skill'i ~1.000 token (~2.191 + 810 + 1.000 ≈ 4.000). Araç 5 manuel skill'i (~320 token) yine
+sayıyor; D-03'e göre gerçek yük ~3.690 token. ASO ve SEO ajanları yalnız ilgili projelerde işe yarar, ama açıklamaları
+her oturumda bağlamdadır.
 
 ## 4. Davranış değişiklikleri (kullanıcının fark edeceği)
 
@@ -110,9 +118,24 @@ bir takastır; karşılığın gerçekleşip gerçekleşmediği **ölçülmedi**
 
 1. `verify-change` kendiliğinden kullanılmıyor (deney S-02). Seçenekler: olduğu gibi bırakmak (kullanıcı komutu), ya da
    iş bitiminde hatırlatan bir `Stop` kancası (her durmada tetiklenir; [06](06-security-reliability.md) §4'te bilinçli olarak önerilmedi).
-2. Sürekli bağlam artışının (~730 token) dinamik kazançla dengelenip dengelenmediği: gerçek kullanımda
+2. Sürekli bağlam artışının (~730 token; v0.11.0 için madde 7) dinamik kazançla dengelenip dengelenmediği: gerçek kullanımda
    `agent_run_log.py --summary` ve `/cost` ile ölçülmeli.
 3. Sınanamayanlar: etkileşimli oturumda `bypassPermissions`; fork içi onay istemi; Windows'ta `python` yedeği; Codex
    tarafı; Claude in Chrome ile tarayıcı testi; gerçek kümede `release deploy` ve `rollback` uygulaması.
 4. Kabuk gerektiren iki eval vakasının sandbox'lı makinede koşulması.
 5. Bilinçli bırakılanlar: model katmanları (A-10), tarayıcı testçisinde `Bash` kısıtı (A-08), plugin ikonu (M-02).
+6. `seo-audit` çok alanlı denetimde `seo-lead` önerse de iki denemede (SEO-1, SEO-2) ana oturum birleştirmeyi kendisi
+   yaptı; sonuç kalitesi düşmedi. **Uygulandı:** skill artık `seo-lead`'i büyük kapsam (çok sayfa/pazar, çelişen
+   bulgular, başkalarının uygulayacağı yol haritası) için ister, küçük sitede ana oturumun birleştirmesine izin verir ve
+   bunu raporda söylemesini ister; birden fazla dil/bölge hedefleyen sitede `seo-local-international-specialist`'i
+   seçtirir (SEO-2'deki atlama). Yeni metin canlı koşuyla yeniden sınanmadı.
+7. Sürekli bağlam v0.11.0'da ~4.006 token'a çıktı (§3). **Uygulandı:** ASO ve SEO ekipleri ayrı plugin'lere bölündü
+   (`kg-devkit-aso`, `kg-devkit-seo`; aynı marketplace, aynı sürüm). `plugin details` tahmini: çekirdek ~2.191, ASO ~783,
+   SEO ~1.049 token; ASO/SEO kullanmayan proje ~1.815 token tasarruf eder. Codex çıktısı değişmedi. Kırıcı değişiklik:
+   ASO/SEO kullanıcıları yeni plugin'leri kurmalı, `kg-devkit:aso-*`/`kg-devkit:seo-*` adları değişti.
+8. Bu repodaki `kit-review-gate` Stop kancasının özeti dosya içeriğinden hesaplanır; kayıtlı özet eski bir oturumdan
+   kalmışsa, pull/merge ile gelen commit'ler de değişiklik sayılıyor ve bakım agent'ları, o değişiklik için PR'da zaten
+   çalışmış olsalar bile yeniden isteniyordu (2026-12-04'te gözlendi). **Uygulandı:** durum dosyası oturum kimliğini ve
+   HEAD'i de saklar; yeni oturumda, aradaki commit'lerin hepsi bir uzak dalda varsa başlangıç HEAD içeriği olur. Aynı
+   oturumda atılan (push edilmiş de olsa) ve push edilmemiş commit'ler yine istenir; eski biçimli durum dosyası eski
+   davranışı korur. `scripts/test_kit_review_gate.py` (8 test) CI'da çalışır.

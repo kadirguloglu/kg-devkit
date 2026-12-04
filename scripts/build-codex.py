@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude kaynaklarından (plugins/kg-devkit) Codex çıktısını üretir: codex/agents/*.toml ve codex/skills/*.
+"""Claude kaynaklarından (plugins/kg-devkit, kg-devkit-aso, kg-devkit-seo) tek Codex çıktısı üretir: codex/agents/*.toml ve codex/skills/*.
 
 Önce rules/*.md dosyalarından plugin'in disiplin skill'lerini üretir (RULE_SKILLS): kuralın tek kaynağı rules/ altıdır,
 plugins/kg-devkit/skills/{test-discipline,docs-maintenance,ops-safety}/SKILL.md elle düzenlenmez.
@@ -17,7 +17,9 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "plugins", "kg-devkit")
+SRC = os.path.join(ROOT, "plugins", "kg-devkit")  # çekirdek: kural skill'leri buraya üretilir
+# Claude tarafında ayrı kurulan plugin'ler; Codex'te tek kurulumda birleşir (agent/skill adları çakışamaz).
+SRCS = [os.path.join(ROOT, "plugins", n) for n in ("kg-devkit", "kg-devkit-aso", "kg-devkit-seo")]
 OUT = os.path.join(ROOT, "codex")
 WRITE_TOOLS = {"Edit", "Write", "Bash", "NotebookEdit"}
 
@@ -59,7 +61,7 @@ Do not change code or commit/push; report any defect with repro steps. The profi
 """,
 }
 
-SKILL_NAMES = "|".join(sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(SRC, "skills", "*", "SKILL.md"))))
+SKILL_NAMES = "|".join(sorted(os.path.basename(os.path.dirname(p)) for s in SRCS for p in glob.glob(os.path.join(s, "skills", "*", "SKILL.md"))))
 
 # rules/<kural>.md -> plugin skill'i (ad, açıklama). Plugin kural taşıyamadığı için aynı metin skill olarak dağıtılır.
 RULE_SKILLS = {
@@ -130,7 +132,7 @@ def toml_str(s):
 
 def build():
     files = {}
-    for md in sorted(glob.glob(os.path.join(SRC, "agents", "*.md"))):
+    for md in sorted((p for s in SRCS for p in glob.glob(os.path.join(s, "agents", "*.md"))), key=os.path.basename):
         name = os.path.basename(md)[:-3]
         meta, body = split_md(md)
         for old, new in AGENT_REPLACEMENTS.get(name, []):
@@ -147,9 +149,12 @@ def build():
         if read_only:
             out += 'sandbox_mode = "read-only"\n'
         out += 'developer_instructions = """\n' + CODEX_LOGGING.format(name=name) + codex_body.rstrip("\n") + '"""\n'
+        if f"agents/{name}.toml" in files:
+            sys.exit(f"{name}: aynı agent adı birden çok plugin'de")
         files[f"agents/{name}.toml"] = out
-    for sk in sorted(glob.glob(os.path.join(SRC, "skills", "*", "SKILL.md"))):
+    for sk in sorted((p for s in SRCS for p in glob.glob(os.path.join(s, "skills", "*", "SKILL.md"))), key=lambda p: p.split(os.sep)[-2]):
         name = sk.split(os.sep)[-2]
+        plugin_dir = os.path.dirname(os.path.dirname(os.path.dirname(sk)))
         meta, body = split_md(sk)
         refs = sorted(set(re.findall(re.escape(PLUGIN_REF) + r"([^`\s]+)", body)))
         body = SKILL_BODY_OVERRIDES.get(name, codexify(body))
@@ -160,7 +165,7 @@ def build():
         )
         if refs:  # Yalnız skill'in gerçekten kullandığı ortak referansı kopyala.
             for ref in refs:
-                path = os.path.join(SRC, "references", ref)
+                path = os.path.join(plugin_dir, "references", ref)
                 if not os.path.isfile(path):
                     sys.exit(f"{name}: ortak referans yok: {ref}")
                 files[f"skills/{name}/references/{os.path.basename(ref)}"] = open(path, encoding="utf-8").read()

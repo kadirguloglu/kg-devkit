@@ -5,13 +5,15 @@ Yargı gerektirmeyen kontroller buradadır (model çağrısı yok, CI'da her PR'
 talimat, proje sızıntısı gibi yargı kontrolleri `kit-agent-linter` agent'ında kalır. Yalnız standart kütüphane.
 """
 import glob
+import json
 import os
 import re
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "plugins", "kg-devkit")
+PLUGINS = ("kg-devkit", "kg-devkit-aso", "kg-devkit-seo")  # aynı marketplace, aynı sürüm
+SRCS = [os.path.join(ROOT, "plugins", n) for n in PLUGINS]
 READ_ONLY = {"Read", "Grep", "Glob"}
 WRITE = {"Edit", "Write", "Bash"}
 MANUAL_SKILLS = {"release", "rollback", "add-migration", "live-check", "browser-test"}  # yetki veya canlı ortam: yalnız kullanıcı çağırır
@@ -41,7 +43,7 @@ def split(path):
 
 
 def lint_agents():
-    for path in sorted(glob.glob(os.path.join(SRC, "agents", "*.md"))):
+    for path in sorted(p for s in SRCS for p in glob.glob(os.path.join(s, "agents", "*.md"))):
         name = os.path.basename(path)[:-3]
         meta, body = split(path)
         tools = {t.strip() for t in meta.get("tools", "").split(",") if t.strip()}
@@ -82,9 +84,11 @@ def lint_agents():
 
 def lint_skills():
     skills = {}
-    for path in sorted(glob.glob(os.path.join(SRC, "skills", "*", "SKILL.md"))):
+    for path in sorted(p for s in SRCS for p in glob.glob(os.path.join(s, "skills", "*", "SKILL.md"))):
         name = os.path.basename(os.path.dirname(path))
         meta, body = split(path)
+        if name in skills:
+            fail(path, "aynı skill adı birden çok plugin'de")
         skills[name] = (path, meta, body)
         if meta.get("name") != name:
             fail(path, "name klasör adıyla aynı değil")
@@ -105,8 +109,29 @@ def lint_skills():
             elif target[1].get("disable-model-invocation") == "true":
                 fail(path, f"/kg-devkit:{ref} model tarafından yüklenemez; dosya yolu ile atıf yap")
         for ref in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", body):
-            if not os.path.exists(os.path.join(SRC, ref.rstrip("."))):
+            plugin_dir = os.path.dirname(os.path.dirname(os.path.dirname(path)))
+            if not os.path.exists(os.path.join(plugin_dir, ref.rstrip("."))):
                 fail(path, f"${{CLAUDE_PLUGIN_ROOT}}/{ref} yok")
+
+
+def lint_manifests():
+    """Her plugin marketplace'te listelenir ve tüm plugin'ler aynı sürümü taşır (bump-version hepsini birlikte artırır)."""
+    market = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8"))
+    listed = {p.get("name"): p.get("source") for p in market.get("plugins", [])}
+    versions = set()
+    for name, src in zip(PLUGINS, SRCS):
+        path = os.path.join(src, ".claude-plugin", "plugin.json")
+        data = json.load(open(path, encoding="utf-8"))
+        versions.add(data.get("version"))
+        if data.get("name") != name:
+            fail(path, "name klasör adıyla aynı değil")
+        if listed.get(name) != f"./plugins/{name}":
+            fail(path, "marketplace.json bu plugin'i listelemiyor")
+    if len(versions) != 1:
+        errors.append(f"plugin sürümleri farklı: {sorted(map(str, versions))}")
+    stray = {os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "plugins", "*"))} - set(PLUGINS)
+    for name in sorted(stray):
+        errors.append(f"plugins/{name}: PLUGINS listesinde yok")
 
 
 def lint_repo():
@@ -118,6 +143,7 @@ def lint_repo():
 if __name__ == "__main__":
     lint_agents()
     lint_skills()
+    lint_manifests()
     lint_repo()
     if errors:
         sys.exit("lint_plugin: " + str(len(errors)) + " hata\n" + "\n".join(errors))

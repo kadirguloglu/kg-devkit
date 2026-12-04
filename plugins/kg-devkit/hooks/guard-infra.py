@@ -294,11 +294,14 @@ def r_cloud(args, env):
     return None
 
 
+KIT_AGENT_PREFIXES = ("kg-devkit:", "kg-devkit-aso:", "kg-devkit-seo:")  # aynı marketplace'in üç plugin'i
+
+
 def r_git(args, env):
     pos = _positionals(args, {"-C", "-c", "--git-dir", "--work-tree"})
     if not pos:
         return None
-    if AGENT[0].startswith("kg-devkit:") and pos[0] in AGENT_GIT_VERBS and not _is_help(args):
+    if AGENT[0].startswith(KIT_AGENT_PREFIXES) and pos[0] in AGENT_GIT_VERBS and not _is_help(args):
         return "git " + pos[0] + ": kg-devkit agent'ları commit/push yapmaz, bu işi ana oturum yapar"
     if pos[0] == "push" and (_has(args, "--force", "-f", "--mirror") or any(p.startswith("+") for p in pos[1:])):
         return "git force-push (uzak geçmişi ezer)"

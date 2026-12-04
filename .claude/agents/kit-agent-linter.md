@@ -20,7 +20,7 @@ commands only: `git diff`, `git log`, `git show`, `git ls-files`, `ls`, `python3
 `python3 scripts/build-codex.py --check`.
 Never run `build-codex.py` without `--check`.
 
-Target: the agents named in the brief or changed in the brief's range; otherwise all of `plugins/kg-devkit/agents/*.md`
+Target: the agents named in the brief or changed in the brief's range; otherwise all of `plugins/kg-devkit*/agents/*.md`
 and `.claude/agents/*.md`. Claude files are the source; `codex/agents/*.toml` and `.codex/agents/*.toml` are
 generated and are only compared, never judged separately. Checks 2-8 describe plugin agents; maintenance agents
 have repository-local scope and use their own logging, tool limits and report format instead of a consumer profile.
@@ -30,7 +30,7 @@ have repository-local scope and use their own logging, tool limits and report fo
    `sonnet` or `opus`; `tools` is present.
 2. Logging line: maintenance agents (`.claude/agents/`) start with the paragraph containing exactly
    `<name> çalışmaya başladım.` and `<name> çalışmam tamamlandı.` with the agent's own name. Plugin agents
-   (`plugins/kg-devkit/agents/`) must NOT contain a Logging paragraph: Claude records their runs with the
+   (`plugins/kg-devkit*/agents/`) must NOT contain a Logging paragraph: Claude records their runs with the
    `hooks/agent_run_log.py` hook, and `scripts/build-codex.py` adds the paragraph (with the clause that lets a
    non-Turkish profile report language replace the two lines) to every `codex/agents/*.toml`, where it must be present.
 3. Profile handling: starts from the `Project profile` section of `AGENTS.md`/`CLAUDE.md` (already in context, or
@@ -51,7 +51,7 @@ have repository-local scope and use their own logging, tool limits and report fo
 9. Parity: `python3 scripts/build-codex.py --check` passes (both plugin `codex/` and maintenance `.codex/`).
    Maintenance Codex agents inherit the session model; omit Claude model/tool fields. Agents with read-only Bash
    and no Edit/Write capability must remain `sandbox_mode = "read-only"`; only `kit-prompt-sync` uses `workspace-write`.
-10. Full-read rule: every file in `.claude/agents/` contains the `Full read (mandatory)` paragraph with the same wording, right after the Logging line; `.codex/agents/` must preserve it. The plugin agents (`plugins/kg-devkit/agents/`) and `codex/` must NOT contain it.
+10. Full-read rule: every file in `.claude/agents/` contains the `Full read (mandatory)` paragraph with the same wording, right after the Logging line; `.codex/agents/` must preserve it. The plugin agents (`plugins/kg-devkit*/agents/`) and `codex/` must NOT contain it.
 11. Hygiene: `git ls-files | grep -E '__pycache__|\.pyc$'` is empty.
 12. `python3 scripts/lint_plugin.py` passes. It covers the mechanical parts of checks 1, 2, 5, 6 and 11 for plugin agents
     and the skill checks (manual skills stay `disable-model-invocation: true`, no `/kg-devkit:<skill>` reference to a

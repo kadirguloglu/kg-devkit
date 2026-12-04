@@ -87,6 +87,10 @@ Keşiften sonra ilgili alanları kısa bir tabloda göster (alan | durum | değe
 `Dev app` kapsamı varsa test girişini de sor. Kullanıcı `Finish gate` istemezse alanı yazma. Kit'in varsayılan gate tablosu kullanılır.
 Kiracı modelini doğrulat. Kullanıcı tek müşterili olduğunu doğrularsa kiracıya özgü alanları atla.
 App Store veya Google Play kapsamı varsa isteğe bağlı `ASO` alanını da aynı şekilde sor.
+`ASO` ve `SEO` alanlarını yalnız ilgili iş varsa sor ve yaz. ASO agent'ları `kg-devkit-aso`, SEO agent'ları ve `seo-audit`
+`kg-devkit-seo` plugin'indedir; ikisi de isteğe bağlıdır, çekirdek `kg-devkit`'ten ayrı kurulur (`claude plugin install
+kg-devkit-aso@kg-devkit`, `claude plugin install kg-devkit-seo@kg-devkit`, tercihen `--scope project`). İş varsa plugin'in kurulu
+olup olmadığını sor ve eksikse kurulumu öner (kendin kurma); iş yoksa plugin kurmayı önerme ve alanı yazma.
 
 ## 3. Soru-cevap
 - Soruları gruplar halinde ve en çok 4 soruyla sor (AskUserQuestion varsa onu kullan: cevaplanabilir seçenekler + "Diğer").

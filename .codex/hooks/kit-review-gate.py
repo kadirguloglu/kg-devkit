@@ -3,7 +3,7 @@
 #!/usr/bin/env python3
 """Stop kancası: kit kaynakları değiştiyse bakım agent'larının çalışmasını ister.
 
-- plugins/kg-devkit/agents/** veya codex/agents/** değiştiyse -> kit-agent-linter
+- plugins/kg-devkit*/agents/** veya codex/agents/** değiştiyse -> kit-agent-linter
 - agent, skill, kural, kanca, betik, workflow, doküman veya README değiştiyse -> kit-doc-sync
 - agent, skill, kanca, kural, profil şablonu veya agent-requirements değiştiyse -> kit-prompt-sync
 - plugin kaynağı, kural, betik veya workflow değiştiyse ve CHANGELOG.md son çalıştırmadan beri değişmediyse -> kit-release-notes
@@ -12,14 +12,17 @@ Her agent için ayrı bir özet tutulur (.git/codex-kit-review-gate/state.json).
 içeriğinden hesaplanır; dal, origin/main veya commit geçmişine bağlı değildir: commit atmak, dal ilerlemesi veya kanca betiğini
 düzenlemek tetiklemez, yalnız ilgili dosyaların içeriği değişince o agent bir kez daha istenir. Özet yoksa (yeni klon) başlangıç
 olarak HEAD'deki commit'li içerik kabul edilir; böylece yalnız commit'lenmemiş/izlenmeyen değişiklikler ilk durdurmayı tetikler.
+Özet başka bir oturumda kaydedildiyse ve o zamandan beri HEAD'e gelen commit'lerin hepsi zaten bir uzak dalda bulunuyorsa
+(pull/merge ile gelen, bakım agent'larının PR'ında zaten çalıştığı iş), başlangıç yine HEAD'deki içerik olur. Aynı oturumda
+atılan commit'ler (push edilmiş olsalar da) bu istisnaya girmez.
 Salt-okuma git komutları dışında bir şey çalıştırmaz; hata olursa sessizce izin verir.
 """
-import hashlib, json, os, subprocess
+import hashlib, json, os, subprocess, sys
 
-LINT = ("plugins/kg-devkit/agents/", "codex/agents/")
+LINT = ("plugins/kg-devkit/agents/", "plugins/kg-devkit-aso/agents/", "plugins/kg-devkit-seo/agents/", "codex/agents/")
 SRC = ("plugins/", "rules/", "scripts/", ".github/workflows/")
 DOCS = SRC + ("docs/", ".claude/agents/", "README.md", "CHANGELOG.md")
-REQ = ("plugins/kg-devkit/", "rules/", "docs/project-profile-template.md", "docs/agent-requirements.md")
+REQ = ("plugins/kg-devkit/", "plugins/kg-devkit-aso/", "plugins/kg-devkit-seo/", "rules/", "docs/project-profile-template.md", "docs/agent-requirements.md")
 LINT += (".claude/agents/", ".codex/agents/")
 DOCS += (".codex/agents/", ".claude/settings.json", ".codex/hooks.json")
 CHANGELOG = "CHANGELOG.md"
@@ -50,7 +53,25 @@ def digests(paths, read):
     }
 
 
+KEYS = ("lint", "docs", "req", "src", "changelog")
+
+
+def committed():
+    head = set(git("ls-tree", "-r", "--name-only", "HEAD").split())
+    return digests(head, lambda f: git("show", "HEAD:" + f, raw=True))
+
+
+def only_remote_commits(old_head):
+    """old_head..HEAD boş değilse ve hepsi bir uzak dalda varsa True."""
+    new = git("rev-list", old_head + "..HEAD").split()
+    return bool(new) and not git("rev-list", old_head + "..HEAD", "--not", "--remotes").split()
+
+
 def main():
+    try:
+        session = json.load(sys.stdin).get("session_id")
+    except Exception:
+        session = None
     try:
         os.chdir(git("rev-parse", "--show-toplevel").strip())
         work = set(git("ls-files").split()) | set(git("ls-files", "--others", "--exclude-standard").split())
@@ -58,11 +79,17 @@ def main():
 
         state_dir = os.path.join(git("rev-parse", "--git-dir").strip(), "codex-kit-review-gate")
         state_file = os.path.join(state_dir, "state.json")
+        head = git("rev-parse", "HEAD").strip()
         try:
-            old = json.load(open(state_file))
+            saved = json.load(open(state_file))
+            old = {k: saved[k] for k in KEYS if k in saved}
+            prev_session, prev_head = saved.get("_session"), saved.get("_head")
+            if (session and prev_session and prev_session != session and prev_head and prev_head != head
+                    and only_remote_commits(prev_head)):
+                old = committed()
         except Exception:
-            head = set(git("ls-tree", "-r", "--name-only", "HEAD").split())
-            old = digests(head, lambda f: git("show", "HEAD:" + f, raw=True))
+            saved = None
+            old = committed()
 
         want = []
         if cur["lint"] != old["lint"]:
@@ -74,9 +101,10 @@ def main():
         if cur["src"] != old["src"] and cur["changelog"] == old["changelog"]:
             want.append("`kit-release-notes` (kaynak değişti ama CHANGELOG.md güncellenmedi; sürüm notu taslağı ve [minor]/[major] önerisi için)")
 
-        if cur != old or not os.path.exists(state_file):
+        new_state = dict(cur, _session=session, _head=head)
+        if new_state != saved:
             os.makedirs(state_dir, exist_ok=True)
-            json.dump(cur, open(state_file, "w"))
+            json.dump(new_state, open(state_file, "w"))
         if not want:
             return
     except Exception:
