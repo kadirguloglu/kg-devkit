@@ -54,7 +54,9 @@ olarak kurmaz.
   durmaz, düz yetki/sahiplik incelemesine geçer.
 - **Otomatik sürüm:** `main`'e her push'ta `.github/workflows/bump-version.yml`, `scripts/bump-version.py` ile
   `plugins/*/.claude-plugin/plugin.json` içindeki ortak sürümü (üç plugin birlikte) artırıp `chore(release): vX.Y.Z` commit'i atar. Varsayılan
-  patch; birleştirme/commit mesajında `[minor]` veya `[major]` varsa o seviye. Botun kendi commit'i yeni artış tetiklemez.
+  patch; birleştirme/commit mesajında `[minor]` veya `[major]` varsa o seviye. Aynı commit `CHANGELOG.md`'deki ilk `## Yayınlanmadı`
+  başlığını `## X.Y.Z – YYYY-MM-DD` yapar (mesajda PR numarası varsa bağlantıyla; başlık yoksa CHANGELOG'a dokunmaz;
+  `scripts/test_bump_version.py`, CI'da). Botun kendi commit'i yeni artış tetiklemez.
   `main`'de PR zorunlu bir ruleset olduğu için push `GITHUB_TOKEN` ile değil, repo secret'ı `BUMP_TOKEN` (yönetici hesabının
   fine-grained jetonu, yalnız bu repo, Contents: Read and write) ile yapılır; ruleset bypass listesinde **Repository admin** olmalıdır.
   Jeton süresi dolarsa `bump-version` "BUMP_TOKEN secret'ı yok/geçersiz" diye başarısız olur ve yenilenmelidir.
@@ -111,7 +113,7 @@ olarak kurmaz.
   `kit-agent-linter`, agent/skill/kural/kanca/betik/workflow/doküman değiştiyse `kit-doc-sync` çalıştırılması istenir. Profil gereksinimi kaynakları (plugin, kural, şablon, `agent-requirements.md`) değiştiyse `kit-prompt-sync` da istenir. Her agent için ayrı, yalnız
   baktığı dosyaların içeriğinden hesaplanan özet tutulur (`.git/kit-review-gate/state.json`): commit atmak veya kanca betiğini düzenlemek
   tetiklemez, ilgili dosyalar değişince o agent bir kez istenir. Kaynak (plugin/kural/betik/workflow) değişip `CHANGELOG.md` son çalıştırmadan
-  beri değişmediyse `kit-release-notes` da istenir (özet yoksa, ör. yeni klonda, başlangıç HEAD'deki commit'li içeriktir; dal ve `origin/main` ilerlemesi tetiklemez). Özet başka bir oturumda kaydedildiyse ve o zamandan beri gelen commit'lerin hepsi zaten bir uzak dalda bulunuyorsa (pull/merge), başlangıç yine HEAD'deki içeriktir; aynı oturumda atılan commit'ler, push edilmiş olsalar da, istenir. `scripts/test_kit_review_gate.py` bu davranışı sınar; CI'da çalışır. Yalnız bu repoda geçerlidir.
+  beri değişmediyse `kit-release-notes` da istenir (özet yoksa, ör. yeni klonda, başlangıç HEAD'deki commit'li içeriktir; dal ve `origin/main` ilerlemesi tetiklemez). Özet başka bir oturumda kaydedildiyse ve o zamandan beri gelen commit'lerin hepsi zaten bir uzak dalda bulunuyorsa (pull/merge), başlangıç yine HEAD'deki içeriktir; aynı oturumda atılan commit'ler, push edilmiş olsalar da, istenir. `plugin.json` dosyalarındaki yalnız `version` değişikliği (sürüm botu) özete girmez. `scripts/test_kit_review_gate.py` bu davranışı sınar; CI'da çalışır. Yalnız bu repoda geçerlidir.
   Codex karşılığı `.codex/hooks.json` içindeki yerel `Stop` kaydıyla `.codex/hooks/kit-review-gate.py` çalıştırır.
   Codex durumu `.git/codex-kit-review-gate/state.json` altında, Claude durumundan ayrı tutulur. Bu kancalar
   inceleme hatırlatıcısıdır; reviewer'ın çalıştığını veya `PASS` verdiğini doğrulamaz.

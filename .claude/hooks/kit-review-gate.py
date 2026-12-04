@@ -12,10 +12,11 @@ düzenlemek tetiklemez, yalnız ilgili dosyaların içeriği değişince o agent
 olarak HEAD'deki commit'li içerik kabul edilir; böylece yalnız commit'lenmemiş/izlenmeyen değişiklikler ilk durdurmayı tetikler.
 Özet başka bir oturumda kaydedildiyse ve o zamandan beri HEAD'e gelen commit'lerin hepsi zaten bir uzak dalda bulunuyorsa
 (pull/merge ile gelen, bakım agent'larının PR'ında zaten çalıştığı iş), başlangıç yine HEAD'deki içerik olur. Aynı oturumda
-atılan commit'ler (push edilmiş olsalar da) bu istisnaya girmez.
+atılan commit'ler (push edilmiş olsalar da) bu istisnaya girmez. `plugin.json` dosyalarındaki yalnız `version` değişikliği
+(sürüm botu) özete girmez.
 Salt-okuma git komutları dışında bir şey çalıştırmaz; hata olursa sessizce izin verir.
 """
-import hashlib, json, os, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 
 LINT = ("plugins/kg-devkit/agents/", "plugins/kg-devkit-aso/agents/", "plugins/kg-devkit-seo/agents/", "codex/agents/")
 SRC = ("plugins/", "rules/", "scripts/", ".github/workflows/")
@@ -35,7 +36,10 @@ def digests(paths, read):
         for f in sorted(p for p in paths if sel(p)):
             h.update(f.encode())
             try:
-                h.update(read(f))
+                data = read(f)
+                if f.endswith(".claude-plugin/plugin.json"):  # sürüm botunun tek satırlık artışı değişiklik sayılmaz
+                    data = re.sub(rb'"version"\s*:\s*"[^"]*"', b'"version"', data)
+                h.update(data)
             except Exception:
                 h.update(b"<yok>")
         return h.hexdigest()[:24]

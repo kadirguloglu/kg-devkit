@@ -5,7 +5,7 @@
     ".claude/agents/kit-doc-sync.md": "8d9028e4a34716139c1c1016ae40056767c2da845c253e72c2557013301bfbcc",
     ".claude/agents/kit-prompt-sync.md": "9f15d2d60cbe750255e0f5d7be864fb8a997fd5a4f965d4296b628474843f64d",
     ".claude/agents/kit-release-notes.md": "97d4e7c08726b20d1a30b66ec5774e8c415daf503fc7155fd57d53d0e00e992f",
-    ".claude/hooks/kit-review-gate.py": "b98d87f387208d36af4bb3a0241ed20a026a0318f6f32f151ac13fd1a68c6065",
+    ".claude/hooks/kit-review-gate.py": "7d6741b49d0f3452525a7c769e6861d69fc4097cedf2fc4041504b4f61a12f46",
     ".claude/settings.json": "a1618b1a67b79182f3413004ef6619367c8b366b94ac95569e617c3b12341440"
   },
   "outputs": {
@@ -14,6 +14,6 @@
     ".codex/agents/kit-prompt-sync.toml": "dfc64d35f7a74f815d61305671b9901674333b6399e68cf58656432e532b5898",
     ".codex/agents/kit-release-notes.toml": "138fcd994875b19724e0142b2e40f3da1a60fc121f8edf4cd7370c19c8d3f226",
     ".codex/hooks.json": "15886a2f011a8f253145694293c7093f98e1376dd0f2511bf9bda0d175db36ea",
-    ".codex/hooks/kit-review-gate.py": "4d4a232568319f692ca0dfe0803654fc57a7d41aa0bf1d5c0f4a7a5dccf9dff8"
+    ".codex/hooks/kit-review-gate.py": "6ff12ee0108220986fcf2d7a5e653099975ebca003a06dcfdd3b7bce91fe16f8"
   }
 }

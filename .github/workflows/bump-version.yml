@@ -1,6 +1,6 @@
 name: bump-version
 
-# main'e her push'ta plugin sürümünü (plugin.json) artırır ve geri commit'ler.
+# main'e her push'ta plugin sürümünü (plugin.json) artırır, CHANGELOG'daki 'Yayınlanmadı' başlığını sürüme çevirir ve geri commit'ler.
 # Varsayılan patch; birleştirme/commit mesajında [minor] veya [major] varsa o seviye.
 # main'de PR zorunlu bir ruleset var; push, bypass yetkili yöneticinin BUMP_TOKEN'ı (fine-grained PAT, Contents: write) ile yapılır.
 # Bu yüzden commit'in yazarı bot değil yönetici görünür; döngüyü 'chore(release):' mesaj denetimi keser.
@@ -47,6 +47,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add plugins/*/.claude-plugin/plugin.json
+          git add plugins/*/.claude-plugin/plugin.json CHANGELOG.md
           git commit -m "chore(release): v${{ steps.bump.outputs.version }}"
           git push origin main

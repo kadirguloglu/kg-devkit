@@ -114,8 +114,9 @@ ile kurulumdan sonra ana oturumda yalnız `<ad>` kullan. Örnek istemlerdeki dos
 
 ## Sürümleme
 
-`main`'e her push'ta GitHub Actions (`bump-version.yml`) `plugins/*/.claude-plugin/plugin.json` içindeki ortak sürümü artırır ve
-`chore(release): vX.Y.Z` commit'i atar. Varsayılan **patch**; merge/commit mesajına `[minor]` veya `[major]` yazarsan o seviye artar.
+`main`'e her push'ta GitHub Actions (`bump-version.yml`) `plugins/*/.claude-plugin/plugin.json` içindeki ortak sürümü artırır,
+`CHANGELOG.md`'deki ilk `## Yayınlanmadı` başlığını `## X.Y.Z – tarih (#PR)` yapar ve `chore(release): vX.Y.Z` commit'i atar.
+Bu yüzden PR'lar notlarını `## Yayınlanmadı` başlığı altına yazar. Varsayılan **patch**; merge/commit mesajına `[minor]` veya `[major]` yazarsan o seviye artar.
 Güncel sürüm için `plugin.json`'a bak; README'ye sürüm yazılmaz.
 
 ## Geliştirme
@@ -130,6 +131,7 @@ python3 scripts/test_guard_infra.py       # kanca testleri (kurallar, uçtan uca
 python3 scripts/lint_plugin.py            # agent/skill mekanik kuralları
 python3 scripts/test_sync_claude_codex.py # bakım dönüşümü ve kanca testleri
 python3 scripts/test_kit_review_gate.py   # repo bakım kancası (oturum ve pull/merge davranışı)
+python3 scripts/test_bump_version.py      # sürüm betiği (ortak sürüm, CHANGELOG başlığı)
 claude plugin validate . && for p in plugins/*; do claude plugin validate "$p"; done
 claude plugin eval plugins/kg-devkit --trust-plugin --allow-tools Bash --runs 1 --no-publish   # davranış testleri (ücretli, elle)
 claude plugin eval plugins/kg-devkit-seo --trust-plugin --runs 1 --no-publish                   # SEO davranış testleri (ücretli, elle)

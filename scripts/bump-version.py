@@ -4,8 +4,10 @@
 Kullanım: python3 scripts/bump-version.py [patch|minor|major]   # varsayılan: patch
           python3 scripts/bump-version.py --from-message "<commit mesajı>"
             mesajda [major] -> major, [minor] -> minor, aksi halde patch
-Yeni sürümü stdout'a yazar. Yalnız standart kütüphane.
+Yeni sürümü stdout'a yazar. CHANGELOG.md'deki ilk `## Yayınlanmadı` başlığı varsa `## X.Y.Z – YYYY-MM-DD` olur
+(mesajda `(#N)` veya `pull request #N` varsa PR bağlantısı eklenir); yoksa CHANGELOG'a dokunulmaz. Yalnız standart kütüphane.
 """
+import datetime
 import glob
 import json
 import os
@@ -14,6 +16,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGINS = sorted(glob.glob(os.path.join(ROOT, "plugins", "*", ".claude-plugin", "plugin.json")))
+CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
+UNRELEASED = re.compile(r"^## Yayınlanmadı\b.*$", re.M)
 
 
 def level_from_message(msg: str) -> str:
@@ -37,9 +41,30 @@ def bump(version: str, level: str) -> str:
     return f"{major}.{minor}.{patch + 1}"
 
 
+def release_changelog(version: str, message: str, repository: str, today: str) -> bool:
+    """İlk 'Yayınlanmadı' başlığını sürüm başlığına çevirir; değişiklik yaptıysa True."""
+    if not os.path.exists(CHANGELOG):
+        return False
+    with open(CHANGELOG, encoding="utf-8") as f:
+        text = f.read()
+    m = re.search(r"\(#(\d+)\)|pull request #(\d+)", message, re.I)
+    heading = f"## {version} – {today}"
+    if m and repository:
+        n = m.group(1) or m.group(2)
+        heading += f" ([#{n}]({repository.rstrip('/')}/pull/{n}))"
+    new, count = UNRELEASED.subn(heading, text, count=1)
+    if not count:
+        return False
+    with open(CHANGELOG, "w", encoding="utf-8") as f:
+        f.write(new)
+    return True
+
+
 def main(argv):
+    message = ""
     if len(argv) == 3 and argv[1] == "--from-message":
-        level = level_from_message(argv[2])
+        message = argv[2]
+        level = level_from_message(message)
     elif len(argv) <= 2 and (argv[1:] or ["patch"])[0] in ("patch", "minor", "major"):
         level = (argv[1:] or ["patch"])[0]
     else:
@@ -57,6 +82,8 @@ def main(argv):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
             f.write("\n")
+    repository = next((m.get("repository", "") for m in manifests.values() if m.get("repository")), "")
+    release_changelog(version, message, repository, datetime.datetime.now(datetime.timezone.utc).date().isoformat())
     print(version)
 
 

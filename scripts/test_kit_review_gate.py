@@ -109,6 +109,17 @@ class KitReviewGateTests(unittest.TestCase):
         self.stop("s1")
         self.assertEqual(self.stop("s1"), "")
 
+    def test_version_only_manifest_change_does_not_block(self):
+        manifest = "plugins/kg-devkit/.claude-plugin/plugin.json"
+        self.write(manifest, '{\n  "name": "kg-devkit",\n  "version": "1.0.0"\n}\n')
+        self.commit("manifest")
+        self.stop("s1")
+        self.write(manifest, '{\n  "name": "kg-devkit",\n  "version": "1.0.1"\n}\n')
+        self.commit("chore(release): v1.0.1")
+        self.assertEqual(self.stop("s1"), "")
+        self.write(manifest, '{\n  "name": "kg-devkit-x",\n  "version": "1.0.1"\n}\n')
+        self.assertIn("kit-prompt-sync", self.stop("s1"))
+
     def test_legacy_state_without_session_keeps_old_behavior(self):
         self.stop("s1")
         state = Path(self.git("rev-parse", "--absolute-git-dir").strip()) / "kit-review-gate" / "state.json"

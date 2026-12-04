@@ -20,6 +20,8 @@ jobs:
         run: python3 scripts/build-codex.py --check
       - name: Claude → Codex bakım senkronizasyonu
         run: python3 scripts/test_sync_claude_codex.py
+      - name: Sürüm betiği (ortak sürüm, CHANGELOG başlığı)
+        run: python3 scripts/test_bump_version.py
       - name: Repo bakım kancası (oturum ve pull/merge)
         run: python3 scripts/test_kit_review_gate.py
       - name: Plugin kancaları (kurallar, uçtan uca, süre sınırı)
