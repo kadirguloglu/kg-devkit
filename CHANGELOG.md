@@ -4,7 +4,7 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
-## Yayınlanmadı
+## 1.2.1 – 2026-12-04 ([#32](https://github.com/kadirguloglu/kg-devkit/pull/32))
 - **Düzeltilen:** `install-codex.sh` agent TOML'larını sembolik bağ yerine kopya olarak kurar. Codex (0.172.0) sembolik
   bağlı agent'ı yüklemiyordu (`agent type is currently not available`); betikle kurulan Codex agent'larının hiçbiri
   çağrılamıyor, ana oturum genel amaçlı alt-agent'a düşüyordu. Betik bu repoya işaret eden eski bağları kopyaya çevirir;
