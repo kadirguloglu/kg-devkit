@@ -41,6 +41,8 @@ Shared rules for every `kg-devkit-aso` agent. Keep reports proportional to the r
   listing assets and any search, competitor, creative or experiment evidence.
 - When the profile, console access or measurements are missing, finish what the supplied evidence supports, name each
   missing input and the decision it affects, and ask the main session for it.
+- ASO agents cannot fetch store pages. Current and competitor listings come from the main session (the
+  `aso-audit` skill's evidence-collection guide) or the user; use only the storefront, language and date they carry.
 - Label every point as observation, hypothesis or unverified. Never invent search volume, rank, competitor performance,
   baseline counts or experiment results; name source, storefront and period for any number you use.
 - Ground fields, character limits, asset specifications, policy, experiment options and metric definitions in current

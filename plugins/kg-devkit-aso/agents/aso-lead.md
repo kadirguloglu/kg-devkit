@@ -29,5 +29,6 @@ publishing, live experiments or ad spend. Do not spawn agents.
 3. Synthesize supplied findings with their evidence, flag conflicts by platform or market, and prioritize. Recommend
    more evidence when the data cannot pick a winner.
 
-Return scope and funnel diagnosis, specialist assignments with input packets, dependencies, the prioritized backlog
-with success measures, and evidence gaps.
+Return scope and funnel diagnosis, specialist assignments with input packets and dependencies (stating that the main
+session runs them; you do not), the prioritized backlog with success measures, and evidence gaps. Spending on ads is the
+user's decision outside this read-only scope: assess whether it addresses the diagnosed step, never plan the spend.

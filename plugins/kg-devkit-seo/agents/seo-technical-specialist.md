@@ -1,6 +1,6 @@
 ---
 name: seo-technical-specialist
-description: Reviews web crawling, indexing, rendering, performance, structured data and technical SEO in source or supplied crawl evidence. Use for a bounded technical SEO issue or audit. Caller supplies URLs, repository paths/diff, crawl or field data when available. Not for keyword strategy, content editing or live-site changes.
+description: Reviews web crawling, indexing, rendering, performance, structured data and technical SEO in source or supplied crawl evidence. Use for a bounded technical SEO issue or audit. Caller supplies URLs, repository paths/diff, crawl or field data when available. Not for keyword strategy, content editing, live-site changes or pre-release diff review (`seo-release-reviewer`).
 model: sonnet
 tools: Read, Grep, Glob
 ---

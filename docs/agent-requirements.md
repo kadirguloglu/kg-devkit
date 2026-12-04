@@ -25,6 +25,7 @@ dev URL/test girişi bulamayan `frontend-browser-tester`) ve diğer istisnalar a
 | `seo-data-analyst` | salt-okuma (sonnet) | SEO conversion goals, analytics/Search Console, baseline (isteğe bağlı) | ölçüm export'u varsa | veri yoksa analiz iddiası değil ölçüm planı; GSC clicks ile GA4 sessions farklıdır |
 | `seo-ai-search-specialist` | salt-okuma (sonnet) | SEO site/markets/languages/brand facts (isteğe bağlı) | AI arama gözlemi varsa platform, sorgu, pazar ve tarih | gözlem yoksa hipotez; alıntılanma/schema/GEO faktörü garantisi vermez |
 | `seo-local-international-specialist` | salt-okuma (sonnet) | SEO business type, countries/languages/URLs (isteğe bağlı) | yerel işletme veya çok dilli/çok bölgeli hedef | hiçbiri yoksa `NOT-APPLICABLE` döner |
+| `seo-release-reviewer` | salt-okuma (sonnet) | SEO site/framework/markets/sitemap (isteğe bağlı), Report language, Finish gate (geçti ifadesi) | ana oturum web sitesi diff'ini, değişen dosyaları ve varsa build çıktısı veya render edilmiş HTML'i verir | diff yoksa `NEEDS:` ve `VERDICT: UNCLEAR` döner; çalışma zamanı yapılandırmasına bağlı sonucu `NEEDS:` ile ister |
 | `scope-advisor` | salt-okuma | Scope mechanisms, Report language | **çok kiracılı/çok müşterili ürün**; yalnız profilde `Scope mechanisms` varken ve istek limit/varsayılan/kural/format/izin/bildirim/isteğe bağlı akış değiştirirken çağrılır | kiracı yoksa `NOT-APPLICABLE` döner ve durur |
 | `engineering-software-architect` | salt-okuma | Layers/dirs, Conventions, Scope mechanisms, Rule docs, Finish gate | ana oturum soru ve kodu/diff'i verir | mimariyi koddan çıkarır |
 | `frontend-developer` | yazar | Layers/dirs, Commands (lint/typecheck/build/test), Rule docs, Hard limits | frontend dizini | `package.json`'dan çıkarım |
@@ -39,13 +40,15 @@ dev URL/test girişi bulamayan `frontend-browser-tester`) ve diğer istisnalar a
 | `aso-growth-analyst` | salt-okuma | ASO (isteğe bağlı), Report language | varsa dönem, segment, mağaza ve olay verisi ile deney girdileri | ölçüm veya deney planını tamamlar, eksik verinin etkisini açıklar ve yetersiz örneklemde kazanan ilan etmez |
 | `aso-release-reviewer` | salt-okuma | ASO (isteğe bağlı), Report language, Finish gate (geçti ifadesi) | ana oturum mağaza taslağı veya diff, değişen varlıklar ve varsa ölçüm kanıtı verir | eldeki kapsamı inceler, hüküm için gereken kanıt eksikse `NEEDS:` ve `VERDICT: UNCLEAR` döner |
 
-ASO agent'ları `kg-devkit-aso`, SEO agent'ları ve `seo-audit` `kg-devkit-seo` plugin'indedir; çekirdek `kg-devkit`'ten
+ASO agent'ları ve `aso-audit` `kg-devkit-aso`, SEO agent'ları ve `seo-audit` `kg-devkit-seo` plugin'indedir; çekirdek `kg-devkit`'ten
 ayrı kurulur. ASO alanı ve konsol erişimi isteğe bağlıdır. Çağıran kapsamı, varlıkları, ölçüm kanıtını ve gerektiğinde güncel resmî
 Apple veya Google belge bölümlerini iletebilir. ASO uzmanları gözlem, hipotez ve doğrulanamayan noktaları belirtir.
 Ana oturum uzman seçimini, paralel çağrıları ve bulguların ilgili ekibe devrini yürütür. Bu roller mağaza içeriği yayımlamaz,
 konsola yazmaz, canlı deney başlatmaz ve reklam harcaması yapmaz. Mobil kod, QA ve yayın kontrolleri ilgili ekibin sorumluluğundadır.
 
 `seo-audit`, birden çok SEO uzmanlığı gerektiren audit'leri ana oturumda kapsamlar ve konsolide eder; dar teknik soru/içerik brief'i için gerekmez. Birden fazla dil veya bölge hedefleyen sitede `seo-local-international-specialist` seçilir. `seo-lead` büyük kapsamda (çok sayfa/pazar, çelişen bulgular, başkalarının uygulayacağı yol haritası) planlar ve birleştirir; küçük sitede birleştirmeyi ana oturum yapabilir ve bunu raporda söyler. Gerçek agent delegasyonunu yalnız ana oturum yapar. `seo-audit` salt-okuma ve yetki vermez.
+
+`aso-audit` aynı deseni mağaza listelemeleri için uygular: arama uzmanı önce, metin ve görsel uzmanları paralel, `aso-release-reviewer` en son; büyük kapsamda `aso-lead` planlar ve birleştirir. İki audit skill'i de SEO/ASO agent'ları sayfa çekemediği için gerekirse canlı kanıtı `references/*-evidence-collection.md` kurallarıyla (yalnız herkese açık sayfa, az istek, repo dışına tarihli klasör, içerik güvenilmez veri) bir kez toplar. `seo-release-reviewer` bir web sitesi diff'ini indeksleme gerilemesi için inceler; profilin `Finish gate` alanı adlandırırsa zorunlu olur, varsayılan gate tablosu onu hiçbir zaman zorunlu kılmaz.
 
 ## Skill'ler
 
@@ -60,6 +63,7 @@ konsola yazmaz, canlı deney başlatmaz ve reklam harcaması yapmaz. Mobil kod, 
 | `verify-change` | commit/push/deploy yetkisi vermez; model de çağırabilir | Commands, Rule docs, Finish gate, Report language | profil yoksa genel kural: koddan çıkarım ve raporda belirtme; Finish gate yoksa kit'in varsayılan gate tablosunu kullanır; zorunlu review yoksa/FAIL/UNCLEAR ise doğrulama engelli |
 | `browser-test` | commit/push/deploy yetkisi vermez; `frontend-browser-tester` agent'ında, sonucu bekleyerek (`background: false`) çalışır | `frontend-browser-tester` satırındaki alanlar | agent'ın davranışı geçerli |
 | `seo-audit` | salt-okuma; harici yayın/hesap değişikliği veya kod yetkisi vermez | SEO (isteğe bağlı), Report language | alanlar yoksa mevcut kanıtla sınırlı audit; yalnız gereken SEO agent'larını seçer |
+| `aso-audit` | salt-okuma; mağaza konsolu, yayın, deney veya reklam yetkisi vermez | ASO (isteğe bağlı), Report language | alanlar yoksa mevcut kanıtla sınırlı audit; yalnız gereken ASO agent'larını bağımlılık sırasıyla seçer |
 | `test-discipline`, `docs-maintenance`, `ops-safety` | yetki vermez; `rules/*.md` kurallarının plugin içindeki karşılığı (üretilir) | yok (repo kuralları ve profil önceliklidir) | genel kurallar geçerli |
 
 Varsayılan gate tablosu `plugins/kg-devkit/references/finish-gate-default.md`, çağıran ↔ agent devir sözleşmesi
@@ -81,7 +85,7 @@ kanıt yöntemlerini belirtir. Git geçmişi tek başına canlı şema veya baş
   dosya yeniden okunmaz.
 - **Rapor dili:** profildeki `Report language`; yoksa kullanıcının isteği.
 - **Agent çağırmama:** agent'lar başka agent başlatmaz (reviewer ve scope-advisor kullanıcıya soramaz; soruyu ana oturum sorar).
-- **Reviewer çıktısı:** `database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`, `performance-reviewer`, `observability-reviewer` ve `aso-release-reviewer` raporunda tek `VERDICT: PASS / FAIL / UNCLEAR` satırı verir. Profil farklı bir geçme ifadesi adlandırıyorsa onu da yazar. İnceleme girdisi (kod reviewer'ları için diff, ASO için mağaza taslağı veya diff) verilmediyse `NEEDS:` ile eksik girdiyi ve `VERDICT: UNCLEAR` sonucunu bildirir. Çağıranın vereceği girdi her reviewer'ın `description` alanında yazar.
+- **Reviewer çıktısı:** `database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`, `performance-reviewer`, `observability-reviewer`, `aso-release-reviewer` ve `seo-release-reviewer` raporunda tek `VERDICT: PASS / FAIL / UNCLEAR` satırı verir. Profil farklı bir geçme ifadesi adlandırıyorsa onu da yazar. İnceleme girdisi (kod reviewer'ları için diff, ASO için mağaza taslağı veya diff, SEO için web sitesi diff'i) verilmediyse `NEEDS:` ile eksik girdiyi ve `VERDICT: UNCLEAR` sonucunu bildirir. Çağıranın vereceği girdi her reviewer'ın `description` alanında yazar.
 - **Sonuç satırı zorlaması:** Claude'da `hooks/require_outcome.py` (SubagentStop) `VERDICT:` satırı olmayan reviewer raporunu ve `STATUS:` satırı olmayan yazar agent raporunu bir kez geri çevirir; agent satırı ekleyip bitirir. Codex'te yoktur. `KG_REQUIRE_OUTCOME=off` kapatır.
 - **Doğrulama hatırlatması:** Claude'da `hooks/verify_reminder.py` (Stop) ana oturum repoda dosya değiştirip `verify-change` çalıştırmadan durursa bir kez `verify-change`'i ya da neden atlandığını söyleyen tek satırı ister. Agent'ları etkilemez; Codex'te yoktur. `KG_VERIFY_REMINDER=off` kapatır.
 - **Yazar agent çıktısı:** developer, test developer ve devops agent'ları raporu `STATUS: DONE / PARTIAL / BLOCKED`, `CHANGED`, `CHECKS`, `NOT RUN`, `HANDOFF` satırlarıyla bitirir; zorunlu bir kontrol koşmadıysa veya geçmediyse `DONE` yazılmaz. `frontend-browser-tester` tek `STATUS:` satırı yazar.

@@ -6,16 +6,16 @@ halidir. Projeye özgü bilgi (komutlar, yollar, cluster adları, kural belgeler
 
 ## Ne nerede
 
-Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü taşır: `kg-devkit` (çekirdek: 15 agent, 9 skill, kancalar), `kg-devkit-aso` (6 ASO agent'ı, ASO rapor sözleşmesi, ASO eval'leri) ve `kg-devkit-seo` (8 SEO agent'ı, `seo-audit`, SEO rapor sözleşmesi, SEO eval'leri). Bölmenin amacı, ASO/SEO kullanmayan projede sürekli bağlamı azaltmaktır (v0.11.0 tek plugin ~4.006 token; çekirdek ~2.191, ASO ~783, SEO ~1.049). Codex çıktısı (`codex/`) üçünü tek kurulumda birleştirir; agent ve skill adları plugin'ler arasında benzersiz olmalıdır (`build-codex.py` ve `lint_plugin.py` denetler). SEO web arama ekibi ASO listing ekibinden ayrıdır. SEO agent'ları salt-okumadır (Codex'te talimat düzeyinde; bkz. Salt-okuma sınırı). `seo-audit` ana oturumda yalnız gereken uzmanları seçen tekrar kullanılabilir akıştır. ASO ve SEO profile alanları isteğe bağlıdır.
+Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü taşır: `kg-devkit` (çekirdek: 15 agent, 9 skill, kancalar), `kg-devkit-aso` (6 ASO agent'ı, `aso-audit`, ASO rapor sözleşmesi ve kanıt toplama rehberi, ASO eval'leri) ve `kg-devkit-seo` (9 SEO agent'ı, `seo-audit`, SEO rapor sözleşmesi ve kanıt toplama rehberi, SEO eval'leri). Bölmenin amacı, ASO/SEO kullanmayan projede sürekli bağlamı azaltmaktır (v0.11.0 tek plugin ~4.006 token; çekirdek ~2.191, ASO ~783, SEO ~1.049). Codex çıktısı (`codex/`) üçünü tek kurulumda birleştirir; agent ve skill adları plugin'ler arasında benzersiz olmalıdır (`build-codex.py` ve `lint_plugin.py` denetler). SEO web arama ekibi ASO listing ekibinden ayrıdır. SEO agent'ları salt-okumadır (Codex'te talimat düzeyinde; bkz. Salt-okuma sınırı). `seo-audit` ve `aso-audit` ana oturumda yalnız gereken uzmanları seçen tekrar kullanılabilir akışlardır; SEO/ASO agent'ları sayfa çekemediği için canlı kanıtı bu akışlarda ana oturum tarihli dosyalar olarak bir kez toplar (`references/*-evidence-collection.md`). ASO ve SEO profile alanları isteğe bağlıdır.
 
 
 | Tür | Kaynak | Claude | Codex |
 | --- | --- | --- | --- |
-| Agent (29) | `plugins/kg-devkit/agents/*.md` (15), `plugins/kg-devkit-aso/agents/*.md` (6), `plugins/kg-devkit-seo/agents/*.md` (8) | plugin, `<plugin>:<ad>` | `codex/agents/*.toml` → `~/.codex/agents` |
-| Skill (10) | `plugins/kg-devkit/skills/*/SKILL.md` (6 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills`, `$<ad>` |
-| Ortak referans (4) | `plugins/kg-devkit/references/*.md` (2), `plugins/kg-devkit-seo/references/seo-report-contract.md`, `plugins/kg-devkit-aso/references/aso-report-contract.md` | skill'ler ve agent'lar `${CLAUDE_PLUGIN_ROOT}/references/...` yoluyla okur | skill'in `references/` klasörüne kopyalanır; agent'ın andığı SEO/ASO sözleşmesi Codex TOML'unun sonuna eklenir |
+| Agent (30) | `plugins/kg-devkit/agents/*.md` (15), `plugins/kg-devkit-aso/agents/*.md` (6), `plugins/kg-devkit-seo/agents/*.md` (9) | plugin, `<plugin>:<ad>` | `codex/agents/*.toml` → `~/.codex/agents` |
+| Skill (11) | `plugins/kg-devkit/skills/*/SKILL.md` (6 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/`, `plugins/kg-devkit-aso/skills/aso-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills`, `$<ad>` |
+| Ortak referans (6) | `plugins/kg-devkit/references/*.md` (2), `plugins/kg-devkit-seo/references/` (`seo-report-contract.md`, `seo-evidence-collection.md`), `plugins/kg-devkit-aso/references/` (`aso-report-contract.md`, `aso-evidence-collection.md`) | skill'ler ve agent'lar `${CLAUDE_PLUGIN_ROOT}/references/...` yoluyla okur | skill'in `references/` klasörüne kopyalanır; agent'ın andığı SEO/ASO sözleşmesi Codex TOML'unun sonuna eklenir |
 | Kanca (4 betik, 4 olay) | `plugins/kg-devkit/hooks/` | çekirdek plugin ile gelir; sonuç satırı kancası `kg-devkit-aso:`/`kg-devkit-seo:` agent'larını da kapsar | yok |
-| Davranış testi (15 vaka) | `plugins/kg-devkit/evals/` (5), `plugins/kg-devkit-seo/evals/` (8), `plugins/kg-devkit-aso/evals/` (2) | `claude plugin eval` (elle) | yok |
+| Davranış testi (21 vaka) | `plugins/kg-devkit/evals/` (5), `plugins/kg-devkit-seo/evals/` (10), `plugins/kg-devkit-aso/evals/` (6) | `claude plugin eval` (elle) | yok |
 | Kural (3) | `rules/*.md` (tek kaynak) | plugin içinde disiplin skill'i olarak; isteğe bağlı `~/.claude/rules` symlink | disiplin skill'leri olarak (`$test-discipline` vb.) |
 | Repo bakım agent'ı (4) | `.claude/agents/*.md` | yalnız bu repoda | `.codex/agents/*.toml`, yalnız bu repoda |
 | Repo bakım kancası | `.claude/settings.json`, `.claude/hooks/kit-review-gate.py` | yerel `Stop` kancası | `.codex/hooks.json`, `.codex/hooks/kit-review-gate.py` |
@@ -30,9 +30,10 @@ olarak kurmaz.
 - **Profil okuma:** Agent ve skill'ler önce `Project profile` bölümünü okur. Profil yoksa ASO rolleri çağıranın kanıtını
   kullanır. Diğer rollerin bu durumda nasıl çalıştığı [agent gereksinimlerinde](agent-requirements.md) açıklanır.
   Rapor dili profilden gelir (varsayılan: kullanıcının isteği).
-- **Reviewer çıktısı:** tüm reviewer agent'ları (`database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`, `performance-reviewer`, `observability-reviewer`, `aso-release-reviewer`) raporunda tek `VERDICT: PASS / FAIL / UNCLEAR` satırı verir.
+- **Reviewer çıktısı:** tüm reviewer agent'ları (`database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`, `performance-reviewer`, `observability-reviewer`, `aso-release-reviewer`, `seo-release-reviewer`) raporunda tek `VERDICT: PASS / FAIL / UNCLEAR` satırı verir.
   Profil farklı bir geçti ifadesi isterse onu da yazar. `aso-release-reviewer` mağaza taslağı veya diff'i, değişen varlıkları
-  ve varsa ölçüm kanıtını alır. Hüküm için gerekli kanıt eksikse `NEEDS:` ve `VERDICT: UNCLEAR` döner.
+  ve varsa ölçüm kanıtını, `seo-release-reviewer` web sitesi diff'ini alır. Hüküm için gerekli kanıt eksikse `NEEDS:` ve `VERDICT: UNCLEAR` döner.
+  İsteğe bağlı plugin'lerin reviewer'ları varsayılan gate tablosunda zorunlu değildir (plugin kurulu olmayabilir); profilin `Finish gate` alanı adlandırırsa zorunlu olur.
 - **Salt-okuma sınırı:** Reviewer, danışman ve scope agent'ları Claude'da yalnız `Read, Grep, Glob` kullanır (araç listesi zorlar).
   Codex TOML'una `sandbox_mode = "read-only"` yazılır ama Codex alt-agent'ı ana oturumun sandbox'ını devralır
   (codex-cli 0.172.0 deneyi: `workspace-write` oturumunda read-only agent dosya yazdı); orada sınır talimat düzeyindedir,
@@ -101,7 +102,7 @@ olarak kurmaz.
 - **Disiplin skill'leri:** `rules/*.md` tek kaynaktır; `build-codex.py` bunlardan `test-discipline`, `docs-maintenance` ve
   `ops-safety` skill'lerini üretir (`--check` eşitliği denetler). Böylece kurallar yalnız plugin kurulumuyla da gelir.
 - **Mekanik lint:** `scripts/lint_plugin.py` agent/skill frontmatter'ını (bilinmeyen veya plugin'de desteklenmeyen
-  alanlar dahil), araç kısıtlarını, zorunlu cümleleri, skill atıflarını ve `${CLAUDE_PLUGIN_ROOT}/...` yollarını model çağrısı olmadan denetler (CI); yargı gerektiren kontroller `kit-agent-linter`'da kalır.
+  alanlar dahil), araç kısıtlarını, zorunlu cümleleri, skill atıflarını ve `${CLAUDE_PLUGIN_ROOT}/...` yollarını model çağrısı olmadan denetler (CI). SEO/ASO sözleşmelerindeki tarihli gerçeklerin `last verified` tarihi 90 günü geçince uyarı, 180 günü geçince hata verir: tablo resmî kaynaklarla yeniden doğrulanıp tarih güncellenene kadar CI kırmızı kalır; yargı gerektiren kontroller `kit-agent-linter`'da kalır.
 - **Davranış testleri:** `plugins/kg-devkit/evals/`, `plugins/kg-devkit-seo/evals/` ve `plugins/kg-devkit-aso/evals/` altındaki vakalar `claude plugin eval` ile elle koşulur (ücretli model çağrısı).
 - **Modeller:** `devops-operator`, `database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer` ve `dependency-supply-chain-reviewer` `model: opus`, diğerleri `sonnet`.
 - **Kit bakım agent'ları:** kaynak `.claude/agents/`, üretilen Codex karşılığı `.codex/agents/` altındadır

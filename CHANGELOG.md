@@ -4,6 +4,28 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
+## Yayınlanmadı
+- **Eklenen:** `kg-devkit-seo:seo-release-reviewer`: web sitesi diff'ini indeksleme gerilemesi (robots/`noindex`, canonical,
+  hreflang, sitemap, redirect/durum kodu, render, JSON-LD) için salt-okuma inceler ve `VERDICT` verir. Varsayılan gate onu
+  zorunlu kılmaz; profilin `Finish gate` alanı adlandırırsa zorunlu olur.
+- **Eklenen:** `/kg-devkit-aso:aso-audit`: ASO denetimi veya listeleme yenilemesi için gereken uzmanları bağımlılık
+  sırasıyla (arama → metin ve görsel paralel → `aso-release-reviewer`) çağıran ana oturum akışı.
+- **Eklenen:** `references/seo-evidence-collection.md` ve `references/aso-evidence-collection.md`: agent'lar sayfa
+  çekemediği için ana oturum herkese açık site/mağaza kanıtını (robots, sitemap, ham HTML ve başlıklar; Apple lookup API,
+  Play sayfası) repo dışında tarihli bir klasöre bir kez toplar. `seo-audit` ve `aso-audit` bu adımı kullanır.
+- **Eklenen:** ASO için 4, `seo-release-reviewer` için 2 eval vakası; `seo-local-hreflang` gerçek `<head>` etiketleriyle
+  kararlı hale geldi.
+- **Değişen:** `aso-lead` raporu uzmanları ana oturumun çağırdığını açıkça söyler ve reklam harcamasını planlamaz.
+- **Değişen:** `seo-lead` ve `seo-audit` geliştirici değişiklikleri diff olunca `seo-release-reviewer`'ı önerir;
+  `seo-technical-specialist` yayın öncesi diff incelemesini kapsam dışı sayıp reviewer'a bırakır.
+- **Değişen:** SEO ve ASO sözleşmeleri agent'ların sayfa çekemediğini ve canlı kanıtın ana oturumdan veya kullanıcıdan
+  geldiğini söyler; tüm SEO/ASO agent'ları bu kuralı görür.
+- **Doküman/Altyapı:** `finish-gate-default.md` isteğe bağlı plugin reviewer'larının varsayılan tabloda zorunlu
+  olmadığını, profil şablonu ve `docs/prompts` bunların yalnız `Finish gate`'te adlandırılırsa zorunlu olduğunu söyler.
+  Codex kullanıcıları yeni agent ve skill için `codex/` kurulumunu yeniler.
+- **Doküman/Altyapı:** `lint_plugin.py` SEO/ASO sözleşmelerindeki `last verified` tarihini denetler: 90 günde uyarı,
+  180 günde hata (CI kırmızı kalır, tablo yeniden doğrulanıp tarih güncellenene kadar).
+
 ## 1.1.0 – 2026-12-04 ([#30](https://github.com/kadirguloglu/kg-devkit/pull/30))
 - **Eklenen:** `plugins/kg-devkit-aso/references/aso-report-contract.md`: altı ASO agent'ının ortak kanıt, huni, deney ve
   güvenlik kuralları ile 2026-12-04'te doğrulanmış Apple/Google Play gerçekleri (Apple anahtar kelime alanı 100 bayt, özel
