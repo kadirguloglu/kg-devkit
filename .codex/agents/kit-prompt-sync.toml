@@ -29,7 +29,7 @@ Target: the brief's commit range or files; otherwise the working tree diff, else
 If the brief names no change, compare the whole current state against both prompts.
 
 ## What counts as a requirement change
-Read the changed sources: `plugins/kg-devkit/agents/*.md`, `plugins/kg-devkit/skills/*/SKILL.md`,
+Read the changed sources: `plugins/kg-devkit*/agents/*.md`, `plugins/kg-devkit*/skills/*/SKILL.md`,
 `plugins/kg-devkit/hooks/*`, `rules/*.md` (and `docs/project-profile-template.md`, `docs/agent-requirements.md` when
 they changed). A change matters only if it alters what a consumer project must provide or what happens without it:
 1. a profile field is added, renamed, removed, or an agent/skill starts or stops reading it;

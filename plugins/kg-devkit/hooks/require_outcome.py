@@ -15,13 +15,14 @@ import sys
 
 VERDICT = re.compile(r"\bVERDICT:\s*\**\s*(PASS|FAIL|UNCLEAR)\b")
 STATUS = re.compile(r"\bSTATUS:\s*\**\s*(DONE|PARTIAL|BLOCKED)\b")
+PREFIXES = ("kg-devkit:", "kg-devkit-aso:", "kg-devkit-seo:")  # ayrı kurulan ASO/SEO plugin'leri de kapsanır
 WRITERS = {"backend-developer", "backend-test-developer", "frontend-developer", "frontend-test-developer",
            "frontend-browser-tester", "devops-engineer", "devops-operator"}
 
 
 def missing(agent_type, message):
     """Eksik satır için hatırlatma metni; eksik yoksa veya agent kapsam dışıysa None."""
-    if not isinstance(agent_type, str) or not agent_type.startswith("kg-devkit:") or not isinstance(message, str):
+    if not isinstance(agent_type, str) or not agent_type.startswith(PREFIXES) or not isinstance(message, str):
         return None
     name = agent_type.split(":", 1)[1]
     if name.endswith("-reviewer") and not VERDICT.search(message):

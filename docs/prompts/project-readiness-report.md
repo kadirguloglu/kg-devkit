@@ -23,6 +23,7 @@ dosyayı not et:
 - Veri katmanı: ORM, migration komutu/dizini; API şeması/OpenAPI; paket yöneticileri ve lockfile
 - App Store veya Google Play kapsamı varsa uygulama/mağaza bağlantıları, pazarlar ve diller, hedef kullanıcı ve marka dili,
   doğrulanmış özellikler, analitik olayları, veri dönemi ve mağaza varlıkları veya kanıt dosyaları
+- Mağaza veya web arama (SEO) işi var mı; varsa `kg-devkit-aso` / `kg-devkit-seo` plugin'lerinin kurulu olup olmadığı (kullanıcıya sor)
 - Profilde hangi alanlar dolu: Layers/dirs, Commands, Dev app, Router/navigation files, Rule docs, Conventions, Scope mechanisms,
   Security review, Persistence, API contract, Dependencies, Performance, Observability, ASO (isteğe bağlı), SEO (isteğe bağlı), Finish gate, Release, Production,
   Report language, Hard limits
@@ -34,6 +35,11 @@ ASO rolleri için `ASO` alanı isteğe bağlıdır. İlgili kapsam ve kanıt pro
 kısmi kanıtla ilerlenebiliyorsa ÇIKARIM yaz. Eldeki kanıtla yapılabilecek işi ve eksik girdinin hangi kararı etkilediğini belirt.
 Gerektiğinde güncel resmî Apple veya Google belge bölümünü çağrı girdisine eklenebilecek kanıt olarak belirt.
 Mağaza kapsamında iş yoksa UYGULANAMAZ yaz.
+ASO agent'ları `kg-devkit-aso`, SEO agent'ları ve `seo-audit` `kg-devkit-seo` plugin'indedir; ikisi de isteğe bağlıdır ve çekirdek
+`kg-devkit`'ten ayrı kurulur (`claude plugin install kg-devkit-aso@kg-devkit`, `claude plugin install kg-devkit-seo@kg-devkit`,
+tercihen `--scope project`). İlgili plugin kurulu değilse ASO/SEO satırlarının agent'ı çağrılamaz: projede mağaza veya web arama
+işi varsa kurulu olup olmadığını kullanıcıya sor (kurulumu kendin yapma) ve eksikse uyarı olarak raporla. Mağaza veya web arama
+işi yoksa bu satırlar UYGULANAMAZ'dır ve plugin kurulmaması önerilir (açıklamaları her oturumun bağlamına girer).
 
 | Agent / skill | Alanlar | Alan yoksa |
 | --- | --- | --- |
@@ -55,6 +61,7 @@ Mağaza kapsamında iş yoksa UYGULANAMAZ yaz.
 | `seo-data-analyst` | SEO conversion goals, analytics/Search Console, baseline (isteğe bağlı) | Export yoksa ölçüm planı verir; Search Console clicks ≠ GA4 sessions |
 | `seo-ai-search-specialist` | SEO site/markets/languages/brand facts (isteğe bağlı) | Canlı gözlem yoksa hipotez der; citation veya özel sıralama faktörü garanti etmez |
 | `seo-local-international-specialist` | SEO business type, countries/languages/URLs (isteğe bağlı) | Yerel veya uluslararası hedef yoksa `NOT-APPLICABLE` döner |
+| `seo-audit` | SEO (isteğe bağlı), Report language | Alanlar yoksa eldeki kanıtla sınırlı audit yapar; yalnız gereken SEO agent'larını seçer |
 | `scope-advisor` | Scope mechanisms, Report language | `Scope mechanisms` yoksa çağrılmaz; yalnız limit/varsayılan/kural/format/izin/bildirim/isteğe bağlı akış değişikliğinde çağrılır; tek müşterili projede UYGULANAMAZ (`NOT-APPLICABLE`) |
 | `engineering-software-architect` | Layers/dirs, Conventions, Scope mechanisms, Rule docs, Finish gate | ÇIKARIM |
 | `aso-lead` | ASO (isteğe bağlı), hedef, pazar ve platformlar, eldeki kanıt ve varsa uzman raporları | Mevcut girdiden kapsam, öncelik ve uzmanların ihtiyaçlarını çıkarır |

@@ -25,8 +25,15 @@ agent'lara gömülmez; her repo `AGENTS.md` içindeki `## Project profile` böl�
 
 ```bash
 claude plugin marketplace add kadirguloglu/kg-devkit
-claude plugin install kg-devkit@kg-devkit
+claude plugin install kg-devkit@kg-devkit        # çekirdek: geliştirme, inceleme, operasyon, kancalar
+claude plugin install kg-devkit-aso@kg-devkit    # isteğe bağlı: App Store / Google Play (ASO) ekibi
+claude plugin install kg-devkit-seo@kg-devkit    # isteğe bağlı: web SEO ekibi ve `seo-audit`
 ```
+
+Her kurulu plugin'in agent/skill açıklamaları her oturumun bağlamına girer (tahmin: çekirdek ~2.190, ASO ~780, SEO ~1.050
+token). ASO ve SEO plugin'lerini yalnız ihtiyaç duyan projelerde kur; proje kapsamlı kurulum için
+`claude plugin install <ad>@kg-devkit --scope project`. ASO/SEO plugin'leri tek başına da çalışır; uygulama işini devrettikleri
+developer agent'ları ve sonuç satırı kancası çekirdek plugin'dedir. Üç plugin aynı sürümü taşır.
 
 Codex agent/skill'leri ve genel kurallar için repoyu klonla (isteğe bağlı):
 
@@ -36,25 +43,30 @@ git clone https://github.com/kadirguloglu/kg-devkit ~/kg-devkit && cd ~/kg-devki
 ./scripts/install-claude-rules.sh   # ~/.claude/rules altına symlink
 ```
 
-Skill'ler `/kg-devkit:<ad>`, agent'lar `kg-devkit:<ad>` olarak görünür (Codex'te skill: `$<ad>`). Aynı adlı proje
+Skill'ler `/<plugin>:<ad>`, agent'lar `<plugin>:<ad>` olarak görünür; ör. `kg-devkit:database-reviewer`,
+`kg-devkit-aso:aso-lead`, `/kg-devkit-seo:seo-audit` (Codex'te skill: `$<ad>`; Codex kurulumu üç ekibin tamamını içerir). Aynı adlı proje
 agent'ı/skill'i plugin'i ezer. Betikler yalnız sembolik bağ kurar, var olan dosyaya dokunmaz; `--uninstall` ile kaldırılır.
 
 ## İçerik
 
-- **Agent'lar (29):** `frontend-developer`, `frontend-browser-tester`, `frontend-test-developer`, `backend-developer`,
-  `backend-test-developer`, `database-reviewer`, `engineering-software-architect`, `devops-engineer`, `devops-operator`,
-  `tenant-security-reviewer`, `scope-advisor`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`,
-  `performance-reviewer`, `observability-reviewer`, `aso-lead`, `aso-search-specialist`, `aso-copy-localization-specialist`,
-  `aso-creative-specialist`, `aso-growth-analyst`, `aso-release-reviewer`, `seo-lead`, `seo-technical-specialist`,
-  `seo-keyword-research-specialist`, `seo-content-strategist`, `seo-offpage-specialist`, `seo-data-analyst`,
-  `seo-ai-search-specialist`, `seo-local-international-specialist`. Riskli işler için `devops-operator`, `database-reviewer`,
+- **Agent'lar (29):**
+  - `kg-devkit` (15): `frontend-developer`, `frontend-browser-tester`, `frontend-test-developer`, `backend-developer`,
+    `backend-test-developer`, `database-reviewer`, `engineering-software-architect`, `devops-engineer`, `devops-operator`,
+    `tenant-security-reviewer`, `scope-advisor`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`,
+    `performance-reviewer`, `observability-reviewer`.
+  - `kg-devkit-aso` (6): `aso-lead`, `aso-search-specialist`, `aso-copy-localization-specialist`,
+    `aso-creative-specialist`, `aso-growth-analyst`, `aso-release-reviewer`.
+  - `kg-devkit-seo` (8): `seo-lead`, `seo-technical-specialist`, `seo-keyword-research-specialist`, `seo-content-strategist`,
+    `seo-offpage-specialist`, `seo-data-analyst`, `seo-ai-search-specialist`, `seo-local-international-specialist`.
+
+  Riskli işler için `devops-operator`, `database-reviewer`,
   `tenant-security-reviewer`, `api-contract-reviewer` ve `dependency-supply-chain-reviewer` `opus`, diğerleri `sonnet` modelini kullanır. `tenant-security-reviewer` ve `scope-advisor`
   çok kiracılı projeler içindir (tek müşterili projede `scope-advisor` `NOT-APPLICABLE` döner). Ayrıntı: [agent gereksinimleri](docs/agent-requirements.md).
 - **Skill'ler:** yalnız açıkça çağrılanlar `browser-test`, `add-migration`, `release`, `rollback`, `live-check`; `verify-change`
   yetki vermediği için model iş bitiminde kendiliğinden de çağırabilir. Reviewer tetikleme profilin `Finish gate` alanından,
   o yoksa kit'in varsayılan tablosundan (`references/finish-gate-default.md`) gelir.
-- **SEO ekibi:** sekiz salt-okuma web SEO agent'ı ve çok aşamalı audit'ler için `seo-audit` skill'i. `SEO` project profile alanı isteğe bağlıdır; eksik profil çalışmayı engellemez. Ana oturum yalnız ilgili uzmanları seçer, paralel görevleri delege eder ve bulguları backlog'a dönüştürür. ASO app-store listing'lerini, SEO web aramasını kapsar; teknik uygulama mevcut developer agent'larına gider. Kullanım/ayrım ve yetki sınırları için [agent gereksinimleri](docs/agent-requirements.md) ve [SEO rapor sözleşmesi](plugins/kg-devkit/references/seo-report-contract.md).
-  Claude örnekleri: `kg-devkit:seo-technical-specialist` ile tek teknik soruyu yönelt; çok alanlı çalışma için `/kg-devkit:seo-audit` çağır. Codex örneği: agent seçicisinden `seo-data-analyst` rolünü seçip ölçüm export'u ve tarih aralığını ver; çok uzmanlı audit'te ana oturuma yalnız ilgili `seo-*` agent'larını paralel görevlendirmesini söyle. Her iki platformda da SEO agent'ları salt-okumadır; Codex agent tanımları `scripts/build-codex.py` ile üretilir.
+- **SEO ekibi (`kg-devkit-seo`):** sekiz salt-okuma web SEO agent'ı ve çok aşamalı audit'ler için `seo-audit` skill'i. `SEO` project profile alanı isteğe bağlıdır; eksik profil çalışmayı engellemez. Ana oturum yalnız ilgili uzmanları seçer, paralel görevleri delege eder ve bulguları backlog'a dönüştürür. ASO app-store listing'lerini, SEO web aramasını kapsar; teknik uygulama mevcut developer agent'larına gider. Kullanım/ayrım ve yetki sınırları için [agent gereksinimleri](docs/agent-requirements.md) ve [SEO rapor sözleşmesi](plugins/kg-devkit-seo/references/seo-report-contract.md).
+  Claude örnekleri: `kg-devkit-seo:seo-technical-specialist` ile tek teknik soruyu yönelt; çok alanlı çalışma için `/kg-devkit-seo:seo-audit` çağır. Codex örneği: agent seçicisinden `seo-data-analyst` rolünü seçip ölçüm export'u ve tarih aralığını ver; çok uzmanlı audit'te ana oturuma yalnız ilgili `seo-*` agent'larını paralel görevlendirmesini söyle. Her iki platformda da SEO agent'ları salt-okumadır; Codex agent tanımları `scripts/build-codex.py` ile üretilir.
 - **Kurallar** (`rules/` tek kaynak): `kg-test-discipline`, `kg-documentation-maintenance`, `kg-ops-safety`. Plugin içinde
   `test-discipline`, `docs-maintenance`, `ops-safety` skill'leri olarak gelir (model ilgili dosyalarla çalışırken yükler; Codex'te
   de skill olarak kurulur). İstersen aynı kuralları `~/.claude/rules` altına da bağlayabilirsin (`install-claude-rules.sh`).
@@ -80,6 +92,8 @@ agent'ı/skill'i plugin'i ezer. Betikler yalnız sembolik bağ kurar, var olan d
 
 ## App Store ve Google Play optimizasyonu
 
+Bu ekip `kg-devkit-aso` plugin'indedir (`claude plugin install kg-devkit-aso@kg-devkit`).
+
 ASO çalışmasının kapsamını ve önceliklerini `aso-lead` belirler. `aso-search-specialist` pazar ve mağaza alanı bazında
 arama haritası çıkarır. `aso-copy-localization-specialist` alan başına karakter sayısıyla yerelleştirilmiş metin taslakları,
 `aso-creative-specialist` görsel brief ve varyant hipotezleri, `aso-growth-analyst` metrik tanımları ve deney planı verir.
@@ -90,17 +104,17 @@ hazırlanan taslakları reviewer'a verir. Tek görevde ilgili uzman doğrudan ç
 veya çağrıyla paylaşılan kanıtı kullan. Mağaza konsolu çıktıları ve güncel resmî belge bölümleri dosya olarak verilebilir.
 Altı rol de salt-okuma çalışır. ASO incelemesi isteğe bağlıdır ve mevcut mobil kod, QA ve yayın sorumlulukları ilgili ekiplerdedir.
 
-Claude Code ana oturumundan `kg-devkit:<ad>` adlı alt agent'ı çağırmasını iste. Codex'te `./scripts/install-codex.sh`
+Claude Code ana oturumundan `kg-devkit-aso:<ad>` adlı alt agent'ı çağırmasını iste. Codex'te `./scripts/install-codex.sh`
 ile kurulumdan sonra ana oturumda yalnız `<ad>` kullan. Örnek istemlerdeki dosya yollarını kendi projene göre değiştir.
 
-- Claude Code — `kg-devkit:aso-copy-localization-specialist` ile TR/tr-TR için App Store ve Google Play mağaza metni taslağı hazırla.
+- Claude Code — `kg-devkit-aso:aso-copy-localization-specialist` ile TR/tr-TR için App Store ve Google Play mağaza metni taslağı hazırla.
   Mevcut metin, arama bulguları, doğrulanmış özellikler ve resmî alan sınırları `docs/aso/brief.md` dosyasında.
 - Codex — `aso-release-reviewer` ile TR/tr-TR iOS ve Android mağaza taslaklarını incele. Metin ve değişen görseller
   `docs/aso/listing-draft.md` dosyasında, teklif başlatma olayı kanıtı `docs/aso/events.md` dosyasında.
 
 ## Sürümleme
 
-`main`'e her push'ta GitHub Actions (`bump-version.yml`) `plugins/kg-devkit/.claude-plugin/plugin.json` sürümünü artırır ve
+`main`'e her push'ta GitHub Actions (`bump-version.yml`) `plugins/*/.claude-plugin/plugin.json` içindeki ortak sürümü artırır ve
 `chore(release): vX.Y.Z` commit'i atar. Varsayılan **patch**; merge/commit mesajına `[minor]` veya `[major]` yazarsan o seviye artar.
 Güncel sürüm için `plugin.json`'a bak; README'ye sürüm yazılmaz.
 
@@ -116,8 +130,9 @@ python3 scripts/test_guard_infra.py       # kanca testleri (kurallar, uçtan uca
 python3 scripts/lint_plugin.py            # agent/skill mekanik kuralları
 python3 scripts/test_sync_claude_codex.py # bakım dönüşümü ve kanca testleri
 python3 scripts/test_kit_review_gate.py   # repo bakım kancası (oturum ve pull/merge davranışı)
-claude plugin validate . && claude plugin validate plugins/kg-devkit
+claude plugin validate . && for p in plugins/*; do claude plugin validate "$p"; done
 claude plugin eval plugins/kg-devkit --trust-plugin --allow-tools Bash --runs 1 --no-publish   # davranış testleri (ücretli, elle)
+claude plugin eval plugins/kg-devkit-seo --trust-plugin --runs 1 --no-publish                   # SEO davranış testleri (ücretli, elle)
 ```
 
 Bu repoyu geliştirirken dört bakım agent'ı kullanılır: `kit-doc-sync`, `kit-agent-linter`, `kit-release-notes`,

@@ -23,10 +23,10 @@ Target: the brief's commit range or files; otherwise the working tree diff, else
 If the brief names no change at all, check the whole repository.
 
 ## Source of truth -> documents that must follow
-- `plugins/kg-devkit/agents/*.md` -> `README.md` (agent list, count, model tiers), `docs/agent-requirements.md`
+- `plugins/kg-devkit*/agents/*.md` (core, `-aso`, `-seo`) -> `README.md` (agent list, count, model tiers), `docs/agent-requirements.md`
   (table row, tools, model, profile fields read, shared rules), `docs/inventory.md` (agent count, design decisions),
   `docs/project-profile-template.md`.
-- `plugins/kg-devkit/skills/*`, `plugins/kg-devkit/references/*`, `plugins/kg-devkit/evals/*` -> `README.md` skill list,
+- `plugins/kg-devkit*/skills/*`, `plugins/kg-devkit*/references/*`, `plugins/kg-devkit*/evals/*`, `plugins/*/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` -> `README.md` skill list,
   `docs/inventory.md` counts, the skill table of `docs/agent-requirements.md`.
 - `rules/*.md` -> `README.md` rule list, `docs/inventory.md` count; the plugin skills `test-discipline`,
   `docs-maintenance` and `ops-safety` are generated from them (`build-codex.py --check` verifies they are equal).

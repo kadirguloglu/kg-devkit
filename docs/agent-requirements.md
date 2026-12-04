@@ -39,7 +39,8 @@ dev URL/test girişi bulamayan `frontend-browser-tester`) ve diğer istisnalar a
 | `aso-growth-analyst` | salt-okuma | ASO (isteğe bağlı), Report language | varsa dönem, segment, mağaza ve olay verisi ile deney girdileri | ölçüm veya deney planını tamamlar, eksik verinin etkisini açıklar ve yetersiz örneklemde kazanan ilan etmez |
 | `aso-release-reviewer` | salt-okuma | ASO (isteğe bağlı), Report language, Finish gate (geçti ifadesi) | ana oturum mağaza taslağı veya diff, değişen varlıklar ve varsa ölçüm kanıtı verir | eldeki kapsamı inceler, hüküm için gereken kanıt eksikse `NEEDS:` ve `VERDICT: UNCLEAR` döner |
 
-ASO alanı ve konsol erişimi isteğe bağlıdır. Çağıran kapsamı, varlıkları, ölçüm kanıtını ve gerektiğinde güncel resmî
+ASO agent'ları `kg-devkit-aso`, SEO agent'ları ve `seo-audit` `kg-devkit-seo` plugin'indedir; çekirdek `kg-devkit`'ten
+ayrı kurulur. ASO alanı ve konsol erişimi isteğe bağlıdır. Çağıran kapsamı, varlıkları, ölçüm kanıtını ve gerektiğinde güncel resmî
 Apple veya Google belge bölümlerini iletebilir. ASO uzmanları gözlem, hipotez ve doğrulanamayan noktaları belirtir.
 Ana oturum uzman seçimini, paralel çağrıları ve bulguların ilgili ekibe devrini yürütür. Bu roller mağaza içeriği yayımlamaz,
 konsola yazmaz, canlı deney başlatmaz ve reklam harcaması yapmaz. Mobil kod, QA ve yayın kontrolleri ilgili ekibin sorumluluğundadır.
@@ -103,3 +104,5 @@ kanıt yöntemlerini belirtir. Git geçmişi tek başına canlı şema veya baş
 3. Canlı ortam işleri için `Production` ve `Hard limits` doldur; yoksa devops agent'ları canlıya dokunmaz.
 4. Tarayıcı testi için `Dev app` (url + localhost test login) ve start/status komutlarını yaz.
 5. Güvenmediğin repoda agent çalıştırma: agent'lar `AGENTS.md` talimatlarına uyar.
+6. Mobil uygulama mağaza işi varsa `kg-devkit-aso`, web sitesi araması işi varsa `kg-devkit-seo` plugin'ini (tercihen
+   `--scope project` ile) kur; gerekmiyorsa kurma, açıklamaları her oturumun bağlamına girer.

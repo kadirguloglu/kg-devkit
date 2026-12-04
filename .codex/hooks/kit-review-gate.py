@@ -3,7 +3,7 @@
 #!/usr/bin/env python3
 """Stop kancası: kit kaynakları değiştiyse bakım agent'larının çalışmasını ister.
 
-- plugins/kg-devkit/agents/** veya codex/agents/** değiştiyse -> kit-agent-linter
+- plugins/kg-devkit*/agents/** veya codex/agents/** değiştiyse -> kit-agent-linter
 - agent, skill, kural, kanca, betik, workflow, doküman veya README değiştiyse -> kit-doc-sync
 - agent, skill, kanca, kural, profil şablonu veya agent-requirements değiştiyse -> kit-prompt-sync
 - plugin kaynağı, kural, betik veya workflow değiştiyse ve CHANGELOG.md son çalıştırmadan beri değişmediyse -> kit-release-notes
@@ -19,10 +19,10 @@ Salt-okuma git komutları dışında bir şey çalıştırmaz; hata olursa sessi
 """
 import hashlib, json, os, subprocess, sys
 
-LINT = ("plugins/kg-devkit/agents/", "codex/agents/")
+LINT = ("plugins/kg-devkit/agents/", "plugins/kg-devkit-aso/agents/", "plugins/kg-devkit-seo/agents/", "codex/agents/")
 SRC = ("plugins/", "rules/", "scripts/", ".github/workflows/")
 DOCS = SRC + ("docs/", ".claude/agents/", "README.md", "CHANGELOG.md")
-REQ = ("plugins/kg-devkit/", "rules/", "docs/project-profile-template.md", "docs/agent-requirements.md")
+REQ = ("plugins/kg-devkit/", "plugins/kg-devkit-aso/", "plugins/kg-devkit-seo/", "rules/", "docs/project-profile-template.md", "docs/agent-requirements.md")
 LINT += (".claude/agents/", ".codex/agents/")
 DOCS += (".codex/agents/", ".claude/settings.json", ".codex/hooks.json")
 CHANGELOG = "CHANGELOG.md"

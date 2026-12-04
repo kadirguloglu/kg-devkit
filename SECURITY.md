@@ -5,7 +5,7 @@ Açığı herkese açık issue olarak **açma**. GitHub'da bu reponun **Security
 danışmanlığı) bölümünü kullan. Do not open a public issue; use **Security → Report a vulnerability** (private advisory).
 
 ## Güven modeli / Trust model
-- **Plugin kodu ve talimatları güvenilir sayılır.** `plugins/kg-devkit/agents`, `skills`, `hooks` ve `rules/` plugin'i kuran
+- **Plugin kodu ve talimatları güvenilir sayılır.** `plugins/kg-devkit*/` altındaki `agents`, `skills`, `hooks` ve `rules/` plugin'i kuran
   herkesin Claude Code/Codex oturumunda çalışır. Bu yüzden bu yollardaki her değişiklik `CODEOWNERS` ile sahibinin
   incelemesinden geçer.
 - **Agent'lar çalıştıkları reponun `AGENTS.md` dosyasını okur ve uyar.** Güvenmediğin bir repoda kit'i kullanma.

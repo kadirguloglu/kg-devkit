@@ -7,7 +7,17 @@
     {
       "name": "kg-devkit",
       "source": "./plugins/kg-devkit",
-      "description": "Project-agnostic development, operations, App Store, Google Play and web SEO agents; project facts come from each repo's Project profile."
+      "description": "Project-agnostic development, review and operations agents, skills and safety hooks; project facts come from each repo's Project profile."
+    },
+    {
+      "name": "kg-devkit-aso",
+      "source": "./plugins/kg-devkit-aso",
+      "description": "Read-only Apple App Store and Google Play optimization (ASO) agents; install only in app projects."
+    },
+    {
+      "name": "kg-devkit-seo",
+      "source": "./plugins/kg-devkit-seo",
+      "description": "Read-only web SEO agents and the seo-audit skill; install only in website projects."
     }
   ],
   "description": "Kadir's personal project-agnostic agents and skills"

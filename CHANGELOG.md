@@ -4,7 +4,17 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
-## Yayınlanmadı (öneri: minor)
+## Yayınlanmadı (öneri: major)
+- **Kırıcı:** ASO ve SEO ekipleri ayrı plugin'lere taşındı. `kg-devkit` artık yalnız çekirdeği (15 agent, 9 skill, kancalar)
+  içerir; ASO agent'ları `kg-devkit-aso`, SEO agent'ları ile `seo-audit` `kg-devkit-seo` plugin'indedir. Bunları kullananlar
+  güncellemeden sonra `claude plugin install kg-devkit-aso@kg-devkit` / `kg-devkit-seo@kg-devkit` ile kurmalıdır. Adlar
+  değişti: `kg-devkit:aso-*` → `kg-devkit-aso:aso-*`, `kg-devkit:seo-*` → `kg-devkit-seo:seo-*`, `/kg-devkit:seo-audit` →
+  `/kg-devkit-seo:seo-audit`; bu adları anan profil, `CLAUDE.md` veya betikler güncellenmelidir. Gerekçe: ASO/SEO
+  kullanmayan projede her oturuma giren bağlam ~4.006'dan ~2.191 token'a iner (`plugin details` tahmini). Codex kurulumu
+  değişmez: `codex/` üç ekibi birlikte içerir ve çıktı bayt bayt aynıdır.
+- **Değişen:** Sonuç satırı kancası (`require_outcome.py`) ve güvenlik kancasının "kit agent'ı commit/push yapmaz" kuralı (`guard-infra.py`) `kg-devkit-aso:` ve `kg-devkit-seo:` agent'larını da kapsar
+  (ör. `aso-release-reviewer` `VERDICT:` satırı olmadan bitirirse bir kez geri çevrilir). Üç plugin aynı sürümü taşır;
+  `bump-version.py` hepsini birlikte artırır, `lint_plugin.py` sürüm eşitliğini, marketplace kaydını ve ad benzersizliğini denetler.
 - **Değişen:** `seo-audit` birden fazla dil veya bölge hedefleyen sitede `seo-local-international-specialist`'i seçer.
   `seo-lead` yalnız büyük kapsamda (çok sayfa/pazar, çelişen bulgular, başkalarının uygulayacağı yol haritası) istenir;
   küçük sitede birleştirmeyi ana oturum yapar ve bunu raporda söyler. Gerekçe: iki canlı denemede (`docs/analysis/13`, SEO-1/SEO-2)

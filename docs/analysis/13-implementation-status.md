@@ -96,7 +96,7 @@ bir takastır; karşılığın gerçekleşip gerçekleşmediği **ölçülmedi**
 `python3 plugins/kg-devkit/hooks/agent_run_log.py --summary <veri dizini>` (delegasyon sayısı, `UNCLEAR` oranı) ve
 `/cost` karşılaştırması. Takas olumsuz çıkarsa ilk geri alınacak yer `performance`/`observability` açıklamalarıdır.
 
-**v0.11.0 ölçümü (2026-12-04, CLI 2.1.332, `claude --plugin-dir plugins/kg-devkit plugin details kg-devkit`):** 10 skill,
+**v0.11.0 ölçümü (bölme öncesi tek plugin; 2026-12-04, CLI 2.1.332, `claude --plugin-dir plugins/kg-devkit plugin details kg-devkit`):** 10 skill,
 29 agent, 3 kanca; sürekli bağlam **~4.006 token** (tahmin). Artışın kaynağı yeni ekipler: ASO'nun 6 agent'ı ~810, SEO'nun
 8 agent'ı ve `seo-audit` skill'i ~1.000 token (~2.191 + 810 + 1.000 ≈ 4.000). Araç 5 manuel skill'i (~320 token) yine
 sayıyor; D-03'e göre gerçek yük ~3.690 token. ASO ve SEO ajanları yalnız ilgili projelerde işe yarar, ama açıklamaları
@@ -129,8 +129,10 @@ her oturumda bağlamdadır.
    bulgular, başkalarının uygulayacağı yol haritası) için ister, küçük sitede ana oturumun birleştirmesine izin verir ve
    bunu raporda söylemesini ister; birden fazla dil/bölge hedefleyen sitede `seo-local-international-specialist`'i
    seçtirir (SEO-2'deki atlama). Yeni metin canlı koşuyla yeniden sınanmadı.
-7. Sürekli bağlam v0.11.0'da ~4.006 token'a çıktı (§3). ASO/SEO kullanmayan projeler için bu yük ayrı bir plugin'e
-   bölünerek ya da açıklamalar kısaltılarak azaltılabilir; karar verilmedi.
+7. Sürekli bağlam v0.11.0'da ~4.006 token'a çıktı (§3). **Uygulandı:** ASO ve SEO ekipleri ayrı plugin'lere bölündü
+   (`kg-devkit-aso`, `kg-devkit-seo`; aynı marketplace, aynı sürüm). `plugin details` tahmini: çekirdek ~2.191, ASO ~783,
+   SEO ~1.049 token; ASO/SEO kullanmayan proje ~1.815 token tasarruf eder. Codex çıktısı değişmedi. Kırıcı değişiklik:
+   ASO/SEO kullanıcıları yeni plugin'leri kurmalı, `kg-devkit:aso-*`/`kg-devkit:seo-*` adları değişti.
 8. Bu repodaki `kit-review-gate` Stop kancasının özeti dosya içeriğinden hesaplanır; kayıtlı özet eski bir oturumdan
    kalmışsa, pull/merge ile gelen commit'ler de değişiklik sayılıyor ve bakım agent'ları, o değişiklik için PR'da zaten
    çalışmış olsalar bile yeniden isteniyordu (2026-12-04'te gözlendi). **Uygulandı:** durum dosyası oturum kimliğini ve

@@ -325,6 +325,8 @@ def test_end_to_end():
         assert decision(cmd(text, agent_type="kg-devkit:backend-developer")), text
         assert decision(cmd(text)) is None, text
         assert decision(cmd(text, agent_type="other:helper")) is None, text
+        assert decision(cmd(text, agent_type="kg-devkit-seo:seo-lead")), text  # ayrı kurulan kit plugin'i de kapsanır
+        assert decision(cmd(text, agent_type="kg-devkit-other:helper")) is None, text
     for text in ("git status --short", "git diff --cached", "git log --oneline", "git commit --help"):
         assert decision(cmd(text, agent_type="kg-devkit:devops-engineer")) is None, text
     assert decision(cmd("git commit -m x", agent_type="kg-devkit:backend-developer"), {"KG_GUARD_DISABLE": "git"}) is None
@@ -400,8 +402,12 @@ def test_require_outcome():
     assert not blocked("kg-devkit:backend-developer", "STATUS: PARTIAL\nCHANGED: a.cs")
     assert not blocked("kg-devkit:frontend-browser-tester", "senaryolar...\nSTATUS: BLOCKED")
     assert blocked("kg-devkit:devops-operator", "bitti")
+    # ayrı kurulan ASO/SEO plugin'lerinin reviewer'ı da kapsanır
+    assert blocked("kg-devkit-aso:aso-release-reviewer", "bulgular...")
+    assert not blocked("kg-devkit-aso:aso-release-reviewer", "x\nVERDICT: PASS")
+    assert not blocked("kg-devkit-seo:seo-lead", "STATUS: COMPLETE")
     # danışmanlar, başka plugin'ler ve yerleşik agent'lar kapsam dışı
-    for agent in ("kg-devkit:scope-advisor", "kg-devkit:engineering-software-architect", "other:database-reviewer", "Explore", None):
+    for agent in ("kg-devkit:scope-advisor", "kg-devkit:engineering-software-architect", "other:database-reviewer", "kg-devkit-other:database-reviewer", "Explore", None):
         assert not blocked(agent, "sonuç satırı yok")
     assert not blocked("kg-devkit:database-reviewer", "satır yok", stop_hook_active=True)  # ikinci durma: döngü yok
     assert not blocked("kg-devkit:database-reviewer", "satır yok", env={"KG_REQUIRE_OUTCOME": "off"})

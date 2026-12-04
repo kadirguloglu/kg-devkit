@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""plugins/kg-devkit/.claude-plugin/plugin.json içindeki sürümü artırır (semver).
+"""plugins/*/.claude-plugin/plugin.json içindeki ortak sürümü artırır (semver); tüm plugin'ler aynı sürümü taşır.
 
 Kullanım: python3 scripts/bump-version.py [patch|minor|major]   # varsayılan: patch
           python3 scripts/bump-version.py --from-message "<commit mesajı>"
             mesajda [major] -> major, [minor] -> minor, aksi halde patch
 Yeni sürümü stdout'a yazar. Yalnız standart kütüphane.
 """
+import glob
 import json
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUGIN = os.path.join(ROOT, "plugins", "kg-devkit", ".claude-plugin", "plugin.json")
+PLUGINS = sorted(glob.glob(os.path.join(ROOT, "plugins", "*", ".claude-plugin", "plugin.json")))
 
 
 def level_from_message(msg: str) -> str:
@@ -43,13 +44,20 @@ def main(argv):
         level = (argv[1:] or ["patch"])[0]
     else:
         sys.exit(__doc__)
-    with open(PLUGIN, encoding="utf-8") as f:
-        data = json.load(f)
-    data["version"] = bump(data["version"], level)
-    with open(PLUGIN, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-    print(data["version"])
+    manifests = {}
+    for path in PLUGINS:
+        with open(path, encoding="utf-8") as f:
+            manifests[path] = json.load(f)
+    current = {m["version"] for m in manifests.values()}
+    if len(current) != 1:
+        sys.exit(f"Plugin sürümleri farklı: {sorted(current)}")
+    version = bump(current.pop(), level)
+    for path, data in manifests.items():
+        data["version"] = version
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+    print(version)
 
 
 if __name__ == "__main__":

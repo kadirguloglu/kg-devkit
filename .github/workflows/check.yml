@@ -37,3 +37,5 @@ jobs:
         run: |
           claude plugin validate .
           claude plugin validate plugins/kg-devkit
+          claude plugin validate plugins/kg-devkit-aso
+          claude plugin validate plugins/kg-devkit-seo
