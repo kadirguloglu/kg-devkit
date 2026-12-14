@@ -84,6 +84,13 @@ Question:
 """
 
 
+def title_line(question):
+    """Prompt'un ilk satırı: agy konuşma başlığını buradan alır; panelde her çağrı kendi sorusuyla görünsün."""
+    first = next((l.strip() for l in question.splitlines() if l.strip()), "")
+    first = ANSI_RE.sub("", first)
+    return f"[kg-devkit second opinion] {first[:80]}{'…' if len(first) > 80 else ''}\n\n"
+
+
 def out(status, text=""):
     print(f"SECOND_OPINION: {status}")
     if text:
@@ -407,8 +414,11 @@ def main():
 
     # `--mode plan` yok: agy 1.5.30'da `--disable-slash-commands` ile etkisiz ("has no effect" uyarısı). Asıl koruma
     # `deny` kuralları; canlı denemede alt agent'lar da bunlara uydu. `search_web` kuralla kapatılamaz (Google'a gider).
-    cmd = [agy, "-p", PREAMBLE + question, "--sandbox", "--disable-slash-commands",
-           "--output-format", "text", f"--print-timeout={cfg['timeout']}s", f"--settings={agy_settings(root, files)}"]
+    # `--remote-control` her zaman: kullanıcı soruyu ve yanıtı Antigravity panelinden izleyebilsin. agy changelog'una göre
+    # hesapta Remote Control kapalıysa "not enabled for your account" yazar (çıkış davranışı denenmedi).
+    cmd = [agy, "-p", title_line(question) + PREAMBLE + question, "--sandbox", "--disable-slash-commands",
+           "--remote-control", "--output-format", "text", f"--print-timeout={cfg['timeout']}s",
+           f"--settings={agy_settings(root, files)}"]
     if cfg["model"]:
         cmd.append(f"--model={cfg['model']}")
     dirs = git_dirs(root)

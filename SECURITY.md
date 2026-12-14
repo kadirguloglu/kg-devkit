@@ -22,7 +22,11 @@ danışmanlığı) bölümünü kullan. Do not open a public issue; use **Securi
 - **`second-opinion` repo dışına veri gönderir.** Profilin `Second opinion` alanı `ask` veya `auto` ise soru ve agy'nin
   okuduğu repo dosyaları Antigravity CLI üzerinden Google'a gider; alan yoksa kapalıdır ve kapıyı betik uygular. agy'ye
   verilen `deny` kuralları (shell, yazma, URL, MCP, secret adlı dosyalar, `.git`, repo dışını gösteren linkler) ve değişiklik algısı en iyi çabadır, güvenlik sınırı değildir. agy'nin web araması (`search_web`) kuralla
-  kapatılamaz; arama sorguları da Google'a gider.
+  kapatılamaz; arama sorguları da Google'a gider. agy her zaman `--remote-control` ile çalışır: konuşmanın tamamı (soru,
+  yanıt, agy'nin okuduğu dosya içerikleri ve arama sorguları) hesabın Remote Control görünümünde (Antigravity paneli) de
+  görünür. Konuşmayı oradan sürdürmek betiğin dışında çalışır: `deny` kuralları, `--sandbox`, süzülmüş ortam ve
+  değişiklik kontrolü yoktur, konuşma da repo dosya içeriklerini taşır (güvenilmeyen bir repoda talimat gibi
+  davranabilir). İkinci görüş konuşmasını panelden devam ettirmeyin.
   Repo dosyası veya proje ayarı tek başına açamaz: kullanıcının ev dizinindeki `~/.config/kg-devkit/second-opinion` onay
   dosyası (dosya ve klasörü kullanıcıya ait, başkası yazamaz) repoya izin vermelidir; `*` yerine repo yollarını yazmak daha dardır.
   `KG_SECOND_OPINION=off` her şeyi kapatır. Profil kapısını betik uygular, ama `ask` onayını (`--confirmed`) model verir. Gerçek sınır Claude Code'un Bash izin sorusudur; onu atlayan

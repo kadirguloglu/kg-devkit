@@ -96,6 +96,7 @@ Kiracı modelini doğrulat. Kullanıcı tek müşterili olduğunu doğrularsa ki
 App Store veya Google Play kapsamı varsa isteğe bağlı `ASO` alanını da aynı şekilde sor.
 İsteğe bağlı `Second opinion` alanını yalnız kullanıcı Antigravity CLI (`agy`) ile ikinci görüş istediğini söylerse sor
 (mod `ask` veya `auto`, süre, model). Seçenekleri açıkla: `auto` sormadan çalışır; soru ve agy'nin okuduğu repo dosyaları Google'a gider.
+Ayrıca agy her zaman `--remote-control` ile çalışır: soru ve yanıt hesabın Antigravity panelinde (Remote Control görünümü) `[kg-devkit second opinion] <sorunun ilk satırı>` başlıklı konuşma olarak da görünür (agy'nin okuduğu dosya içerikleri dahil); konuşmayı panelden sürdürmek skill'in korumalarının (`deny` kuralları, sandbox, değişiklik kontrolü) dışında çalışır, bunu kullanıcıya söyle.
 Kullanıcı istemezse alanı yazma (alan yoksa kapalıdır).
 Alanı yazmak tek başına yetmez: özellik yalnız kullanıcının repo dışındaki kendi onay dosyası `~/.config/kg-devkit/second-opinion`
 bu repoya izin veriyorsa çalışır (home dizini işletim sistemi kullanıcı kaydından çözülür, `$HOME`'dan değil). Dosyada yorum olmayan
