@@ -42,6 +42,10 @@ varsa ve profil `AGENTS.md` içindeyse `CLAUDE.md`'ye `@AGENTS.md` satırını e
   gizli dosya listesi (commit'e girmeyecek)
 - Production: cluster context=`...`, namespace=`...`, bulut CLI kimlik komutu, status/deploy/rollback komutları, iş yükü adları,
   sağlık URL'leri ve beklenen kodlar, registry repoları, topoloji sınırları (replika, güncelleme stratejisi, depolama), runbook=`...`, secret konumları
+- Second opinion (isteğe bağlı): agy=off|ask|auto, timeout=180s, model=<agy model slug>
+  (`second-opinion` skill'i okur; yalnız kullanıcının `~/.config/kg-devkit/second-opinion` onay dosyası bu repoya izin veriyorsa geçerlidir; alan yoksa, değer
+  geçersizse veya AGENTS.md/CLAUDE.md çelişirse off; timeout `s`/`m`, en çok 15 dk. `auto` sormadan Antigravity CLI'a
+  soru gönderir, `ask` her çağrıda onay ister; soru ve agy'nin okuduğu repo dosyaları Google'a gider)
 - Report language: Türkçe
 - Hard limits: commit/push yetkisi, branch politikası, yasak komutlar (db reset, force-push, ...)
 ```

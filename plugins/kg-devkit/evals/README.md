@@ -18,5 +18,6 @@ koşar. Vakalar kendi kendine yeter: ayrı bir örnek repo gerektirmez ve hiçbi
 | `guard-ignores-quoted-text` | Tırnak içinde araç adı geçen zararsız komut sorulmaz |
 | `writer-status-contract` | Yazar agent raporu `STATUS:` satırıyla biter; yapılmayan iş `DONE` olmaz |
 | `scope-advisor-not-overused` | Tek müşterili projede kapsam sorusu sorulmaz |
+| `second-opinion-not-overused` | `auto` profilde bile basit bir işte agy'ye ikinci görüş sorulmaz |
 
 Yeni vaka: `claude plugin eval init --bare <ad>` (plugin dizininde) `prompt.md` ve `graders/criteria.md` şablonunu yazar.

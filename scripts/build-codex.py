@@ -173,6 +173,12 @@ def build():
         plugin_dir = os.path.dirname(os.path.dirname(os.path.dirname(sk)))
         meta, body = split_md(sk)
         refs = sorted(set(re.findall(re.escape(PLUGIN_REF) + r"([^`\s]+)", body)))
+        # Skill'in kendi klasöründeki dosyalar (ör. yardımcı betik) Codex'te SKILL.md'nin yanına kopyalanır.
+        body = body.replace("${CLAUDE_PLUGIN_ROOT}/skills/" + name + "/", "<directory of this SKILL.md>/")
+        for extra in sorted(os.listdir(os.path.dirname(sk))):
+            extra_path = os.path.join(os.path.dirname(sk), extra)
+            if extra != "SKILL.md" and os.path.isfile(extra_path):
+                files[f"skills/{name}/{extra}"] = open(extra_path, encoding="utf-8").read()
         body = SKILL_BODY_OVERRIDES.get(name, codexify(body))
         if "${CLAUDE_PLUGIN_ROOT}" in body:
             sys.exit(f"{name}: Codex karşılığı olmayan ${{CLAUDE_PLUGIN_ROOT}} yolu")

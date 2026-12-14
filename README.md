@@ -66,7 +66,18 @@ bağlı agent TOML'unu yüklemediği için agent'lar kopyalanır: `git pull` son
   çok kiracılı projeler içindir (tek müşterili projede `scope-advisor` `NOT-APPLICABLE` döner). Ayrıntı: [agent gereksinimleri](docs/agent-requirements.md).
 - **Skill'ler:** yalnız açıkça çağrılanlar `browser-test`, `add-migration`, `release`, `rollback`, `live-check`; `verify-change`
   yetki vermediği için model iş bitiminde kendiliğinden de çağırabilir. Reviewer tetikleme profilin `Finish gate` alanından,
-  o yoksa kit'in varsayılan tablosundan (`references/finish-gate-default.md`) gelir.
+  o yoksa kit'in varsayılan tablosundan (`references/finish-gate-default.md`) gelir. `second-opinion` belirsiz bir kararda
+  (repo'nun seçtirmediği iki seçenek, iki denemeden sonra hâlâ belirsiz kök neden, geri dönüşü zor değişiklik veya kullanıcı
+  isteği) Antigravity CLI'dan (`agy -p`) salt-okuma ikinci görüş alır. İki anahtar gerekir: kullanıcının repo dışındaki onay
+  dosyası `~/.config/kg-devkit/second-opinion` (her satır `*` ya da mutlak repo yolu; dosya ve klasörü kullanıcıya ait, başkası yazamaz;
+  ortam değişkeni veya proje ayarı bu izni veremez) ve profilde `Second opinion` alanı; biri yoksa kapalıdır. `ask` her çağrıda onay ister, `auto` sormadan gönderir ve sonucu bildirir.
+  Profil kapısını skill'in yanındaki betik uygular (`ask` onayını, yani `--confirmed` bayrağını ise model verir; betik onayı
+  doğrulayamaz). Betik agy'yi sandbox, süzülmüş ortam değişkenleri ve `deny` kurallarıyla çalıştırır: shell,
+  yazma, URL, MCP ve okuma (repodaki secret adlı dosyalar, yok sayılanlar dahil; her `.git` dizini; repo dışını gösteren linkler; ev
+  dizinindeki kimlik klasörleri).
+  Çağrı sırasında git'in gördüğü bir dosya veya `.git` yapılandırması değişirse yanıtı vermez. Bunlar en iyi çabadır,
+  güvenlik sınırı değildir. Soru ve agy'nin okuduğu repo dosyaları Google'a gider; agy bir kez `agy login` ile oturum
+  açmış olmalıdır. agy'nin web araması (`search_web`) kuralla kapatılamaz; sorguları da Google'a gider.
 - **SEO ekibi (`kg-devkit-seo`):** dokuz salt-okuma web SEO agent'ı ve çok aşamalı audit'ler için `seo-audit` skill'i. `seo-release-reviewer` bir diff'i indeksleme gerilemesi (robots/`noindex`, canonical, hreflang, sitemap, redirect, render) için inceler ve `VERDICT` verir; profilin `Finish gate` alanı adlandırırsa zorunlu olur. Agent'lar sayfa çekemez: canlı kanıtı ana oturum [kanıt toplama rehberiyle](plugins/kg-devkit-seo/references/seo-evidence-collection.md) bir kez toplar. `SEO` project profile alanı isteğe bağlıdır; eksik profil çalışmayı engellemez. Ana oturum yalnız ilgili uzmanları seçer, paralel görevleri delege eder ve bulguları backlog'a dönüştürür. ASO app-store listing'lerini, SEO web aramasını kapsar; teknik uygulama mevcut developer agent'larına gider. Kullanım/ayrım ve yetki sınırları için [agent gereksinimleri](docs/agent-requirements.md) ve [SEO rapor sözleşmesi](plugins/kg-devkit-seo/references/seo-report-contract.md).
   Claude örnekleri: `kg-devkit-seo:seo-technical-specialist` ile tek teknik soruyu yönelt; çok alanlı çalışma için `/kg-devkit-seo:seo-audit` çağır. Codex örneği: agent seçicisinden `seo-data-analyst` rolünü seçip ölçüm export'u ve tarih aralığını ver; çok uzmanlı audit'te ana oturuma yalnız ilgili `seo-*` agent'larını paralel görevlendirmesini söyle. SEO agent'ları salt-okumadır (Claude'da araç listesi zorlar; Codex'te sınır talimat düzeyindedir, güvence için oturum `-s read-only` başlatılır); Codex agent tanımları `scripts/build-codex.py` ile üretilir.
 - **Kurallar** (`rules/` tek kaynak): `kg-test-discipline`, `kg-documentation-maintenance`, `kg-ops-safety`. Plugin içinde
@@ -141,6 +152,7 @@ python3 scripts/test_sync_claude_codex.py # bakım dönüşümü ve kanca testle
 python3 scripts/test_kit_review_gate.py   # repo bakım kancası (oturum ve pull/merge davranışı)
 python3 scripts/test_bump_version.py      # sürüm betiği (ortak sürüm, CHANGELOG başlığı)
 python3 scripts/test_verify_reminder.py   # Stop kancası (doğrulama hatırlatması)
+python3 scripts/test_second_opinion.py    # ikinci görüş betiği (sahte agy ile profil kapısı ve salt-okuma çağrı)
 claude plugin validate . && for p in plugins/*; do claude plugin validate "$p"; done
 claude plugin eval plugins/kg-devkit --trust-plugin --allow-tools Bash --runs 1 --no-publish   # davranış testleri (ücretli, elle)
 claude plugin eval plugins/kg-devkit-seo --trust-plugin --runs 1 --no-publish                   # SEO davranış testleri (ücretli, elle)

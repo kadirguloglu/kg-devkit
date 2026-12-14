@@ -81,7 +81,7 @@ birim testleriyle doğrulandı. **2026-12-04, macOS (yerleşik sandbox), CLI 2.1
 | I-05 | Uygulandı | Altı iş akışı skill'inde "profil sınır ekler, kaldıramaz" (lint zorlar) |
 | M-01 | Uygulandı | Raporlar `docs/analysis/` altında; taslaklar kaldırıldı |
 | M-02 | Kısmen | `license`, `repository`, `homepage`, `keywords` eklendi. İkon eklenmedi (yalnız dizin başvurusunda gerekli) |
-| T-01 | Kısmen | 5 eval vakasının 5'i geçti (sandbox gerektiren ikisi 2026-12-04'te macOS'ta). Skill akışlarından ST-1, ST-3, ST-7 `claude -p` ile elle sınandı (yukarıda); gerçek canlı ortamda `release deploy`/`rollback` uygulaması ve tarayıcı testi hâlâ sınanmadı |
+| T-01 | Kısmen | `second-opinion-not-overused` (2026-12-14) henüz koşulmadı. 5 eval vakasının 5'i geçti (sandbox gerektiren ikisi 2026-12-04'te macOS'ta). Skill akışlarından ST-1, ST-3, ST-7 `claude -p` ile elle sınandı (yukarıda); gerçek canlı ortamda `release deploy`/`rollback` uygulaması ve tarayıcı testi hâlâ sınanmadı |
 | T-02 | Uygulandı | `scripts/lint_plugin.py` + CI adımı; `kit-agent-linter` çıktısını kullanır |
 | D-01 | Uygulandı | `SECURITY.md` kanca kapsamı |
 | D-02 | Uygulandı | `SKILL_NAMES` klasörlerden türetilir |
