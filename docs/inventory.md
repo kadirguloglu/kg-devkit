@@ -59,7 +59,9 @@ olarak kurmaz.
   gördüğü dosyalar ve `.git` yapılandırması/kancalarıyla sınırlıdır (yok sayılan dosyalar ve ev dizinindeki git yapılandırması dışında repo dışı görünmez); agy'nin
   `deny` kuralları gerçek agy 1.5.30 ile bir kez elle denendi (`.env`, `.git/config`, `~/.ssh`, shell, yazma ve `edit_file`
   engellendi, alt agent'lar da uydu); `search_web` kuralla kapatılamaz; `--mode plan` `--disable-slash-commands` ile etkisiz
-  olduğu için kullanılmaz. Otomatik testler sahte agy iledir (`python3 scripts/test_second_opinion.py`, CI'da). Bir skill başka bir manuel skill'e `/kg-devkit:<ad>` ile değil dosya yoluyla atıf yapar
+  olduğu için kullanılmaz. agy her zaman `--remote-control` ile başlar (soru ve yanıt Antigravity panelinde görünür; prompt'un
+  ilk satırı `[kg-devkit second opinion] <sorunun ilk satırı>` konuşma başlığı olur); panelden sürdürülen konuşma betiğin
+  korumaları (`deny` kuralları, sandbox, süzülmüş ortam, değişiklik kontrolü) dışında kalır. Otomatik testler sahte agy iledir (`python3 scripts/test_second_opinion.py`, CI'da). Bir skill başka bir manuel skill'e `/kg-devkit:<ad>` ile değil dosya yoluyla atıf yapar
   (`rollback` → `${CLAUDE_PLUGIN_ROOT}/skills/live-check/SKILL.md`): model manuel skill'i Skill aracıyla yükleyemez. `release` çağrıldığında commit+push yetkisi verir
   (`deploy` argümanıyla ayrıca canlı deploy); `rollback` canlı geri alma için ayrıca açık onay ister; `live-check`
   salt-okumadır; `add-migration`, `verify-change` ve `browser-test` commit/push/deploy/veritabanı yetkisi vermez.

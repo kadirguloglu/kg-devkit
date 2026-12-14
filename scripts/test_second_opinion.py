@@ -8,6 +8,7 @@ Yalnız standart kütüphane; geçici git depolarında çalışır, gerçek agy'
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import textwrap
 import unittest
@@ -229,7 +230,11 @@ class SecondOpinionTests(unittest.TestCase):
         [call] = self.calls()
         argv = call["argv"]
         self.assertEqual(call["depth"], "1")
-        self.assertIn("Kuyruk mu cron mu?", argv[argv.index("-p") + 1])
+        prompt = argv[argv.index("-p") + 1]
+        self.assertIn("Kuyruk mu cron mu?", prompt)
+        self.assertTrue(prompt.startswith("[kg-devkit second opinion] Kuyruk mu cron mu?\n"),
+                        "panelde konuşma başlığı sorudan gelmeli")
+        self.assertIn("--remote-control", argv, "kullanıcı soruyu ve yanıtı Antigravity panelinden görebilmeli")
         self.assertNotIn("--mode", argv, "plan modu --disable-slash-commands ile etkisiz; koruma sayılmamalı")
         self.assertIn("--disable-slash-commands", argv)
         self.assertIn("--sandbox", argv)
@@ -396,6 +401,28 @@ class SecondOpinionTests(unittest.TestCase):
         self.write("AGENTS.md", profile("agy=auto, timeout=1s"))
         status, _ = self.run_script(env={"FAKE_MODE": "sleep", "KG_SECOND_OPINION_GRACE": "0"})
         self.assertEqual(status, "TIMEOUT")
+
+
+class TitleLineTest(unittest.TestCase):
+    """Panelde konuşma başlığı olan ilk prompt satırı: tek satır, temiz, en çok 80 karakter."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(SCRIPT.parent))
+        import second_opinion
+        cls.title = staticmethod(second_opinion.title_line)
+
+    def test_first_non_empty_line(self):
+        self.assertEqual(self.title("\n  \n  Kuyruk mu?\nayrıntı"), "[kg-devkit second opinion] Kuyruk mu?\n\n")
+
+    def test_control_chars_and_unicode_breaks(self):
+        for q in ("a\x1b[31mb\x07c\nikinci", "abc\u2028ikinci", "abc\x0bikinci"):
+            title = self.title(q)
+            self.assertEqual(title.splitlines()[0], "[kg-devkit second opinion] abc", repr(q))
+
+    def test_truncation(self):
+        self.assertTrue(self.title("x" * 80).startswith("[kg-devkit second opinion] " + "x" * 80 + "\n"))
+        self.assertTrue(self.title("x" * 81).startswith("[kg-devkit second opinion] " + "x" * 80 + "…\n"))
 
 
 if __name__ == "__main__":

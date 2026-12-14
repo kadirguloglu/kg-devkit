@@ -4,6 +4,14 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
+## Yayınlanmadı
+- **Değişen:** `second-opinion` agy'yi her zaman `--remote-control` ile başlatır; soru ve yanıt Antigravity panelinde
+  izlenebilir. Prompt'un ilk satırı `[kg-devkit second opinion] <sorunun ilk satırı>` olur, panelde her çağrı kendi
+  sorusuyla listelenir (önceden hepsi "You are giving an independent second opinion…" başlığını alıyordu). Konuşmayı
+  panelden sürdürmek betiğin korumaları (`deny` kuralları, sandbox, süzülmüş ortam, değişiklik kontrolü) dışında çalışır
+  (`SECURITY.md`). Gerçek agy 1.5.30 ile denendi: `-p` ile birlikte bağlantı kuruluyor, tur bitince kapanıyor, geride
+  süreç kalmıyor, konuşma başlığı sorudan geliyor.
+
 ## 1.3.0 – 2026-12-14 ([#33](https://github.com/kadirguloglu/kg-devkit/pull/33))
 - **Eklenen:** `second-opinion` skill'i: belirsiz bir kararda (repo'nun seçtirmediği seçenekler, iki denemeden sonra belirsiz
   kök neden, geri dönüşü zor değişiklik, kullanıcı isteği) Antigravity CLI'dan (`agy -p`) salt-okuma ikinci görüş alır.
