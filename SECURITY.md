@@ -19,6 +19,14 @@ danışmanlığı) bölümünü kullan. Do not open a public issue; use **Securi
   kanıtlamaz. Bir reviewer'ın `PASS` demesi incelemenin yeterli olduğu anlamına gelmez.
 - **`hooks/verify_reminder.py` yalnız hatırlatır**; doğrulamanın yapıldığını veya yeterli olduğunu kanıtlamaz. Transkripti
   yerelde okur, yalnız son düzenlemenin araç kimliğini plugin veri dizinine yazar; dosya içeriği veya yol kaydetmez.
+- **`second-opinion` repo dışına veri gönderir.** Profilin `Second opinion` alanı `ask` veya `auto` ise soru ve agy'nin
+  okuduğu repo dosyaları Antigravity CLI üzerinden Google'a gider; alan yoksa kapalıdır ve kapıyı betik uygular. agy'ye
+  verilen `deny` kuralları (shell, yazma, URL, MCP, secret adlı dosyalar, `.git`, repo dışını gösteren linkler) ve değişiklik algısı en iyi çabadır, güvenlik sınırı değildir. agy'nin web araması (`search_web`) kuralla
+  kapatılamaz; arama sorguları da Google'a gider.
+  Repo dosyası veya proje ayarı tek başına açamaz: kullanıcının ev dizinindeki `~/.config/kg-devkit/second-opinion` onay
+  dosyası (dosya ve klasörü kullanıcıya ait, başkası yazamaz) repoya izin vermelidir; `*` yerine repo yollarını yazmak daha dardır.
+  `KG_SECOND_OPINION=off` her şeyi kapatır. Profil kapısını betik uygular, ama `ask` onayını (`--confirmed`) model verir. Gerçek sınır Claude Code'un Bash izin sorusudur; onu atlayan
+  (`auto`/bypass) modlarda betik çağrısını izin kuralıyla `ask`'e düşürmeyi düşün.
 - **Yazma yetkisi** yalnız repo sahibi ve belirlenen collaborator'dadır. Dışarıdan katkı fork + PR iledir.
 
 ## Katkı vermeden önce / Before contributing

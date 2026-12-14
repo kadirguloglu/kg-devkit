@@ -52,7 +52,7 @@ konsola yazmaz, canlı deney başlatmaz ve reklam harcaması yapmaz. Mobil kod, 
 
 ## Skill'ler
 
-`release`, `rollback`, `live-check`, `add-migration` ve `browser-test` `disable-model-invocation: true` taşır: yalnız kullanıcı açıkça çağırınca çalışır. `verify-change` yetki vermediği için model iş bitiminde kendiliğinden de çağırabilir. `test-discipline`, `docs-maintenance` ve `ops-safety` kural skill'leridir: kullanıcı menüsünde görünmez, model ilgili dosyalarla çalışırken yükler. `Project profile` ve `AGENTS.md`/`CLAUDE.md` kısıtları geçerlidir; profil sınır ekleyebilir, skill'de yazan bir sınırı kaldıramaz.
+`release`, `rollback`, `live-check`, `add-migration` ve `browser-test` `disable-model-invocation: true` taşır: yalnız kullanıcı açıkça çağırınca çalışır. `verify-change` yetki vermediği için model iş bitiminde kendiliğinden de çağırabilir; `second-opinion`'ı da model çağırır, dış çağrıya profil alanı ve betik karar verir. `test-discipline`, `docs-maintenance` ve `ops-safety` kural skill'leridir: kullanıcı menüsünde görünmez, model ilgili dosyalarla çalışırken yükler. `Project profile` ve `AGENTS.md`/`CLAUDE.md` kısıtları geçerlidir; profil sınır ekleyebilir, skill'de yazan bir sınırı kaldıramaz.
 
 | Skill | Yetki / onay | Profil alanları | Profil yoksa / uygulanamazsa |
 | --- | --- | --- | --- |
@@ -64,6 +64,7 @@ konsola yazmaz, canlı deney başlatmaz ve reklam harcaması yapmaz. Mobil kod, 
 | `browser-test` | commit/push/deploy yetkisi vermez; `frontend-browser-tester` agent'ında, sonucu bekleyerek (`background: false`) çalışır | `frontend-browser-tester` satırındaki alanlar | agent'ın davranışı geçerli |
 | `seo-audit` | salt-okuma; harici yayın/hesap değişikliği veya kod yetkisi vermez | SEO (isteğe bağlı), Report language | alanlar yoksa mevcut kanıtla sınırlı audit; yalnız gereken SEO agent'larını seçer |
 | `aso-audit` | salt-okuma; mağaza konsolu, yayın, deney veya reklam yetkisi vermez | ASO (isteğe bağlı), Report language | alanlar yoksa mevcut kanıtla sınırlı audit; yalnız gereken ASO agent'larını bağımlılık sırasıyla seçer |
+| `second-opinion` | dosya/komut yetkisi vermez; model çağırabilir; soru ve agy'nin okuduğu repo dosyaları Google'a (Antigravity CLI) gider; `ask` modunda her çağrıda onay | Second opinion (isteğe bağlı) + kullanıcının `~/.config/kg-devkit/second-opinion` onay dosyası | kullanıcı onayı yoksa, alan yoksa, değer geçersizse veya `AGENTS.md`/`CLAUDE.md` çelişirse `off`: agy hiç çağrılmaz; agy kurulu/oturum açık değilse atlanır |
 | `test-discipline`, `docs-maintenance`, `ops-safety` | yetki vermez; `rules/*.md` kurallarının plugin içindeki karşılığı (üretilir) | yok (repo kuralları ve profil önceliklidir) | genel kurallar geçerli |
 
 Varsayılan gate tablosu `plugins/kg-devkit/references/finish-gate-default.md`, çağıran ↔ agent devir sözleşmesi

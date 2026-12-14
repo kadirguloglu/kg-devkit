@@ -45,6 +45,10 @@ Ardından bulgu olup olmamasına bakmadan ilgili her alanı kullanıcıya sor. D
   gizli dosya listesi (commit'e girmeyecek)
 - Production: cluster context=`...`, namespace=`...`, bulut CLI kimlik komutu, status/deploy/rollback komutları, iş yükü adları,
   sağlık URL'leri ve beklenen kodlar, registry repoları, topoloji sınırları (replika, güncelleme stratejisi, depolama), runbook=`...`, secret konumları
+- Second opinion (isteğe bağlı): agy=off|ask|auto, timeout=180s, model=<agy model slug>
+  (`second-opinion` skill'i okur; yalnız kullanıcının `~/.config/kg-devkit/second-opinion` onay dosyası bu repoya izin veriyorsa geçerlidir; alan yoksa, değer
+  geçersizse veya AGENTS.md/CLAUDE.md çelişirse off; timeout `s`/`m`, en çok 15 dk. `auto` sormadan Antigravity CLI'a
+  soru gönderir, `ask` her çağrıda onay ister; soru ve agy'nin okuduğu repo dosyaları Google'a gider)
 - Report language: Türkçe
 - Hard limits: commit/push yetkisi, branch politikası, yasak komutlar (db reset, force-push, ...)
 ```
@@ -76,6 +80,7 @@ Her alan için değeri ve dayanak dosyayı (yol:satır) çıkar:
   Rollback runbook'unda başarılı release kanıtı, image digest → kaynak commit/revision eşlemesi ve uygulanan şemayı salt-okunur doğrulama yöntemi var mı?
   Eski Release deploy/sağlık değerleri Production'da eksikse kullanılabilir; çelişen değerleri kullanıcıya netleştir, yeni yazımda Production'ı kullan.
 - SEO (isteğe bağlı): site/domain, iş türü/framework, hedef ülke/diller/kitle, önemli sayfalar, rakipler, organik dönüşüm hedefleri, Analytics/Search Console, CMS, sitemap, kısıtlar ve baseline dönemi; yalnız belgeli değerleri çıkar, eksikleri zorunlu sayma
+- Second opinion (isteğe bağlı): repodan çıkarılamaz; mevcut profilde varsa değerini al, yoksa yalnız kullanıcı isterse sor
 - Report language ve Hard limits: yasak komutlar, branch politikası, ek kısıtlar
 
 ## 2. Eşleştirme: cevaplı / cevapsız
@@ -89,6 +94,14 @@ Keşiften sonra ilgili alanları kısa bir tabloda göster (alan | durum | değe
 `Dev app` kapsamı varsa test girişini de sor. Kullanıcı `Finish gate` istemezse alanı yazma. Kit'in varsayılan gate tablosu kullanılır.
 Kiracı modelini doğrulat. Kullanıcı tek müşterili olduğunu doğrularsa kiracıya özgü alanları atla.
 App Store veya Google Play kapsamı varsa isteğe bağlı `ASO` alanını da aynı şekilde sor.
+İsteğe bağlı `Second opinion` alanını yalnız kullanıcı Antigravity CLI (`agy`) ile ikinci görüş istediğini söylerse sor
+(mod `ask` veya `auto`, süre, model). Seçenekleri açıkla: `auto` sormadan çalışır; soru ve agy'nin okuduğu repo dosyaları Google'a gider.
+Kullanıcı istemezse alanı yazma (alan yoksa kapalıdır).
+Alanı yazmak tek başına yetmez: özellik yalnız kullanıcının repo dışındaki kendi onay dosyası `~/.config/kg-devkit/second-opinion`
+bu repoya izin veriyorsa çalışır (home dizini işletim sistemi kullanıcı kaydından çözülür, `$HOME`'dan değil). Dosyada yorum olmayan
+her satır `*` (tüm repolar) veya bir reponun mutlak kök yoludur; dosya ve bulunduğu klasör (`~/.config/kg-devkit`) kullanıcıya ait olmalı, grup/herkes tarafından yazılabilir olmamalı; dosya sembolik link olamaz.
+Ortam değişkenleri veya proje ayarları bu izni veremez; dosya yoksa her repo kapalıdır, klonlanan bir repo tek başına açamaz.
+`KG_SECOND_OPINION=off` her durumda kapatır. Bunu kullanıcıya açıkça söyle; onay dosyasını kendin oluşturma veya değiştirme, yalnız kullanıcıya anlat.
 `ASO` ve `SEO` alanlarını yalnız ilgili iş varsa sor ve yaz. ASO agent'ları `kg-devkit-aso`, SEO agent'ları ve `seo-audit`
 `kg-devkit-seo` plugin'indedir; ikisi de isteğe bağlıdır, çekirdek `kg-devkit`'ten ayrı kurulur (`claude plugin install
 kg-devkit-aso@kg-devkit`, `claude plugin install kg-devkit-seo@kg-devkit`, tercihen `--scope project`). İş varsa plugin'in kurulu
@@ -99,6 +112,10 @@ olup olmadığını sor ve eksikse kurulumu öner (kendin kurma); iş yoksa plug
   Her soruda neyi aradığını, nerede baktığını ve varsa önerini söyle. Gizli değerler için yalnız dosya yolunu belirt.
 - Kullanıcı "bilmiyorum/geç" derse alanı `BELİRTİLMEMİŞ` yaz; ısrar etme, uydurma.
 - İsteğe bağlı `ASO` alanını mevcut ve ilgili bilgilerle doldur. Bilgi yoksa alanı atla. Girdiler çağrı sırasında da verilebilir.
+- `Second opinion` alanında `auto` değerini asla kendin seçme veya varsayma; yalnız kullanıcı açıkça `auto` derse yaz (öneri: `ask`).
+  Alan yalnız `## Project profile` bölümüne yazılır; HTML yorumu, ``` / `~~~` kod blokları ve 4+ boşlukla girintili satırlar
+  yok sayılır (etiket `Second opinion (isteğe bağlı):` da kabul edilir); `AGENTS.md` ile `CLAUDE.md` çelişirse alan kapalı sayılır.
+  Teslimde kullanıcının `~/.config/kg-devkit/second-opinion` onay dosyasına bu repoyu (veya `*`) kendisinin eklemesi gerektiğini tekrar hatırlat.
 - Kullanıcının bu oturumda yanıtladığı soruyu tekrarlama. Önceki yanıtlar bir alanı kapsam dışı bırakıyorsa o alanı atla.
 - Profil taslağında kullanıcının doğruladığı veya düzelttiği değerleri esas al. Bölümü yazmadan önce taslağı özetle ve onay al.
 

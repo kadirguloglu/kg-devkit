@@ -6,16 +6,16 @@ halidir. Projeye özgü bilgi (komutlar, yollar, cluster adları, kural belgeler
 
 ## Ne nerede
 
-Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü taşır: `kg-devkit` (çekirdek: 15 agent, 9 skill, kancalar), `kg-devkit-aso` (6 ASO agent'ı, `aso-audit`, ASO rapor sözleşmesi ve kanıt toplama rehberi, ASO eval'leri) ve `kg-devkit-seo` (9 SEO agent'ı, `seo-audit`, SEO rapor sözleşmesi ve kanıt toplama rehberi, SEO eval'leri). Bölmenin amacı, ASO/SEO kullanmayan projede sürekli bağlamı azaltmaktır (v0.11.0 tek plugin ~4.006 token; çekirdek ~2.191, ASO ~783, SEO ~1.049). Codex çıktısı (`codex/`) üçünü tek kurulumda birleştirir; agent ve skill adları plugin'ler arasında benzersiz olmalıdır (`build-codex.py` ve `lint_plugin.py` denetler). SEO web arama ekibi ASO listing ekibinden ayrıdır. SEO agent'ları salt-okumadır (Codex'te talimat düzeyinde; bkz. Salt-okuma sınırı). `seo-audit` ve `aso-audit` ana oturumda yalnız gereken uzmanları seçen tekrar kullanılabilir akışlardır; SEO/ASO agent'ları sayfa çekemediği için canlı kanıtı bu akışlarda ana oturum tarihli dosyalar olarak bir kez toplar (`references/*-evidence-collection.md`). ASO ve SEO profile alanları isteğe bağlıdır.
+Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü taşır: `kg-devkit` (çekirdek: 15 agent, 10 skill, kancalar), `kg-devkit-aso` (6 ASO agent'ı, `aso-audit`, ASO rapor sözleşmesi ve kanıt toplama rehberi, ASO eval'leri) ve `kg-devkit-seo` (9 SEO agent'ı, `seo-audit`, SEO rapor sözleşmesi ve kanıt toplama rehberi, SEO eval'leri). Bölmenin amacı, ASO/SEO kullanmayan projede sürekli bağlamı azaltmaktır (v0.11.0 tek plugin ~4.006 token; çekirdek ~2.191, ASO ~783, SEO ~1.049). Codex çıktısı (`codex/`) üçünü tek kurulumda birleştirir; agent ve skill adları plugin'ler arasında benzersiz olmalıdır (`build-codex.py` ve `lint_plugin.py` denetler). SEO web arama ekibi ASO listing ekibinden ayrıdır. SEO agent'ları salt-okumadır (Codex'te talimat düzeyinde; bkz. Salt-okuma sınırı). `seo-audit` ve `aso-audit` ana oturumda yalnız gereken uzmanları seçen tekrar kullanılabilir akışlardır; SEO/ASO agent'ları sayfa çekemediği için canlı kanıtı bu akışlarda ana oturum tarihli dosyalar olarak bir kez toplar (`references/*-evidence-collection.md`). ASO ve SEO profile alanları isteğe bağlıdır.
 
 
 | Tür | Kaynak | Claude | Codex |
 | --- | --- | --- | --- |
 | Agent (30) | `plugins/kg-devkit/agents/*.md` (15), `plugins/kg-devkit-aso/agents/*.md` (6), `plugins/kg-devkit-seo/agents/*.md` (9) | plugin, `<plugin>:<ad>` | `codex/agents/*.toml` → `~/.codex/agents` (kopya) |
-| Skill (11) | `plugins/kg-devkit/skills/*/SKILL.md` (6 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/`, `plugins/kg-devkit-aso/skills/aso-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills` (symlink), `$<ad>` |
+| Skill (12) | `plugins/kg-devkit/skills/*/SKILL.md` (7 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/`, `plugins/kg-devkit-aso/skills/aso-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills` (symlink), `$<ad>`; skill klasöründeki yardımcı dosya (ör. `second_opinion.py`) SKILL.md'nin yanına kopyalanır |
 | Ortak referans (6) | `plugins/kg-devkit/references/*.md` (2), `plugins/kg-devkit-seo/references/` (`seo-report-contract.md`, `seo-evidence-collection.md`), `plugins/kg-devkit-aso/references/` (`aso-report-contract.md`, `aso-evidence-collection.md`) | skill'ler ve agent'lar `${CLAUDE_PLUGIN_ROOT}/references/...` yoluyla okur | skill'in `references/` klasörüne kopyalanır; agent'ın andığı SEO/ASO sözleşmesi Codex TOML'unun sonuna eklenir |
 | Kanca (4 betik, 4 olay) | `plugins/kg-devkit/hooks/` | çekirdek plugin ile gelir; sonuç satırı kancası `kg-devkit-aso:`/`kg-devkit-seo:` agent'larını da kapsar | yok |
-| Davranış testi (21 vaka) | `plugins/kg-devkit/evals/` (5), `plugins/kg-devkit-seo/evals/` (10), `plugins/kg-devkit-aso/evals/` (6) | `claude plugin eval` (elle) | yok |
+| Davranış testi (22 vaka) | `plugins/kg-devkit/evals/` (6), `plugins/kg-devkit-seo/evals/` (10), `plugins/kg-devkit-aso/evals/` (6) | `claude plugin eval` (elle) | yok |
 | Kural (3) | `rules/*.md` (tek kaynak) | plugin içinde disiplin skill'i olarak; isteğe bağlı `~/.claude/rules` symlink | disiplin skill'leri olarak (`$test-discipline` vb.) |
 | Repo bakım agent'ı (4) | `.claude/agents/*.md` | yalnız bu repoda | `.codex/agents/*.toml`, yalnız bu repoda |
 | Repo bakım kancası | `.claude/settings.json`, `.claude/hooks/kit-review-gate.py` | yerel `Stop` kancası | `.codex/hooks.json`, `.codex/hooks/kit-review-gate.py` |
@@ -45,7 +45,21 @@ olarak kurmaz.
   Reviewer'ın bulguları danışmanlık kapsamındadır. Mobil kod, QA ve yayın sorumluluğu ilgili ekiplerdedir.
 - **Yan etkili skill'ler:** `release`, `rollback`, `live-check`, `add-migration`, `browser-test`
   `disable-model-invocation: true` ile yalnız açıkça çağrılır; `verify-change` yetki vermediği için model iş bitiminde
-  kendiliğinden de çağırabilir. Bir skill başka bir manuel skill'e `/kg-devkit:<ad>` ile değil dosya yoluyla atıf yapar
+  kendiliğinden de çağırabilir. `second-opinion` da model tarafından çağrılır, ama dış çağrının kapısı modelde değil
+  `second_opinion.py` betiğindedir: kullanıcının repo dışındaki `~/.config/kg-devkit/second-opinion` onay dosyası
+  repoya izin vermiyorsa (ortam değişkeni veya proje ayarı veremez; dosya link izlenmeden
+  okunur, dosya ve klasörü kullanıcıya ait olmalı ve başkası yazamamalı), profil alanı yoksa, değer geçersizse veya `AGENTS.md`/`CLAUDE.md` çelişirse `off`;
+  `ask` modunda `--confirmed` olmadan agy çalışmaz (bayrağı model verir, betik onayı doğrulayamaz); agy içinden iç içe çağrıyı
+  `KG_SECOND_OPINION_DEPTH` engeller. Soru ve agy'nin okuduğu repo dosyaları Google'a gider. Sınırlar: secret taraması
+  ada göredir (çalışma ağacının tamamı: yok sayılanlar, alt modüller ve iç içe repolar dahil, linkler izlenmez; her
+  `.git` dizini, repo dışını gösteren linkler ve kapatılmış bir yolu gösteren repo içi linkler de okumaya kapatılır; kural
+  sözdizimini bozabilecek karakter (`()*?[],`) içeren bir yol varsa çağrı yapılmaz; değişiklik kontrolündeki git global/sistem
+  yapılandırmasını yüklemez;
+  1000 üstünde çağrı yapılmaz); değişiklik algısı git'in
+  gördüğü dosyalar ve `.git` yapılandırması/kancalarıyla sınırlıdır (yok sayılan dosyalar ve ev dizinindeki git yapılandırması dışında repo dışı görünmez); agy'nin
+  `deny` kuralları gerçek agy 1.5.30 ile bir kez elle denendi (`.env`, `.git/config`, `~/.ssh`, shell, yazma ve `edit_file`
+  engellendi, alt agent'lar da uydu); `search_web` kuralla kapatılamaz; `--mode plan` `--disable-slash-commands` ile etkisiz
+  olduğu için kullanılmaz. Otomatik testler sahte agy iledir (`python3 scripts/test_second_opinion.py`, CI'da). Bir skill başka bir manuel skill'e `/kg-devkit:<ad>` ile değil dosya yoluyla atıf yapar
   (`rollback` → `${CLAUDE_PLUGIN_ROOT}/skills/live-check/SKILL.md`): model manuel skill'i Skill aracıyla yükleyemez. `release` çağrıldığında commit+push yetkisi verir
   (`deploy` argümanıyla ayrıca canlı deploy); `rollback` canlı geri alma için ayrıca açık onay ister; `live-check`
   salt-okumadır; `add-migration`, `verify-change` ve `browser-test` commit/push/deploy/veritabanı yetkisi vermez.

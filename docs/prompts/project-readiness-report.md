@@ -26,7 +26,10 @@ dosyayı not et:
 - Mağaza veya web arama (SEO) işi var mı; varsa `kg-devkit-aso` / `kg-devkit-seo` plugin'lerinin kurulu olup olmadığı (kullanıcıya sor)
 - Profilde hangi alanlar dolu: Layers/dirs, Commands, Dev app, Router/navigation files, Rule docs, Conventions, Scope mechanisms,
   Security review, Persistence, API contract, Dependencies, Performance, Observability, ASO (isteğe bağlı), SEO (isteğe bağlı), Finish gate, Release, Production,
-  Report language, Hard limits
+  Second opinion (isteğe bağlı), Report language, Hard limits
+- Second opinion: profilde alan var mı ve modu (off/ask/auto); kullanıcının repo dışındaki onay dosyası `~/.config/kg-devkit/second-opinion` bu repoyu (veya `*`) kapsıyor mu
+  (kullanıcıya sor; dosyayı okuma, komut çalıştırma); `agy` kurulu ve oturum açık mı
+  (kullanıcıya sor). Yalnız gözlem olarak raporla; onayın olmaması "kapalı"dır, eksiklik veya uyarı sayma
 
 ## 2. Matris (kit agent'ı / skill'i -> ihtiyaç)
 Durum kuralı: gerekli alan dolu -> HAZIR; alan yok ama koddan çıkarabilir -> ÇIKARIM (raporda belirtir); zorunlu alan yok ve
@@ -80,6 +83,7 @@ işi yoksa bu satırlar UYGULANAMAZ'dır ve plugin kurulmaması önerilir (açı
 | `release` | Release, Commands, Finish gate, `AGENTS.md`/`CLAUDE.md` sınırları; `deploy` ile Production (hedef, deploy/durum komutu, sağlık URL'leri + beklenen kodlar) | Release yoksa sorar; deploy için Production bilgileri eksikse DURUR; Finish gate yoksa kit'in varsayılan gate tablosu kullanılır; zorunlu review yoksa/FAIL/UNCLEAR ise commit DURUR |
 | `add-migration` | Persistence, Conventions, Finish gate, Report language | Persistence yoksa ORM aracını bulur, çalıştırmadan önce onaylatır; Finish gate yoksa kit'in varsayılan gate tablosu kullanılır; gate belirsizse veya zorunlu review yoksa/FAIL/UNCLEAR ise doğrulama DURUR |
 | `verify-change` | Commands, Rule docs, Finish gate, Report language | ÇIKARIM; Finish gate yoksa kit'in varsayılan gate tablosu kullanılır; zorunlu review yoksa/FAIL/UNCLEAR ise doğrulama DURUR |
+| `second-opinion` | Second opinion (isteğe bağlı: agy=off\|ask\|auto, timeout, model) + kullanıcının repo dışı onay dosyası `~/.config/kg-devkit/second-opinion` (bu repo veya `*`); `agy` kurulu ve oturum açık | Onay dosyası bu repoyu kapsamıyorsa (ortam değişkeni veya proje ayarı yerine geçmez; `KG_SECOND_OPINION=off` her durumda kapatır), alan yoksa, değer geçersizse veya `AGENTS.md`/`CLAUDE.md` çelişirse kapalı (off): UYGULANAMAZ, eksik sayılmaz; profil alanı tek başına yetmez; `ask` her çağrıda onay ister; `agy` yoksa çağrı atlanır |
 
 Deploy/sağlık değerlerini Production'da ara; yalnız orada eksik olan değerler eski Release girdisinden alınabilir.
 İki kaynaktaki değerler çelişirse ilgili işlem DURUR. Rollback için başarılı release kanıtı, image digest → kaynak

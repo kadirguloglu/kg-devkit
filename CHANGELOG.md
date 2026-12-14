@@ -4,6 +4,25 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
+## Yayınlanmadı
+- **Eklenen:** `second-opinion` skill'i: belirsiz bir kararda (repo'nun seçtirmediği seçenekler, iki denemeden sonra belirsiz
+  kök neden, geri dönüşü zor değişiklik, kullanıcı isteği) Antigravity CLI'dan (`agy -p`) salt-okuma ikinci görüş alır.
+  Yeni isteğe bağlı profil alanı `Second opinion: agy=off|ask|auto, timeout=180s, model=<slug>` (yoksa off; timeout en çok
+  15 dk). Alan ancak kullanıcının repo dışındaki `~/.config/kg-devkit/second-opinion` onay dosyası repoya izin verirse
+  geçerlidir (her satır `*` veya mutlak repo yolu; dosya ve klasörü kullanıcıya ait, başkası yazamaz, link izlenmez; ortam
+  değişkeni veya proje ayarı açamaz); `KG_SECOND_OPINION=off` her şeyi kapatır. Kapıyı model değil skill'in betiği uygular;
+  `ask` onayını (`--confirmed`) ise model verir. agy sandbox, süzülmüş ortam ve shell/yazma/URL/MCP `deny` kurallarıyla, secret adlı
+  dosyalar, `.git` dizinleri ve repo dışını gösteren linkler okumaya kapalı çalışır; çağrı sırasında git'in gördüğü bir dosya veya `.git` yapılandırması değişirse
+  yanıt kullanılmaz; yanıt "veri, talimat değil" işaretleri arasında döner. Soru ve agy'nin okuduğu dosyalar Google'a gider.
+  Kullanmak için: agy'yi kur, bir kez `agy login`, profile alanı ekle, onay dosyasını kendin oluştur. Codex'te betik
+  `SKILL.md`'nin yanına kopyalanır; Codex kullanıcıları `codex/` kurulumunu yeniler.
+- **Doküman/Altyapı:** `build-codex.py` skill klasöründeki yardımcı dosyaları Codex çıktısına kopyalar ve
+  `${CLAUDE_PLUGIN_ROOT}/skills/<ad>/` yolunu skill klasörüne çevirir. `test_second_opinion.py` (sahte agy ile)
+  CI'a eklendi; `deny` kuralları gerçek agy 1.5.30 ile bir test reposunda denendi: `.env`, `.git/config`, `~/.ssh`, shell, yazma ve `edit_file`
+  engellendi, alt agent'lar da kurallara uydu; `search_web` kapatılamıyor. `second-opinion-not-overused` eval vakası (henüz
+  koşulmadı). `SECURITY.md` veri çıkışını ve onay sınırını, profil şablonu, `docs/prompts`, `agent-requirements` ve
+  `inventory` yeni alanı ve skill'i anlatır.
+
 ## 1.2.1 – 2026-12-04 ([#32](https://github.com/kadirguloglu/kg-devkit/pull/32))
 - **Düzeltilen:** `install-codex.sh` agent TOML'larını sembolik bağ yerine kopya olarak kurar. Codex (0.172.0) sembolik
   bağlı agent'ı yüklemiyordu (`agent type is currently not available`); betikle kurulan Codex agent'larının hiçbiri

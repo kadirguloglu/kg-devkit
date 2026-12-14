@@ -26,6 +26,8 @@ jobs:
         run: python3 scripts/test_kit_review_gate.py
       - name: Plugin kancaları (kurallar, uçtan uca, süre sınırı)
         run: python3 scripts/test_guard_infra.py
+      - name: İkinci görüş betiği (profil kapısı, salt-okuma agy çağrısı)
+        run: python3 scripts/test_second_opinion.py
       - name: Doğrulama hatırlatma kancası (verify-change)
         run: python3 scripts/test_verify_reminder.py
       - name: Agent ve skill mekanik kuralları
