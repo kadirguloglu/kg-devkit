@@ -4,7 +4,7 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
-## Yayınlanmadı
+## 1.3.0 – 2026-12-14 ([#33](https://github.com/kadirguloglu/kg-devkit/pull/33))
 - **Eklenen:** `second-opinion` skill'i: belirsiz bir kararda (repo'nun seçtirmediği seçenekler, iki denemeden sonra belirsiz
   kök neden, geri dönüşü zor değişiklik, kullanıcı isteği) Antigravity CLI'dan (`agy -p`) salt-okuma ikinci görüş alır.
   Yeni isteğe bağlı profil alanı `Second opinion: agy=off|ask|auto, timeout=180s, model=<slug>` (yoksa off; timeout en çok
