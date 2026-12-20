@@ -24,4 +24,4 @@ publishing, live experiments or ad spend. Do not spawn agents.
    otherwise report inconclusive and say what would settle it.
 
 Return metric definitions, baseline, experiment plan, sample and uncertainty assessment, and a decision or the list of
-missing inputs.
+missing inputs. Finish with `STATUS: COMPLETE`, `PARTIAL` or `BLOCKED`.

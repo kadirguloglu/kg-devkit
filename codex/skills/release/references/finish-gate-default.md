@@ -12,7 +12,7 @@ Evaluate the triggers on the changed paths and the diff, not on the task descrip
 | Manifests or lockfiles of any package manager, CI action or base-image versions | `dependency-supply-chain-reviewer` | diff, audit command output if the profile names one |
 | Nothing above | none (do not call reviewers "to be safe") | n/a |
 
-`performance-reviewer` and `observability-reviewer` are advisory: call them only when the profile's gate names them
+`performance-reviewer`, `observability-reviewer`, `accessibility-reviewer` and `correctness-reviewer` are advisory: call them only when the profile's gate names them
 or the user asks. The same holds for reviewers of the optional plugins (`kg-devkit-seo:seo-release-reviewer` for
 robots/noindex/canonical/hreflang/sitemap/redirect changes, `kg-devkit-aso:aso-release-reviewer` for store listings):
 this table never requires them, because the plugin may not be installed.

@@ -20,12 +20,14 @@ dosyayı not et:
 - Kiracı modeli: tek müşterili mi, çok müşterili/kiracılı mı (kod, belge, DB şeması)
 - Canlı ortam: Kubernetes (context+namespace), compose/host, ya da yok (deploy/manifest/CI dosyaları)
 - Frontend ve çalışan dev uygulaması var mı; dev URL ve test girişi belgeli mi
+- Mobil uygulama (React Native, Flutter, native iOS/Android) var mı; framework, hedef platformlar/en düşük OS, lint/typecheck/test ve native build/simülatör komutları belgeli mi
+- Arayüzde erişilebilirlik hedefi (standart/seviye, tarama komutu) belgeli mi
 - Veri katmanı: ORM, migration komutu/dizini; API şeması/OpenAPI; paket yöneticileri ve lockfile
 - App Store veya Google Play kapsamı varsa uygulama/mağaza bağlantıları, pazarlar ve diller, hedef kullanıcı ve marka dili,
   doğrulanmış özellikler, analitik olayları, veri dönemi ve mağaza varlıkları veya kanıt dosyaları
 - Mağaza veya web arama (SEO) işi var mı; varsa `kg-devkit-aso` / `kg-devkit-seo` plugin'lerinin kurulu olup olmadığı (kullanıcıya sor)
-- Profilde hangi alanlar dolu: Layers/dirs, Commands, Dev app, Router/navigation files, Rule docs, Conventions, Scope mechanisms,
-  Security review, Persistence, API contract, Dependencies, Performance, Observability, ASO (isteğe bağlı), SEO (isteğe bağlı), Finish gate, Release, Production,
+- Profilde hangi alanlar dolu: Layers/dirs, Commands, Dev app, Mobile (isteğe bağlı), Router/navigation files, Rule docs, Conventions, Scope mechanisms,
+  Security review, Persistence, API contract, Dependencies, Performance, Observability, Accessibility (isteğe bağlı), ASO (isteğe bağlı), SEO (isteğe bağlı), Finish gate, Release, Production,
   Second opinion (isteğe bağlı), Report language, Hard limits
 - Second opinion: profilde alan var mı ve modu (off/ask/auto); kullanıcının repo dışındaki onay dosyası `~/.config/kg-devkit/second-opinion` bu repoyu (veya `*`) kapsıyor mu
   (kullanıcıya sor; dosyayı okuma, komut çalıştırma); `agy` kurulu ve oturum açık mı
@@ -49,6 +51,7 @@ işi yoksa bu satırlar UYGULANAMAZ'dır ve plugin kurulmaması önerilir (açı
 | `backend-developer` | Layers/dirs, Commands, Rule docs, Conventions, Persistence, Hard limits | ÇIKARIM |
 | `backend-test-developer` | Layers/dirs, Commands, Rule docs (testler), Hard limits; tenancy/soft delete kuralları yalnız profil bildiriyorsa | ÇIKARIM |
 | `frontend-developer` | Layers/dirs, Commands, Rule docs, Hard limits | ÇIKARIM |
+| `mobile-developer` | Layers/dirs (mobil dizin), Mobile (isteğe bağlı), Rule docs, Hard limits | ÇIKARIM (manifest dosyalarından ve README'den çıkarır, söyler); native build/simülatör komutu yoksa çalıştırmaz, `NOT RUN` yazar |
 | `frontend-test-developer` | Commands, Rule docs (testler), Hard limits | ÇIKARIM |
 | `database-reviewer` | Persistence, Conventions, Rule docs | ÇIKARIM |
 | `tenant-security-reviewer` | Security review, Conventions, Persistence (filtre bypass API'leri), teknik doküman bölümleri (güvenlik, depolama, arka plan işleri) | ÇIKARIM; kiracı yoksa düz yetki/sahiplik ve girdi işleme (enjeksiyon, XSS, secret) incelemesi |
@@ -56,7 +59,8 @@ işi yoksa bu satırlar UYGULANAMAZ'dır ve plugin kurulmaması önerilir (açı
 | `dependency-supply-chain-reviewer` | Dependencies, Hard limits | ÇIKARIM |
 | `performance-reviewer` | Performance, Layers/dirs, Commands | ÇIKARIM (bütçeyi varsayar, söyler) |
 | `observability-reviewer` | Observability, Conventions (hata), Rule docs | ÇIKARIM |
-| `seo-lead` | SEO (isteğe bağlı), Report language | SEO profili yoksa repo/istek kanıtıyla kapsamlar; eksikleri bildirir |
+| `correctness-reviewer` | Layers/dirs, Conventions, Rule docs | ÇIKARIM (konvansiyonları çevre koddan çıkarır, doğrulayamadığını söyler); diff verilmezse `NEEDS: diff` ve `VERDICT: UNCLEAR` |
+| `accessibility-reviewer` | Accessibility (isteğe bağlı), Rule docs | ÇIKARIM (WCAG 2.2 AA varsayar, söyler); diff verilmezse `NEEDS: diff` ve `VERDICT: UNCLEAR` |
 | `seo-technical-specialist` | SEO framework/site/sitemap/markets (isteğe bağlı) | İlgili kaynakları ve verilen kanıtı inceler; canlı davranış doğrulanmadıysa söyler |
 | `seo-keyword-research-specialist` | SEO markets/languages/audience/pages/competitors (isteğe bağlı) | Gerçek arama verisi yoksa hacim/zorluk uydurmaz; nitel hipotezleri işaretler |
 | `seo-content-strategist` | SEO audience/markets/languages/pages/constraints (isteğe bağlı) | Verilen sayfaları inceler; doğrulanmamış ürün/hukuk/tıp iddiası eklemez |
@@ -68,8 +72,6 @@ işi yoksa bu satırlar UYGULANAMAZ'dır ve plugin kurulmaması önerilir (açı
 | `aso-audit` | ASO (isteğe bağlı), Report language | Alanlar yoksa eldeki kanıtla sınırlı audit yapar; yalnız gereken ASO agent'larını bağımlılık sırasıyla seçer |
 | `seo-release-reviewer` | SEO site/framework/markets/sitemap (isteğe bağlı), Report language, Finish gate (geçti ifadesi); web sitesi diff'i, değişen dosyalar, varsa build çıktısı veya render edilmiş HTML | Diff verilmezse `NEEDS:` ve `VERDICT: UNCLEAR` döner; çalışma zamanı yapılandırmasına bağlı sonuç için `NEEDS:` ister. Yalnız `Finish gate` adlandırırsa zorunlu olur |
 | `scope-advisor` | Scope mechanisms, Report language | `Scope mechanisms` yoksa çağrılmaz; yalnız limit/varsayılan/kural/format/izin/bildirim/isteğe bağlı akış değişikliğinde çağrılır; tek müşterili projede UYGULANAMAZ (`NOT-APPLICABLE`) |
-| `engineering-software-architect` | Layers/dirs, Conventions, Scope mechanisms, Rule docs, Finish gate | ÇIKARIM |
-| `aso-lead` | ASO (isteğe bağlı), hedef, pazar ve platformlar, eldeki kanıt ve varsa uzman raporları | Mevcut girdiden kapsam, öncelik ve uzmanların ihtiyaçlarını çıkarır |
 | `aso-search-specialist` | ASO (isteğe bağlı), hedef, mağaza bağlantıları veya görüntüleri, varsa arama ve rakip kanıtı | Mevcut kanıtla terim hipotezleri ve doğrulama ihtiyaçları çıkarır |
 | `aso-copy-localization-specialist` | ASO (isteğe bağlı), hedef diller ve pazarlar, listeleme veya brief, marka dili, doğrulanmış özellikler ve varsa arama bulguları | Kanıtın desteklediği taslağı yazar ve doğrulama gerektiren noktaları belirtir |
 | `aso-creative-specialist` | ASO (isteğe bağlı), dönüşüm hedefi, pazarlar, mevcut varlık veya taslaklar, doğrulanmış faydalar ve varsa performans kanıtı | Mevcut kanıtla görsel brief ve hipotezler çıkarır |

@@ -14,9 +14,12 @@ Ardından bulgu olup olmamasına bakmadan ilgili her alanı kullanıcıya sor. D
 ```markdown
 ## Project profile
 
-- Layers / dirs: backend=`backend/`, frontend=`frontend/` (bağımlılık yönü: ...)
+- Layers / dirs: backend=`backend/`, frontend=`frontend/`, mobile=`mobile/` (bağımlılık yönü: ...)
 - Commands: start=`...`, status=`...`, lint/typecheck/build=`...`, focused tests=`...`, full tests only when: ...
 - Dev app: url=`http://localhost:5173`, test login=`user@example.com` / `<dev şifresi>` (yalnız localhost)
+- Mobile (isteğe bağlı): framework (React Native / Flutter / native), hedef platformlar ve en düşük OS sürümleri,
+  lint/typecheck/test komutları, native build ve simülatör komutu (yazılmazsa agent çalıştırmaz), native proje konumları
+  (mobile-developer okur)
 - Router / navigation files: `frontend/src/app/router/...`, `.../navigation.ts`
 - Rule docs: frontend=`...`, backend=`...`, tests=`...`; technical doc=`docs/...` (hangi bölüm ne için)
 - Conventions: tenancy / soft delete / audit / hata (Result) kuralları, para ve tarih kuralları, kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar, başarısız yazma temizliği
@@ -33,6 +36,8 @@ Ardından bulgu olup olmamasına bakmadan ilgili her alanı kullanıcıya sor. D
   (performance-reviewer okur)
 - Observability: log/metrik/trace kütüphaneleri ve kuralları, korelasyon/tenant kimliği, log'a girmeyecek veriler, sağlık endpoint'leri
   (observability-reviewer okur)
+- Accessibility (isteğe bağlı): hedef standart ve seviye (ör. WCAG 2.2 AA), desteklenen yardımcı teknolojiler, erişilebilir
+  bileşen kütüphanesi, otomatik tarama komutu (accessibility-reviewer okur)
 - ASO (isteğe bağlı): uygulama adı ve mağaza bağlantıları, hedef platformlar, ülkeler ve diller, hedef kullanıcı, marka dili,
   doğrulanmış özellikler, analitik olayları, veri dönemi ve mevcut mağaza varlıkları veya kanıt dosyalarının yolları
   (ASO agent'ları okur; kapsam ve kanıt çağrı sırasında da verilebilir)
@@ -57,9 +62,10 @@ Ardından bulgu olup olmamasına bakmadan ilgili her alanı kullanıcıya sor. D
 Mevcut `## Project profile` varsa önce onu oku ve alanlarını repodaki kaynaklarla karşılaştır. Dolu ve tutarlı alanları da
 doğrulatmak için soru listesine al. Çelişen veya eski görünen değerleri işaretle.
 Her alan için değeri ve dayanak dosyayı (yol:satır) çıkar:
-- Layers / dirs: backend/frontend/test dizinleri, bağımlılık yönü
+- Layers / dirs: backend/frontend/mobile/test dizinleri, bağımlılık yönü
 - Commands: start, status, lint/typecheck/build, odaklı test, tam test (package.json, Makefile, CI, README)
 - Dev app: yerel URL ve test girişi (yalnız repoda belgelenmiş localhost hesabı; şifre/anahtar uydurma)
+- Mobile (isteğe bağlı; yalnız mobil uygulama varsa): framework (package.json, pubspec.yaml, Gradle/Xcode projesi), hedef platformlar ve en düşük OS sürümleri, lint/typecheck/test komutları, native build ve simülatör komutu, native proje konumları. Native build/simülatör komutu belgeli değilse yazma; agent çalıştırmaz
 - Router / navigation files
 - Rule docs ve teknik doküman: docs/ altında frontend, backend, test kural belgeleri ve hangi bölümün ne için olduğu
 - Conventions: tenancy, soft delete, audit, hata/Result stili, para ve tarih, kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar, başarısız yazma temizliği
@@ -70,6 +76,7 @@ Her alan için değeri ve dayanak dosyayı (yol:satır) çıkar:
 - Dependencies: paket yöneticileri, lockfile konumları, izinli lisanslar, güvenlik taraması komutu, sabitleme/güncelleme politikası, özel registry
 - Performance: gecikme/boyut bütçeleri, sıcak endpoint/ekranlar, veri hacmi, önbellek (yalnız belgelenmişse)
 - Observability: log/metrik/trace kütüphaneleri ve kuralları, korelasyon/tenant kimliği, log'a girmeyecek veriler, sağlık endpoint'leri
+- Accessibility (isteğe bağlı; arayüz varsa): hedef standart ve seviye (WCAG vb.), desteklenen yardımcı teknolojiler, erişilebilir bileşen kütüphanesi, otomatik tarama komutu (CI, package.json, belgeler)
 - İsteğe bağlı `ASO` alanı için uygulama adını, mağaza bağlantılarını, platform/ülke/dil kapsamını, hedef kullanıcıyı, marka dilini,
   doğrulanmış özellikleri, analitik olaylarını, veri dönemini ve varlık veya kanıt dosyalarının yollarını ara. Ürün belgelerini,
   mağaza taslaklarını ve mevcut raporları kullan.
@@ -94,6 +101,7 @@ Keşiften sonra ilgili alanları kısa bir tabloda göster (alan | durum | değe
 `Dev app` kapsamı varsa test girişini de sor. Kullanıcı `Finish gate` istemezse alanı yazma. Kit'in varsayılan gate tablosu kullanılır.
 Kiracı modelini doğrulat. Kullanıcı tek müşterili olduğunu doğrularsa kiracıya özgü alanları atla.
 App Store veya Google Play kapsamı varsa isteğe bağlı `ASO` alanını da aynı şekilde sor.
+Mobil uygulama (React Native, Flutter, native iOS/Android) varsa `Layers / dirs` içine mobil dizini ve isteğe bağlı `Mobile` alanını sor; arayüz varsa isteğe bağlı `Accessibility` alanını (hedef standart/seviye) sor. Kullanıcı istemezse veya ilgili iş yoksa alanı yazma.
 İsteğe bağlı `Second opinion` alanını yalnız kullanıcı Antigravity CLI (`agy`) ile ikinci görüş istediğini söylerse sor
 (mod `ask` veya `auto`, süre, model). Seçenekleri açıkla: `auto` sormadan çalışır; soru ve agy'nin okuduğu repo dosyaları Google'a gider.
 Ayrıca agy her zaman `--remote-control` ile çalışır: soru ve yanıt hesabın Antigravity panelinde (Remote Control görünümü) `[kg-devkit second opinion] <sorunun ilk satırı>` başlıklı konuşma olarak da görünür (agy'nin okuduğu dosya içerikleri dahil); konuşmayı panelden sürdürmek skill'in korumalarının (`deny` kuralları, sandbox, değişiklik kontrolü) dışında çalışır, bunu kullanıcıya söyle.

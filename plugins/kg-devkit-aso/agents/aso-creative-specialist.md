@@ -21,4 +21,4 @@ publishing, live experiments or ad spend. Do not spawn agents.
    the scope it can be attributed to.
 
 Return the designer brief, ordered screens and messages, video flow and test variants, with evidence gaps that affect
-a decision.
+a decision. Finish with `STATUS: COMPLETE`, `PARTIAL` or `BLOCKED`.

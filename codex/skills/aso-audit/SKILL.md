@@ -15,9 +15,7 @@ block work.
    `references/aso-report-contract.md` defines the funnel.
 2. If the current listing or competitor listings matter and were not supplied, collect them once as
    `references/aso-evidence-collection.md` describes and record what could not be collected.
-3. Select only the needed specialists. For a large audit (several platforms or markets, conflicting findings, or a
-   backlog others will act on) use `aso-lead` to plan and later consolidate; for a small scope consolidate yourself and
-   say so in the report. Run them in dependency order:
+3. Select only the needed specialists and run them in dependency order:
    - `aso-search-specialist` first when keyword or field placement is in scope; its term map feeds the copy draft.
    - Then `aso-copy-localization-specialist` and `aso-creative-specialist` in parallel (one turn), each with the
      verified benefits, the search findings and the collected listing evidence.
@@ -30,7 +28,8 @@ block work.
 4. Give each specialist the same relevant profile context and a bounded packet: question, platform, country and
    language, evidence file paths, limits and requested output. Do not make them repeat collection already done.
 5. Consolidate duplicates and conflicts against evidence, by platform and market. Mark observations, hypotheses and
-   unverified points separately. Never invent search volume, rank, conversion or experiment results.
+   unverified points separately. Never invent search volume, rank, conversion or experiment results. Ad spend is the
+   user's decision: say whether it addresses the diagnosed funnel step, never plan the spend.
 
 ASO audits are read-only: do not change App Store Connect or Google Play Console, publish a listing, start an
 experiment, buy ads or contact users. Writing approved copy into repository metadata files (for example fastlane

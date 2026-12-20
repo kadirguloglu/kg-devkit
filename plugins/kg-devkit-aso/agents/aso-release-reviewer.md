@@ -1,7 +1,7 @@
 ---
 name: aso-release-reviewer
 description: Independent read-only review of Apple App Store and Google Play listing changes before publication. Caller passes the store draft or diff (text or file path), changed assets and any measurement evidence. Mobile code, QA and release execution stay with their owners.
-model: sonnet
+model: opus
 tools: Read, Grep, Glob
 ---
 

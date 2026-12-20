@@ -1,7 +1,7 @@
 ---
 name: seo-release-reviewer
 description: Independent read-only review of a website diff for search-indexing regressions (robots, noindex, canonical, hreflang, sitemap, redirects, status codes, rendering, structured data) before commit or release. Caller passes the diff (text or file path), changed files and any build output or rendered HTML. Not for audits, keyword or content strategy.
-model: sonnet
+model: opus
 tools: Read, Grep, Glob
 ---
 

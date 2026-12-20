@@ -17,6 +17,9 @@ danışmanlığı) bölümünü kullan. Do not open a public issue; use **Securi
   rapor metni kaydetmez. Dosya yerelde, plugin veri dizininde kalır; `KG_AGENT_LOG=off` ile kapatılır.
 - **`hooks/require_outcome.py` yalnız sonuç satırının varlığını zorlar** (`VERDICT:`/`STATUS:`); hükmün doğruluğunu
   kanıtlamaz. Bir reviewer'ın `PASS` demesi incelemenin yeterli olduğu anlamına gelmez.
+- **İki kanca da raporu bulmak için agent'ın yerel döküm dosyasının sonunu okuyabilir** (kanca girdisi
+  `last_assistant_message` taşısa bile; son 512 KB, yalnız `SubagentHandback` metni). Okunan metinden yalnız `VERDICT`/`STATUS`
+  değeri kullanılır; hiçbir yere yazılmaz veya gönderilmez.
 - **`hooks/verify_reminder.py` yalnız hatırlatır**; doğrulamanın yapıldığını veya yeterli olduğunu kanıtlamaz. Transkripti
   yerelde okur, yalnız son düzenlemenin araç kimliğini plugin veri dizinine yazar; dosya içeriği veya yol kaydetmez.
 - **`second-opinion` repo dışına veri gönderir.** Profilin `Second opinion` alanı `ask` veya `auto` ise soru ve agy'nin

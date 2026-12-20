@@ -4,6 +4,56 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
+## Yayınlanmadı
+- **Kırıcı:** Üç agent kaldırıldı: `kg-devkit:engineering-software-architect`, `kg-devkit-seo:seo-lead`,
+  `kg-devkit-aso:aso-lead`. Dört config dizinindeki gerçek kullanım kaydında (`agent-runs.jsonl`, 2026-12-01 → 12-20,
+  ~300 kit agent çalışması) üçü de hiç çağrılmadı. İki `lead` alt-agent başlatamadığı için yalnız plan önerebiliyordu;
+  aynı kapsamlama, uzman seçimi ve birleştirmeyi `seo-audit` ve `aso-audit` ana oturumda zaten yapıyor (deney SEO-1..3,
+  ASO-1). Mimari danışmanlığı ana oturum veya istemcinin yerleşik planlama agent'ı verir. Bu agent'ları adıyla çağıran
+  proje agent'ı, skill'i veya komutu artık hata verir: bu agent'ları profilin `Finish gate` alanında adlandırdıysanız o
+  girdiyi silin, çağrıyı ana oturuma veya ilgili uzmana çevirin. Codex kullanıcıları `install-codex.sh`'i yeniden çalıştırır; betik eski üç kopyayı siler.
+- **Eklenen:** Üç çekirdek agent: `mobile-developer` (React Native, Flutter veya native iOS/Android özellik işi; yazar,
+  raporu `STATUS:` satırıyla biter; imzalama, paket kimliği, sürüm numarası ve mağaza gönderimine dokunmaz),
+  `accessibility-reviewer` (web ve mobil arayüz değişikliğinde erişilebilirlik; profil yoksa WCAG 2.2 AA) ve
+  `correctness-reviewer` (değişikliğin amaçlanan davranışı yapıp yapmadığı: mantık, sınır durumları, çağıranlar, hata
+  yolları). İki reviewer salt-okuma ve tavsiye niteliğindedir: yalnız profilin `Finish gate` alanı adlandırırsa veya
+  kullanıcı isterse çağrılır, varsayılan gate tablosu onları zorunlu kılmaz. Profil şablonuna isteğe bağlı `Mobile` ve
+  `Accessibility` alanları ile `Layers / dirs` satırına `mobile=` girdisi eklendi; yazılmazlarsa agent'lar çıkarımla çalışır ve bunu raporda söyler. Ayrı bir mobil test agent'ı yoktur:
+  `mobile-developer` testi brief isterse yazar, istemezse eksik testi `HANDOFF`'ta bildirir. `frontend-developer` mobil
+  uygulama işini artık açıkça `mobile-developer`'a bırakır.
+- **Değişen:** `seo-audit` ve `aso-audit` büyük kapsamda da planlamayı ve birleştirmeyi ana oturumda yapar (`lead`'e
+  devretme yolu kalktı). `seo-audit` çelişen bulguları kanıt kalitesi ve kapsama göre çözer; `aso-audit` reklam harcamasını
+  planlamaz, yalnız teşhis edilen huni adımına uyup uymadığını söyler (iki kural kaldırılan `lead` agent'larından taşındı).
+- **Değişen:** `devops-operator` ve `frontend-browser-tester` artık "kullanıcıya sor/bekle" demez (alt-agent kullanıcıyla
+  konuşamaz). `devops-operator`: profilde `Production` girdisi yoksa, ya da o komutlar için kullanıcı onayı brief'te
+  yoksa planı `STATUS: BLOCKED` ile döner; onayı ana oturum alıp agent'ı yeniden çağırır. İmzalama veya şifreleme
+  anahtarı rotasyonu da yalnız brief kullanıcının sonucu (tüm oturumlar düşer / şifreli değerler okunamaz olur)
+  kabul ettiğini taşıyorsa yapılır; aksi halde `BLOCKED` döner, ana oturum bu kabulü kullanıcıdan açıkça almalıdır.
+  `frontend-browser-tester`: dev URL veya test girişi bulunamazsa eksik olanı `STATUS: BLOCKED` ile bildirir.
+- **Değişen:** Dört ASO uzmanı (`aso-search-specialist`, `aso-copy-localization-specialist`, `aso-creative-specialist`,
+  `aso-growth-analyst`) raporu `STATUS: COMPLETE`, `PARTIAL` veya `BLOCKED` ile bitirir (SEO uzmanlarıyla aynı;
+  sonuç kullanım kaydında görünür).
+- **Değişen:** `seo-technical-specialist` çok dilli sitede yalnız sayfanın ürettiği hreflang/canonical etiketlerinin
+  geçerliliğini inceler; diller arası küme ve pazar hedeflemesi `seo-local-international-specialist`'tedir, o da
+  render/taranabilirlik gibi tek sayfa kusurlarını teknik uzmana devreder. Yerel veya çok dilli hedef yoksa
+  `seo-local-international-specialist` çıplak `NOT-APPLICABLE` yerine `STATUS: NOT-APPLICABLE` satırıyla döner.
+- **Değişen:** `seo-release-reviewer` ve `aso-release-reviewer` Claude Code'da `sonnet` yerine `opus` ile çalışır
+  (`database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer` ve `dependency-supply-chain-reviewer` ile aynı
+  katman); çağrı başına maliyet artar. Codex kopyaları etkilenmez.
+- **Düzeltilen:** Sonuç satırı kancası (`require_outcome.py`) ve çalışma kaydı (`agent_run_log.py`), raporu
+  `SubagentHandback` çağrısıyla döndüren güncel Claude Code sürümlerinde raporu göremiyordu: `VERDICT:`/`STATUS:` satırı
+  zorlanmıyor, kayıtta sonuç boş kalıyordu. İkisi de artık agent dökümünün sonundaki son handback metnini okur (handback
+  varsa `last_assistant_message`'a tercih edilir; yalnız dökümün son 512 KB'ı; rapor metni yine kaydedilmez,
+  yalnız `VERDICT`/`STATUS` değeri kullanılır). Bu, kancaların yerel agent döküm dosyasını okuması demektir; `SECURITY.md`
+  güncellendi, hiçbir şey dışarı gönderilmez.
+- **Düzeltilen:** `install-codex.sh` repodan kaldırılmış agent'ların `~/.codex/agents` altındaki kendi kopyalarını ve
+  eski bağlarını siler (kurulumda ve `--uninstall`'da); önceden kalıyor ve Codex'te çağrılabilir duruyordu. Kendi
+  yazmadığı dosyaya dokunmaz.
+- **Doküman/Altyapı:** `seo-lead-routing-safety` ve `aso-lead-routing` eval vakaları agent'larıyla birlikte kaldırıldı
+  (SEO kapsam haritasında 16 ve 18 numaralı senaryolar artık örneklenmiyor). Üç agent kaldırılıp üçü eklendi; agent sayısı yine 30 (çekirdek 17, ASO 5, SEO 8). Beş yeni eval vakası
+  (`mobile-developer-status-contract`, `operator-blocks-without-approval`, `browser-tester-blocks-without-target`, `accessibility-reviewer-inline-diff`,
+  `correctness-reviewer-inline-diff`); `mobile-developer` sonuç satırı kancasının yazar listesine eklendi.
+
 ## 1.3.1 – 2026-12-14 ([#34](https://github.com/kadirguloglu/kg-devkit/pull/34))
 - **Değişen:** `second-opinion` agy'yi her zaman `--remote-control` ile başlatır; soru ve yanıt Antigravity panelinde
   izlenebilir. Prompt'un ilk satırı `[kg-devkit second opinion] <sorunun ilk satırı>` olur, panelde her çağrı kendi

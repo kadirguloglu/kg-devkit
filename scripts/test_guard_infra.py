@@ -325,7 +325,7 @@ def test_end_to_end():
         assert decision(cmd(text, agent_type="kg-devkit:backend-developer")), text
         assert decision(cmd(text)) is None, text
         assert decision(cmd(text, agent_type="other:helper")) is None, text
-        assert decision(cmd(text, agent_type="kg-devkit-seo:seo-lead")), text  # ayrı kurulan kit plugin'i de kapsanır
+        assert decision(cmd(text, agent_type="kg-devkit-seo:seo-technical-specialist")), text  # ayrı kurulan kit plugin'i de kapsanır
         assert decision(cmd(text, agent_type="kg-devkit-other:helper")) is None, text
     for text in ("git status --short", "git diff --cached", "git log --oneline", "git commit --help"):
         assert decision(cmd(text, agent_type="kg-devkit:devops-engineer")) is None, text
@@ -407,9 +407,9 @@ def test_require_outcome():
     # ayrı kurulan ASO/SEO plugin'lerinin reviewer'ı da kapsanır
     assert blocked("kg-devkit-aso:aso-release-reviewer", "bulgular...")
     assert not blocked("kg-devkit-aso:aso-release-reviewer", "x\nVERDICT: PASS")
-    assert not blocked("kg-devkit-seo:seo-lead", "STATUS: COMPLETE")
+    assert not blocked("kg-devkit-seo:seo-technical-specialist", "STATUS: COMPLETE")
     # danışmanlar, başka plugin'ler ve yerleşik agent'lar kapsam dışı
-    for agent in ("kg-devkit:scope-advisor", "kg-devkit:engineering-software-architect", "other:database-reviewer", "kg-devkit-other:database-reviewer", "Explore", None):
+    for agent in ("kg-devkit:scope-advisor", "other:database-reviewer", "kg-devkit-other:database-reviewer", "Explore", None):
         assert not blocked(agent, "sonuç satırı yok")
     assert not blocked("kg-devkit:database-reviewer", "satır yok", stop_hook_active=True)  # ikinci durma: döngü yok
     assert not blocked("kg-devkit:database-reviewer", "satır yok", env={"KG_REQUIRE_OUTCOME": "off"})
@@ -431,6 +431,42 @@ def test_require_outcome():
     assert writers == ro.WRITERS, (writers ^ ro.WRITERS)
 
 
+def test_handback_report():
+    """Yeni Claude Code: rapor `SubagentHandback` çağrısındadır, `last_assistant_message` gelmez; kancalar dökümden okur."""
+    def transcript(root, agent_id, report):
+        folder = os.path.join(root, "sess", "subagents")
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, f"agent-{agent_id}.jsonl")
+        rows = [{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "VERDICT: FAIL (taslak)"}]}}]
+        if report is not None:
+            rows.append({"type": "assistant", "message": {"role": "assistant", "content": [
+                {"type": "tool_use", "name": "SubagentHandback", "input": {"message": report}}]}})
+        rows.append({"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "content": "SubagentHandback ok"}]}})
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("bozuk satır SubagentHandback\n" + "\n".join(json.dumps(r) for r in rows) + "\n")
+        return path
+    with tempfile.TemporaryDirectory() as tmp:
+        base = {"hook_event_name": "SubagentStop", "session_id": "s", "agent_type": "kg-devkit:database-reviewer"}
+        session = os.path.join(tmp, "sess.jsonl")
+        ok = transcript(tmp, "a1", "GIZLI bulgu\nVERDICT: PASS")
+        transcript(tmp, "a2", "bulgular, hüküm yok")
+        transcript(tmp, "a3", None)
+        blocked = lambda extra: b'"block"' in run(OUTCOME, {**base, **extra}).stdout
+        assert not blocked({"agent_id": "a1", "agent_transcript_path": ok})          # açık yol
+        assert not blocked({"agent_id": "a1", "transcript_path": session})           # oturum dökümünden türetilen yol
+        assert blocked({"agent_id": "a2", "transcript_path": session})               # handback var, hüküm yok
+        assert not blocked({"agent_id": "a3", "transcript_path": session})           # rapor bulunamadı: karışma
+        assert blocked({"agent_id": "a3", "transcript_path": session, "last_assistant_message": "hüküm yok"})
+        assert blocked({"agent_id": "a2", "transcript_path": session, "last_assistant_message": "VERDICT: PASS"})  # handback önceliklidir
+        assert not blocked({"agent_id": "../x", "transcript_path": session})         # kimlik yol parçası olamaz
+        log = os.path.join(tmp, "log")
+        run(RUNLOG, {**base, "agent_id": "a1", "transcript_path": session}, [log])
+        run(RUNLOG, {**base, "agent_id": "a1", "transcript_path": session, "hook_event_name": "SubagentStart"}, [log])
+        text = open(os.path.join(log, "agent-runs.jsonl"), encoding="utf-8").read()
+        rows = [json.loads(line) for line in text.splitlines()]
+        assert rows[0]["outcome"] == "VERDICT:PASS" and "outcome" not in rows[1] and "GIZLI" not in text
+
+
 def test_hooks_json():
     cfg = json.load(open(os.path.join(HOOKS, "hooks.json"), encoding="utf-8"))["hooks"]
     for event, entries in cfg.items():
@@ -441,7 +477,7 @@ def test_hooks_json():
 
 
 if __name__ == "__main__":
-    tests = [test_rules, test_end_to_end, test_env_switches, test_time_bound, test_run_log, test_require_outcome, test_hooks_json]
+    tests = [test_rules, test_end_to_end, test_env_switches, test_time_bound, test_run_log, test_require_outcome, test_handback_report, test_hooks_json]
     for test in tests:
         test()
     print(f"kancalar: {len(ASK)} onay + {len(PASS)} geçiş örneği, {len(KNOWN_BLIND)} bilinen kör nokta, {len(tests)} test geçti")

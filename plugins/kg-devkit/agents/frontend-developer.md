@@ -1,6 +1,6 @@
 ---
 name: frontend-developer
-description: Substantial frontend feature or frontend infrastructure implementation needing an isolated specialist; not a simple UI label or backend change.
+description: Substantial frontend feature or frontend infrastructure implementation needing an isolated specialist; not a simple UI label, a backend change or a mobile app change (use mobile-developer).
 model: sonnet
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
