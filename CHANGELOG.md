@@ -4,7 +4,7 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
-## Yayınlanmadı
+## 2.0.0 – 2026-12-20 ([#35](https://github.com/kadirguloglu/kg-devkit/pull/35))
 - **Kırıcı:** Üç agent kaldırıldı: `kg-devkit:engineering-software-architect`, `kg-devkit-seo:seo-lead`,
   `kg-devkit-aso:aso-lead`. Dört config dizinindeki gerçek kullanım kaydında (`agent-runs.jsonl`, 2026-12-01 → 12-20,
   ~300 kit agent çalışması) üçü de hiç çağrılmadı. İki `lead` alt-agent başlatamadığı için yalnız plan önerebiliyordu;
