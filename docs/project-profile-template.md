@@ -11,9 +11,12 @@ varsa ve profil `AGENTS.md` içindeyse `CLAUDE.md`'ye `@AGENTS.md` satırını e
 ```markdown
 ## Project profile
 
-- Layers / dirs: backend=`backend/`, frontend=`frontend/` (bağımlılık yönü: ...)
+- Layers / dirs: backend=`backend/`, frontend=`frontend/`, mobile=`mobile/` (bağımlılık yönü: ...)
 - Commands: start=`...`, status=`...`, lint/typecheck/build=`...`, focused tests=`...`, full tests only when: ...
 - Dev app: url=`http://localhost:5173`, test login=`user@example.com` / `<dev şifresi>` (yalnız localhost)
+- Mobile (isteğe bağlı): framework (React Native / Flutter / native), hedef platformlar ve en düşük OS sürümleri,
+  lint/typecheck/test komutları, native build ve simülatör komutu (yazılmazsa agent çalıştırmaz), native proje konumları
+  (mobile-developer okur)
 - Router / navigation files: `frontend/src/app/router/...`, `.../navigation.ts`
 - Rule docs: frontend=`...`, backend=`...`, tests=`...`; technical doc=`docs/...` (hangi bölüm ne için)
 - Conventions: tenancy / soft delete / audit / hata (Result) kuralları, para ve tarih kuralları, kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar, başarısız yazma temizliği
@@ -30,6 +33,8 @@ varsa ve profil `AGENTS.md` içindeyse `CLAUDE.md`'ye `@AGENTS.md` satırını e
   (performance-reviewer okur)
 - Observability: log/metrik/trace kütüphaneleri ve kuralları, korelasyon/tenant kimliği, log'a girmeyecek veriler, sağlık endpoint'leri
   (observability-reviewer okur)
+- Accessibility (isteğe bağlı): hedef standart ve seviye (ör. WCAG 2.2 AA), desteklenen yardımcı teknolojiler, erişilebilir
+  bileşen kütüphanesi, otomatik tarama komutu (accessibility-reviewer okur)
 - ASO (isteğe bağlı): uygulama adı ve mağaza bağlantıları, hedef platformlar, ülkeler ve diller, hedef kullanıcı, marka dili,
   doğrulanmış özellikler, analitik olayları, veri dönemi ve mevcut mağaza varlıkları veya kanıt dosyalarının yolları
   (ASO agent'ları okur; kapsam ve kanıt çağrı sırasında da verilebilir)

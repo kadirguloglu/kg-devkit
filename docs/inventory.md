@@ -6,16 +6,16 @@ halidir. Projeye özgü bilgi (komutlar, yollar, cluster adları, kural belgeler
 
 ## Ne nerede
 
-Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü taşır: `kg-devkit` (çekirdek: 15 agent, 10 skill, kancalar), `kg-devkit-aso` (6 ASO agent'ı, `aso-audit`, ASO rapor sözleşmesi ve kanıt toplama rehberi, ASO eval'leri) ve `kg-devkit-seo` (9 SEO agent'ı, `seo-audit`, SEO rapor sözleşmesi ve kanıt toplama rehberi, SEO eval'leri). Bölmenin amacı, ASO/SEO kullanmayan projede sürekli bağlamı azaltmaktır (v0.11.0 tek plugin ~4.006 token; çekirdek ~2.191, ASO ~783, SEO ~1.049). Codex çıktısı (`codex/`) üçünü tek kurulumda birleştirir; agent ve skill adları plugin'ler arasında benzersiz olmalıdır (`build-codex.py` ve `lint_plugin.py` denetler). SEO web arama ekibi ASO listing ekibinden ayrıdır. SEO agent'ları salt-okumadır (Codex'te talimat düzeyinde; bkz. Salt-okuma sınırı). `seo-audit` ve `aso-audit` ana oturumda yalnız gereken uzmanları seçen tekrar kullanılabilir akışlardır; SEO/ASO agent'ları sayfa çekemediği için canlı kanıtı bu akışlarda ana oturum tarihli dosyalar olarak bir kez toplar (`references/*-evidence-collection.md`). ASO ve SEO profile alanları isteğe bağlıdır.
+Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü taşır: `kg-devkit` (çekirdek: 17 agent, 10 skill, kancalar), `kg-devkit-aso` (5 ASO agent'ı, `aso-audit`, ASO rapor sözleşmesi ve kanıt toplama rehberi, ASO eval'leri) ve `kg-devkit-seo` (8 SEO agent'ı, `seo-audit`, SEO rapor sözleşmesi ve kanıt toplama rehberi, SEO eval'leri). Bölmenin amacı, ASO/SEO kullanmayan projede sürekli bağlamı azaltmaktır (v0.11.0 tek plugin ~4.006 token; çekirdek ~2.191, ASO ~783, SEO ~1.049). Codex çıktısı (`codex/`) üçünü tek kurulumda birleştirir; agent ve skill adları plugin'ler arasında benzersiz olmalıdır (`build-codex.py` ve `lint_plugin.py` denetler). SEO web arama ekibi ASO listing ekibinden ayrıdır. SEO agent'ları salt-okumadır (Codex'te talimat düzeyinde; bkz. Salt-okuma sınırı). `seo-audit` ve `aso-audit` ana oturumda yalnız gereken uzmanları seçen tekrar kullanılabilir akışlardır; SEO/ASO agent'ları sayfa çekemediği için canlı kanıtı bu akışlarda ana oturum tarihli dosyalar olarak bir kez toplar (`references/*-evidence-collection.md`). ASO ve SEO profile alanları isteğe bağlıdır.
 
 
 | Tür | Kaynak | Claude | Codex |
 | --- | --- | --- | --- |
-| Agent (30) | `plugins/kg-devkit/agents/*.md` (15), `plugins/kg-devkit-aso/agents/*.md` (6), `plugins/kg-devkit-seo/agents/*.md` (9) | plugin, `<plugin>:<ad>` | `codex/agents/*.toml` → `~/.codex/agents` (kopya) |
+| Agent (30) | `plugins/kg-devkit/agents/*.md` (17), `plugins/kg-devkit-aso/agents/*.md` (5), `plugins/kg-devkit-seo/agents/*.md` (8) | plugin, `<plugin>:<ad>` | `codex/agents/*.toml` → `~/.codex/agents` (kopya) |
 | Skill (12) | `plugins/kg-devkit/skills/*/SKILL.md` (7 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/`, `plugins/kg-devkit-aso/skills/aso-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills` (symlink), `$<ad>`; skill klasöründeki yardımcı dosya (ör. `second_opinion.py`) SKILL.md'nin yanına kopyalanır |
 | Ortak referans (6) | `plugins/kg-devkit/references/*.md` (2), `plugins/kg-devkit-seo/references/` (`seo-report-contract.md`, `seo-evidence-collection.md`), `plugins/kg-devkit-aso/references/` (`aso-report-contract.md`, `aso-evidence-collection.md`) | skill'ler ve agent'lar `${CLAUDE_PLUGIN_ROOT}/references/...` yoluyla okur | skill'in `references/` klasörüne kopyalanır; agent'ın andığı SEO/ASO sözleşmesi Codex TOML'unun sonuna eklenir |
 | Kanca (4 betik, 4 olay) | `plugins/kg-devkit/hooks/` | çekirdek plugin ile gelir; sonuç satırı kancası `kg-devkit-aso:`/`kg-devkit-seo:` agent'larını da kapsar | yok |
-| Davranış testi (22 vaka) | `plugins/kg-devkit/evals/` (6), `plugins/kg-devkit-seo/evals/` (10), `plugins/kg-devkit-aso/evals/` (6) | `claude plugin eval` (elle) | yok |
+| Davranış testi (25 vaka) | `plugins/kg-devkit/evals/` (11), `plugins/kg-devkit-seo/evals/` (9), `plugins/kg-devkit-aso/evals/` (5) | `claude plugin eval` (elle) | yok |
 | Kural (3) | `rules/*.md` (tek kaynak) | plugin içinde disiplin skill'i olarak; isteğe bağlı `~/.claude/rules` symlink | disiplin skill'leri olarak (`$test-discipline` vb.) |
 | Repo bakım agent'ı (4) | `.claude/agents/*.md` | yalnız bu repoda | `.codex/agents/*.toml`, yalnız bu repoda |
 | Repo bakım kancası | `.claude/settings.json`, `.claude/hooks/kit-review-gate.py` | yerel `Stop` kancası | `.codex/hooks.json`, `.codex/hooks/kit-review-gate.py` |
@@ -30,7 +30,7 @@ olarak kurmaz.
 - **Profil okuma:** Agent ve skill'ler önce `Project profile` bölümünü okur. Profil yoksa ASO rolleri çağıranın kanıtını
   kullanır. Diğer rollerin bu durumda nasıl çalıştığı [agent gereksinimlerinde](agent-requirements.md) açıklanır.
   Rapor dili profilden gelir (varsayılan: kullanıcının isteği).
-- **Reviewer çıktısı:** tüm reviewer agent'ları (`database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`, `performance-reviewer`, `observability-reviewer`, `aso-release-reviewer`, `seo-release-reviewer`) raporunda tek `VERDICT: PASS / FAIL / UNCLEAR` satırı verir.
+- **Reviewer çıktısı:** tüm reviewer agent'ları (`database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`, `performance-reviewer`, `observability-reviewer`, `accessibility-reviewer`, `correctness-reviewer`, `aso-release-reviewer`, `seo-release-reviewer`) raporunda tek `VERDICT: PASS / FAIL / UNCLEAR` satırı verir.
   Profil farklı bir geçti ifadesi isterse onu da yazar. `aso-release-reviewer` mağaza taslağı veya diff'i, değişen varlıkları
   ve varsa ölçüm kanıtını, `seo-release-reviewer` web sitesi diff'ini alır. Hüküm için gerekli kanıt eksikse `NEEDS:` ve `VERDICT: UNCLEAR` döner.
   İsteğe bağlı plugin'lerin reviewer'ları varsayılan gate tablosunda zorunlu değildir (plugin kurulu olmayabilir); profilin `Finish gate` alanı adlandırırsa zorunlu olur.
@@ -38,10 +38,11 @@ olarak kurmaz.
   Codex TOML'una `sandbox_mode = "read-only"` yazılır ama Codex alt-agent'ı ana oturumun sandbox'ını devralır
   (codex-cli 0.172.0 deneyi: `workspace-write` oturumunda read-only agent dosya yazdı); orada sınır talimat düzeyindedir,
   güvence için Codex oturumu `-s read-only` başlatılır.
-- **ASO rolleri:** `aso-lead` kapsamı ve öncelikleri, `aso-search-specialist` arama terimi haritasını ve rakip gözlemlerini,
+- **ASO rolleri:** `aso-search-specialist` arama terimi haritasını ve rakip gözlemlerini,
   `aso-copy-localization-specialist` yerelleştirilmiş metinleri, `aso-creative-specialist` görsel brief ve varyant hipotezlerini,
   `aso-growth-analyst` ölçüm ve deney kararlarını, `aso-release-reviewer` bağımsız listeleme incelemesini yürütür.
-  Altı rol de isteğe bağlı `ASO` profil alanı veya çağrı girdisiyle salt-okuma çalışır. Uzmanları ana oturum çağırır.
+  Beş rol de isteğe bağlı `ASO` profil alanı veya çağrı girdisiyle salt-okuma çalışır. Uzmanları ana oturum çağırır;
+  kapsamı, öncelikleri ve birleştirmeyi `aso-audit` ile ana oturum yapar.
   Reviewer'ın bulguları danışmanlık kapsamındadır. Mobil kod, QA ve yayın sorumluluğu ilgili ekiplerdedir.
 - **Yan etkili skill'ler:** `release`, `rollback`, `live-check`, `add-migration`, `browser-test`
   `disable-model-invocation: true` ile yalnız açıkça çağrılır; `verify-change` yetki vermediği için model iş bitiminde
@@ -94,15 +95,15 @@ olarak kurmaz.
   yerel compose'u, `KG_GUARD_DISABLE=git,migrate,deploytools` adı verilen grupları kapatır. Canlıda doğrulandı (Claude Code
   2.1.322): kanca ana oturumda ve alt-agent'ta çalışır; `claude -p` ile varsayılan, `dontAsk` ve `bypassPermissions` modlarında `ask` kararı ret olarak uygulanır.
   Testler: `python3 scripts/test_guard_infra.py` (CI'da çalışır; kural listeleri, uçtan uca, ortam değişkenleri, süre sınırı,
-  çalışma kaydı ve özeti, sonuç satırı kancası).
+  çalışma kaydı ve özeti, sonuç satırı kancası, handback raporu).
 - **Çalışma kaydı kancası:** `hooks/agent_run_log.py` (SubagentStart/SubagentStop, eşzamansız) her agent çalıştırmasını
   `${CLAUDE_PLUGIN_DATA}/agent-runs.jsonl` dosyasına yazar: yalnız olay, oturum ve agent kimliği/türü, izin modu, zaman ve
   rapordaki `VERDICT`/`STATUS` değeri. Agent gövdelerindeki eski `Logging:` paragrafının yerini alır (Codex çıktısında paragraf
   korunur). Delegasyon sayısı, süre ve hüküm dağılımı buradan ölçülür (`--summary`; aynı agent'ın tekrar eden durmaları tek çalışma
   sayılır, son sonuç geçerlidir). `KG_AGENT_LOG=off` kapatır.
 - **Sonuç satırı kancası:** `hooks/require_outcome.py` (SubagentStop, eşzamanlı) reviewer raporunda `VERDICT:`, yazar agent ve
-  tarayıcı testçisi raporunda `STATUS:` satırı yoksa `decision: block` ile bir kez hatırlatır. Döngü olmaz: ikinci durmada
-  `stop_hook_active` gelir ve kanca karışmaz. Yalnız satırın varlığını zorlar; danışman agent'lara (architect, scope-advisor) ve
+  tarayıcı testçisi raporunda `STATUS:` satırı yoksa `decision: block` ile bir kez hatırlatır. Raporu agent dökümündeki son `SubagentHandback` çağrısından (`agent_transcript_path`, yoksa oturum dökümünden türetilen `subagents/agent-<id>.jsonl`; son 512 KB), çağrı yoksa `last_assistant_message` alanından okur (handback metni önceliklidir; çalışma kaydı kancası da aynı). Döngü olmaz: ikinci durmada
+  `stop_hook_active` gelir ve kanca karışmaz. Yalnız satırın varlığını zorlar; danışman agent'a (scope-advisor) ve
   kit'in üç plugin'i (`kg-devkit`, `kg-devkit-aso`, `kg-devkit-seo`) dışındaki agent'lara dokunmaz. Yazar agent listesi testte agent dosyalarıyla eşitlenir. `KG_REQUIRE_OUTCOME=off` kapatır.
 - **Doğrulama hatırlatma kancası:** `hooks/verify_reminder.py` (Stop, eşzamanlı) transkripti okur; son `verify-change`
   çağrısından (Skill aracı veya `/…verify-change` komutu) sonra proje dizini içinde ana oturumun `Edit`/`Write`/`MultiEdit`/
@@ -120,7 +121,7 @@ olarak kurmaz.
 - **Mekanik lint:** `scripts/lint_plugin.py` agent/skill frontmatter'ını (bilinmeyen veya plugin'de desteklenmeyen
   alanlar dahil), araç kısıtlarını, zorunlu cümleleri, skill atıflarını ve `${CLAUDE_PLUGIN_ROOT}/...` yollarını model çağrısı olmadan denetler (CI). SEO/ASO sözleşmelerindeki tarihli gerçeklerin `last verified` tarihi 90 günü geçince uyarı, 180 günü geçince hata verir: tablo resmî kaynaklarla yeniden doğrulanıp tarih güncellenene kadar CI kırmızı kalır; yargı gerektiren kontroller `kit-agent-linter`'da kalır.
 - **Davranış testleri:** `plugins/kg-devkit/evals/`, `plugins/kg-devkit-seo/evals/` ve `plugins/kg-devkit-aso/evals/` altındaki vakalar `claude plugin eval` ile elle koşulur (ücretli model çağrısı).
-- **Modeller:** `devops-operator`, `database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer` ve `dependency-supply-chain-reviewer` `model: opus`, diğerleri `sonnet`.
+- **Modeller:** `devops-operator`, `database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`, `seo-release-reviewer` ve `aso-release-reviewer` `model: opus`, diğerleri `sonnet`.
 - **Kit bakım agent'ları:** kaynak `.claude/agents/`, üretilen Codex karşılığı `.codex/agents/` altındadır
   (yalnız bu repoda çalışırken; plugin'e ve `codex/` dağıtımına girmez):
   `kit-doc-sync` (README/doküman kaynakla uyumlu mu; prompt içeriğine bakmaz), `kit-agent-linter` (agent dosyaları: sızıntı, yetki, eşlik, bakım agent'larında tam okuma paragrafı; mekanik

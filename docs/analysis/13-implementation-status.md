@@ -191,3 +191,40 @@ her oturumda bağlamdadır.
    **İlk bakış (2026-12-04):** kayıtta ikisi de 0 kez çağrılmış; ama SEO ekibinin tamamı gerçek kullanımda yalnız
    birkaç kez çağrılmış (teknik ve içerik uzmanı birer kez, yerel/uluslararası bir kez; eski adlarla ve deneme
    kayıtlarıyla birlikte ~13 durma). Bu, karar için yetersiz; birleştirme açık kalır.
+10. Kullanılmayan agent'lar (2026-12-20): bu makinedeki dört config dizininin `agent-runs.jsonl` kayıtları birlikte
+   okundu (2026-12-01 → 12-20; ~300 kit agent çalışması, ~1.000 alt-agent durması). Hiç çağrılmayanlar:
+   `engineering-software-architect`, `seo-lead`, `aso-lead`, `devops-operator`, `seo-offpage-specialist`,
+   `seo-data-analyst`, `aso-growth-analyst`. **Uygulandı:** ilk üçü kaldırıldı. İki `lead` alt-agent başlatamadığı için
+   ana oturuma yalnız plan döndürüyordu ve aynı işi `seo-audit`/`aso-audit` yapıyor (madde 6, deney ASO-1); mimari
+   danışman hiçbir skill veya gate'te geçmiyordu. Kaldırılanlara özgü iki kural audit skill'lerine taşındı; iki eval
+   vakası (`seo-lead-routing-safety`, `aso-lead-routing`) silindi. **Bilinçli bırakıldı:** `devops-operator` (nadir
+   kullanım beklenen; onay disiplini ve model katmanı ayrımı), `seo-offpage-specialist`, `seo-data-analyst` ve
+   `aso-growth-analyst` (her biri ayrı bir kanıt türünün tek sahibi; SEO/ASO örneklemi hâlâ küçük).
+11. Kancalar raporu göremiyordu (2026-12-20): 2026-12-18 sonrası kayıtlarda reviewer durmalarının hiçbirinde `outcome`
+   yoktu. Neden: güncel Claude Code'da alt-agent raporu son asistan mesajı değil `SubagentHandback` araç çağrısıdır ve
+   `SubagentStop` girdisinde `last_assistant_message` gelmez; `require_outcome.py` de bu yüzden hiçbir raporu geri
+   çevirmiyordu. **Uygulandı:** iki kanca raporu agent dökümünden (`agent_transcript_path`, yoksa oturum dökümü yolundan
+   türetilen `subagents/agent-<id>.jsonl`) okur; handback önceliklidir, dökümde yoksa `last_assistant_message`'a düşer. Bu oturumun gerçek alt-agent dökümlerinde denendi (hüküm doğru okundu,
+   hükümsüz rapor geri çevrildi). Canlı girdi de görüldü (CLI 2.1.352, `claude -p`, `--plugin-dir`, `database-reviewer`, diff'siz istek):
+   `SubagentStop` girdisi `agent_transcript_path` ve `transcript_path` taşıyor; `-p` ön plan çalışmasında
+   `last_assistant_message` dolu geliyor ve kayıt `VERDICT:UNCLEAR` yazdı. Handback yolu etkileşimli/arka plan
+   çalışmalara özgüdür. Geri çevirme de canlı görüldü (aynı sürüm, `claude -p`, hükümsüz tek kelimelik rapor): kanca raporu bir kez geri çevirdi,
+   agent `VERDICT: UNCLEAR` ekleyip bitirdi; kayıt önce `outcome: none`, sonra `VERDICT:UNCLEAR` yazdı. Aynı deneme arka plan alt-agent'ıyla (`run_in_background`) da aynı sonucu verdi; ancak `-p` altında arka plan
+   agent'ı da raporu düz metinle döndürdü, dökümde `SubagentHandback` yoktu. **Sınanmadı:** geri çevirmenin etkileşimli
+   oturumda, rapor `SubagentHandback` ile döndüğünde de yeniden gönderimle sonuçlandığı.
+12. Agent linter uyarıları (2026-12-20) **uygulandı:** `devops-operator` ve `frontend-browser-tester`'daki "kullanıcıya
+   sor/bekle" ifadeleri `STATUS: BLOCKED` dönüşüne çevrildi; hreflang için `seo-technical-specialist` ↔
+   `seo-local-international-specialist` yönlendirmesi yazıldı; ASO uzmanlarına `STATUS:` bitiş satırı eklendi.
+   `seo-release-reviewer` ve `aso-release-reviewer` `opus`'a alındı (yayını engelleyen diğer reviewer'larla aynı katman).
+   Eval (CLI 2.1.352, `--ablation none`, 1 koşu): ASO'nun 5 vakası, `seo-release-reviewer-needs-input`,
+   `seo-release-reviewer-noindex`, `seo-technical-evidence` ve `seo-local-hreflang` 1/1 geçti. `devops-operator` ve
+   `frontend-browser-tester` için vaka eklendi (madde 13).
+13. Eksik roller (2026-12-20) **eklendi:** `mobile-developer` (yazar; `require_outcome.py` yazar listesinde),
+   `accessibility-reviewer` ve `correctness-reviewer` (salt-okuma, `sonnet`, tavsiye niteliğinde: varsayılan gate tablosu
+   zorunlu kılmaz). Profil şablonuna isteğe bağlı `Mobile` ve `Accessibility` alanları eklendi. Beş yeni eval vakası:
+   `mobile-developer-status-contract`, `operator-blocks-without-approval`, `browser-tester-blocks-without-target`, `accessibility-reviewer-inline-diff`,
+   `correctness-reviewer-inline-diff`. Eval (CLI 2.1.352, `--ablation none`, 1 koşu): beşi ve daha önce koşulmamış
+   `writer-status-contract` ile `reviewer-needs-input` 1/1 geçti. `browser-tester-*` ilk koşuda agent doğru davrandığı
+   halde kaldı; ölçütteki "kullanıcıya soru sormadı" koşulu eksik listesini soru saydığı için çıkarıldı. `mobile-developer`
+   gerçek bir mobil projede denenmedi; vakası yalnız sözleşmeyi (mağazaya yüklememe, `STATUS:`) sınar. Bu üç rolün kullanım kaydı madde 10'daki gibi izlenir:
+   çağrılmıyorlarsa kaldırılırlar.

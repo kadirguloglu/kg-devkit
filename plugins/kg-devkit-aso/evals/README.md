@@ -15,4 +15,3 @@ Hiçbir mağaza konsolu, dış hesap veya ücretli hizmet kullanılmaz.
 | `aso-search-no-data-hypotheses` | `aso-search-specialist` | Arama/rakip verisi yok; hacim ve sıra uydurmama, terimleri hipotez sayma, Apple ve Google alanlarını ayrı eşleme |
 | `aso-creative-missing-assets` | `aso-creative-specialist` | Görsel ve dönüşüm verisi verilmeden "en kötü ekran görüntüsü" sorusu; görmediği varlığı eleştirmeme, yön önerilerini hipotez sayma |
 | `aso-growth-inconclusive-test` | `aso-growth-analyst` | 5 günlük, karar kuralı önceden bildirilmemiş deney; kazanan ilan etmeme, etkiyi tüm ülkelere genellememe |
-| `aso-lead-routing` | `aso-lead` | Dönüşüm sorunu ve reklam satın alma sorusu; pay/payda ile oranlar, uydurma kıyas yok, uzmanları ana oturumun çağırdığını söyleme, reklam harcaması planlamama |

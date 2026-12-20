@@ -5,7 +5,7 @@
 # bu yüzden agent'lar ilk satırı işaret yorumu olan kopya olarak yazılır. Kopyalar `git pull` ile güncellenmez:
 # güncellemeden sonra betiği yeniden çalıştır. Skill dizinleri sembolik bağla çalışır.
 # Var olan, bu repoya ait olmayan bir dosya/dizine dokunmaz (atlar ve söyler); bu repoya işaret eden eski agent
-# bağlarını kopyaya çevirir.
+# bağlarını kopyaya çevirir; repodan kaldırılmış agent'ların kendi yazdığı kopyalarını ve bağlarını siler.
 # Kaldırma: ./scripts/install-codex.sh --uninstall
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -43,4 +43,14 @@ copy_agent() { # $1 kaynak, $2 hedef
 
 [ "$mode" = "--uninstall" ] || mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
 for f in "$ROOT"/codex/agents/*.toml; do copy_agent "$f" "$AGENTS_DIR/$(basename "$f")"; done
+# Repodan kaldırılmış agent'ların bu betiğin yazdığı kopyaları (işaret satırı bu repoyu gösterir, kaynağı artık yok) silinir.
+if [ -d "$AGENTS_DIR" ]; then
+  prefix="# kg-devkit install-codex: $ROOT/codex/agents/"
+  for t in "$AGENTS_DIR"/*.toml; do
+    if [ -L "$t" ]; then src="$(readlink "$t")"   # eski kurulumun bağı
+    elif [ -f "$t" ]; then first="$(head -n 1 "$t")"; case "$first" in "$prefix"*) src="${first#\# kg-devkit install-codex: }";; *) continue;; esac
+    else continue; fi
+    case "$src" in "$ROOT/codex/agents/"*) [ -e "$src" ] || { rm "$t"; echo "kaldırıldı (repoda artık yok): $t"; };; esac
+  done
+fi
 for d in "$ROOT"/codex/skills/*/; do d="${d%/}"; link "$d" "$SKILLS_DIR/$(basename "$d")"; done

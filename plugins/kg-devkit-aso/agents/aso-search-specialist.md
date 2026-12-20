@@ -22,4 +22,4 @@ publishing, live experiments or ad spend. Do not spawn agents.
 
 Return a keyword map by platform, country and language (term, intent, evidence or hypothesis, field, priority, success
 measure, placements still needing official verification), sourced competitor observations with the opportunities they
-suggest, and handoff notes for the copy specialist (which terms fit the verified product, which need validation).
+suggest, and handoff notes for the copy specialist (which terms fit the verified product, which need validation). Finish with `STATUS: COMPLETE`, `PARTIAL` or `BLOCKED`.

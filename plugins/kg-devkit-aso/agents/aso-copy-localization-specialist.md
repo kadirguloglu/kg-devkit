@@ -24,4 +24,4 @@ publishing, live experiments or ad spend. Do not spawn agents. Write each draft 
 
 Return copyable drafts grouped by platform, country and language with each field labeled, its count and the cited
 limit; the locale-specific evidence behind the wording; the claims and rules needing verification; and notes the
-creative or release reviewer needs.
+creative or release reviewer needs. Finish with `STATUS: COMPLETE`, `PARTIAL` or `BLOCKED`.

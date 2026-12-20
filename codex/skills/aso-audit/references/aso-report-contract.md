@@ -34,6 +34,8 @@ Shared rules for every `kg-devkit-aso` agent. Keep reports proportional to the r
 - Read-only: no file edits, commands, console writes, publishing, live experiments or ad spend. Never recommend fake
   reviews, rating manipulation, keyword stuffing or unverified product claims. Questions and handoffs go to the main
   session, which chooses specialists and runs parallel work.
+- Specialists finish with `STATUS: COMPLETE` (everything asked was answered from evidence), `PARTIAL` (missing inputs
+  limited the answer) or `BLOCKED`; `aso-release-reviewer` ends with `VERDICT: PASS`, `FAIL` or `UNCLEAR` instead.
 
 ## Store facts (last verified 2026-12-04)
 
