@@ -248,6 +248,15 @@ her oturumda bağlamdadır.
    - Eval (CLI 2.1.352, 1 koşu): yeni `test-developer-e2e-needs-profile` 1/1; `writer-status-contract` 1/1;
      `correctness-reviewer-inline-diff` `with-without` ile 1/1, plugin'siz kol 0 (`Δ` = 1). Bu fark agent'ın yerleşik
      incelemeden iyi olduğunu **göstermez**: plugin'siz kolda adıyla çağrılan agent yoktur. Toplam ~0,38 USD.
+   - `correctness-reviewer` ↔ yerleşik `/code-review`, ilk karşılaştırma (2026-12-21, CLI 2.1.352, `claude -p`, 1 koşu,
+     dört dosyalık **ekilmiş** diff; agent'a dört kabul ölçütü verildi, `/code-review` amaçsız çalıştı çünkü amaç girdisi
+     almaz). Yalnız agent buldu: indirim üst sınırı (ölçüt: en çok %50; `/code-review` 0-100 aralığı önerdi), sıfır öğede
+     0 sayfa (`/code-review` ölçüte aykırı biçimde en az 1 önerdi), yeni testin hatayı yakalayamaması. İkisi de buldu:
+     tam katta sayfa hatası, silinmiş kullanıcıların dışa aktarımı (`/code-review` "hangisi isteniyor, kontrol et" diye),
+     zayıflatılan test. Yalnız `/code-review` buldu: CSV formül enjeksiyonu, CSV kaçış eksikliği, sıfır sayfa boyutu
+     (agent son ikisini ölçüt dışı not olarak andı). Maliyet ~0,24 ve ~0,27 USD. Sonuç: agent'ın katkısı amaca özgü
+     kusurlardır, genel tarama yerleşikte daha geniştir; ikisi birbirinin yerine geçmez. **Sınır:** tek koşu, ekilmiş
+     vaka, tek model; rapor 09'daki eşiğin "gerçek diff'te belgelenmiş bulgu" koşulunu karşılamaz.
    - **Uygulanmadı (kanıt zayıf, beklemede):** ürün içi i18n, gizlilik/KVKK, yük testi, ayrı mobil test agent'ı,
      SLO/üretime hazırlık belgeleri; bağımlılık güncelleme otomasyonu (zamanlanmış görev kişisel hesaba bağlıdır,
      kit paketleyemez; projenin kendi Dependabot/Renovate yapılandırmasıdır) ve manifestte `engines`/`userConfig`.

@@ -93,7 +93,8 @@ o sürümde "eksik roller" olarak geçti ve yerleşik `/code-review`'dan farkı 
 - **Kapsam:** genel hata taraması değil; diff'i ana oturumun verdiği amaca ve kabul ölçütlerine karşı ölçer (karşılanmayan
   gereksinim, istenmeyen davranış değişikliği, bozulan çağıran, zayıflatılan test). Tavsiye niteliğindedir, varsayılan gate'e girmez.
 - **Yerleşikten beklenen fark:** amaç girdisi, `VERDICT` sözleşmesi ve diğer reviewer'larla aynı inceleme paketinde tek turda çalışma.
-  Bunların bulgu kalitesine etkisi **ölçülmedi**.
+  İlk karşılaştırma (ekilmiş diff, tek koşu; [rapor 13](13-implementation-status.md) madde 14) amaca özgü kusurları yalnız agent'ın,
+  genel kusurları (CSV enjeksiyonu gibi) yalnız yerleşiğin bulduğunu gösterdi; gerçek diff'lerde **ölçülmedi**.
 - **Kaldırma eşiği:** 2027-03-31'e kadar kullanım kaydında en az 5 çalışma **ve** aynı diff'te yerleşik `/code-review`'ın
   kaçırıp bu agent'ın yakaladığı en az bir bulgu belgelenmezse agent kaldırılır; `verify-change` raporu genel doğruluk
   incelemesi için yerleşik komutu işaret eder. Karşılaştırma [rapor 13](13-implementation-status.md)'e yazılır.
