@@ -6,16 +6,16 @@ halidir. Projeye özgü bilgi (komutlar, yollar, cluster adları, kural belgeler
 
 ## Ne nerede
 
-Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü taşır: `kg-devkit` (çekirdek: 17 agent, 10 skill, kancalar), `kg-devkit-aso` (5 ASO agent'ı, `aso-audit`, ASO rapor sözleşmesi ve kanıt toplama rehberi, ASO eval'leri) ve `kg-devkit-seo` (8 SEO agent'ı, `seo-audit`, SEO rapor sözleşmesi ve kanıt toplama rehberi, SEO eval'leri). Bölmenin amacı, ASO/SEO kullanmayan projede sürekli bağlamı azaltmaktır (v0.11.0 tek plugin ~4.006 token; çekirdek ~2.191, ASO ~783, SEO ~1.049). Codex çıktısı (`codex/`) üçünü tek kurulumda birleştirir; agent ve skill adları plugin'ler arasında benzersiz olmalıdır (`build-codex.py` ve `lint_plugin.py` denetler). SEO web arama ekibi ASO listing ekibinden ayrıdır. SEO agent'ları salt-okumadır (Codex'te talimat düzeyinde; bkz. Salt-okuma sınırı). `seo-audit` ve `aso-audit` ana oturumda yalnız gereken uzmanları seçen tekrar kullanılabilir akışlardır; SEO/ASO agent'ları sayfa çekemediği için canlı kanıtı bu akışlarda ana oturum tarihli dosyalar olarak bir kez toplar (`references/*-evidence-collection.md`). ASO ve SEO profile alanları isteğe bağlıdır.
+Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü taşır: `kg-devkit` (çekirdek: 17 agent, 12 skill, kancalar), `kg-devkit-aso` (5 ASO agent'ı, `aso-audit`, ASO rapor sözleşmesi ve kanıt toplama rehberi, ASO eval'leri) ve `kg-devkit-seo` (8 SEO agent'ı, `seo-audit`, SEO rapor sözleşmesi ve kanıt toplama rehberi, SEO eval'leri). Bölmenin amacı, ASO/SEO kullanmayan projede sürekli bağlamı azaltmaktır (v0.11.0 tek plugin ~4.006 token; çekirdek ~2.191, ASO ~783, SEO ~1.049). Codex çıktısı (`codex/`) üçünü tek kurulumda birleştirir; agent ve skill adları plugin'ler arasında benzersiz olmalıdır (`build-codex.py` ve `lint_plugin.py` denetler). SEO web arama ekibi ASO listing ekibinden ayrıdır. SEO agent'ları salt-okumadır (Codex'te talimat düzeyinde; bkz. Salt-okuma sınırı). `seo-audit` ve `aso-audit` ana oturumda yalnız gereken uzmanları seçen tekrar kullanılabilir akışlardır; SEO/ASO agent'ları sayfa çekemediği için canlı kanıtı bu akışlarda ana oturum tarihli dosyalar olarak bir kez toplar (`references/*-evidence-collection.md`). ASO ve SEO profile alanları isteğe bağlıdır.
 
 
 | Tür | Kaynak | Claude | Codex |
 | --- | --- | --- | --- |
 | Agent (30) | `plugins/kg-devkit/agents/*.md` (17), `plugins/kg-devkit-aso/agents/*.md` (5), `plugins/kg-devkit-seo/agents/*.md` (8) | plugin, `<plugin>:<ad>` | `codex/agents/*.toml` → `~/.codex/agents` (kopya) |
-| Skill (12) | `plugins/kg-devkit/skills/*/SKILL.md` (7 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/`, `plugins/kg-devkit-aso/skills/aso-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills` (symlink), `$<ad>`; skill klasöründeki yardımcı dosya (ör. `second_opinion.py`) SKILL.md'nin yanına kopyalanır |
-| Ortak referans (6) | `plugins/kg-devkit/references/*.md` (2), `plugins/kg-devkit-seo/references/` (`seo-report-contract.md`, `seo-evidence-collection.md`), `plugins/kg-devkit-aso/references/` (`aso-report-contract.md`, `aso-evidence-collection.md`) | skill'ler ve agent'lar `${CLAUDE_PLUGIN_ROOT}/references/...` yoluyla okur | skill'in `references/` klasörüne kopyalanır; agent'ın andığı SEO/ASO sözleşmesi Codex TOML'unun sonuna eklenir |
+| Skill (14) | `plugins/kg-devkit/skills/*/SKILL.md` (9 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/`, `plugins/kg-devkit-aso/skills/aso-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills` (symlink), `$<ad>`; skill klasöründeki yardımcı dosya (ör. `second_opinion.py`, `init-profile` şablonları) SKILL.md'nin yanına kopyalanır |
+| Ortak referans (7) | `plugins/kg-devkit/references/*.md` (3), `plugins/kg-devkit-seo/references/` (`seo-report-contract.md`, `seo-evidence-collection.md`), `plugins/kg-devkit-aso/references/` (`aso-report-contract.md`, `aso-evidence-collection.md`) | skill'ler ve agent'lar `${CLAUDE_PLUGIN_ROOT}/references/...` yoluyla okur | skill'in `references/` klasörüne kopyalanır; agent'ın andığı SEO/ASO sözleşmesi Codex TOML'unun sonuna eklenir |
 | Kanca (4 betik, 4 olay) | `plugins/kg-devkit/hooks/` | çekirdek plugin ile gelir; sonuç satırı kancası `kg-devkit-aso:`/`kg-devkit-seo:` agent'larını da kapsar | yok |
-| Davranış testi (25 vaka) | `plugins/kg-devkit/evals/` (11), `plugins/kg-devkit-seo/evals/` (9), `plugins/kg-devkit-aso/evals/` (5) | `claude plugin eval` (elle) | yok |
+| Davranış testi (26 vaka) | `plugins/kg-devkit/evals/` (12), `plugins/kg-devkit-seo/evals/` (9), `plugins/kg-devkit-aso/evals/` (5) | `claude plugin eval` (elle veya `.github/workflows/eval.yml`, elle tetiklenir) | yok |
 | Kural (3) | `rules/*.md` (tek kaynak) | plugin içinde disiplin skill'i olarak; isteğe bağlı `~/.claude/rules` symlink | disiplin skill'leri olarak (`$test-discipline` vb.) |
 | Repo bakım agent'ı (4) | `.claude/agents/*.md` | yalnız bu repoda | `.codex/agents/*.toml`, yalnız bu repoda |
 | Repo bakım kancası | `.claude/settings.json`, `.claude/hooks/kit-review-gate.py` | yerel `Stop` kancası | `.codex/hooks.json`, `.codex/hooks/kit-review-gate.py` |
@@ -24,6 +24,20 @@ Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü ta�
 çıktısını üretir ve `scripts/sync-claude-codex.py` ile bakım çıktısını günceller. `--check` iki çıktıyı da
 dosya yazmadan doğrular. `install-codex.sh` yalnız `codex/` altındaki dağıtımı kurar; bakım agent'larını global
 olarak kurmaz.
+
+## Ölçüm döngüsü
+
+Kit'te bir parçanın kalıp kalmayacağına kullanım kaydı karar verir; ölçüm üç kaynaktan gelir ve hiçbiri sürekli bağlama token eklemez.
+
+| Soru | Kaynak | Ne zaman |
+| --- | --- | --- |
+| Hangi agent çağrılıyor, hangi hükümle bitiyor? | `agent-runs.jsonl` (`agent_run_log.py --summary`) | sürüm öncesi |
+| Hangi skill ne kadar bağlam tüketiyor, ne sıklıkta kullanılıyor? | Claude Code'un yerleşik `/skill-doctor` komutu (v2.1.252+; kit'in kancaları skill çağrısını kaydetmez) | sürüm öncesi; çıktı özeti [uygulama durumuna](analysis/13-implementation-status.md) yazılır |
+| Parça davranışı gerçekten değiştiriyor mu? | `claude plugin eval --ablation with-without`: `WITH`, `W/OUT` ve fark (`Δ`); plugin'siz de 1.0 alan vaka plugin'in katkısını göstermez | yeni veya değişen agent/skill için; `.github/workflows/eval.yml` |
+
+Kaldırma ölçütü iki koşuldan biridir: parça kullanım kaydında çağrılmıyor, ya da çağrılıyor ama yerleşik bir Claude Code
+yeteneğiyle aynı sonucu üretiyor (`Δ` ≈ 0 ve elle karşılaştırmada fark yok). `correctness-reviewer` bu ikinci koşulla izlenir
+(karar kaydı: [rapor 09](analysis/09-recommendations.md)). Kayıt tek kullanıcıya ve kısa bir döneme aittir; ekip kullanımında yeniden değerlendirilir.
 
 ## Tasarım kararları
 
@@ -44,7 +58,7 @@ olarak kurmaz.
   Beş rol de isteğe bağlı `ASO` profil alanı veya çağrı girdisiyle salt-okuma çalışır. Uzmanları ana oturum çağırır;
   kapsamı, öncelikleri ve birleştirmeyi `aso-audit` ile ana oturum yapar.
   Reviewer'ın bulguları danışmanlık kapsamındadır. Mobil kod, QA ve yayın sorumluluğu ilgili ekiplerdedir.
-- **Yan etkili skill'ler:** `release`, `rollback`, `live-check`, `add-migration`, `browser-test`
+- **Yan etkili skill'ler:** `release`, `rollback`, `live-check`, `add-migration`, `browser-test`, `init-profile`, `postmortem`
   `disable-model-invocation: true` ile yalnız açıkça çağrılır; `verify-change` yetki vermediği için model iş bitiminde
   kendiliğinden de çağırabilir. `second-opinion` da model tarafından çağrılır, ama dış çağrının kapısı modelde değil
   `second_opinion.py` betiğindedir: kullanıcının repo dışındaki `~/.config/kg-devkit/second-opinion` onay dosyası

@@ -63,7 +63,7 @@ referans dosyası** önerilir. Geri kalan ihtiyaçlar mevcut bileşenlerin iyile
 | İhtiyaç (istenen değerlendirme alanı) | Karar | Nasıl karşılanır |
 | --- | --- | --- |
 | Görev karmaşıklığına göre agent seçimi / orkestratör agent | Önerme | Ana oturum zaten yönlendirici; ayrı agent bir delegasyon katmanı ekler. `description` iyileştirmesi (A-01, A-02) |
-| Otomatik kod inceleme agent'ı | Önerme | Yerleşik `/code-review`; alan reviewer'ları + varsayılan gate |
+| Otomatik kod inceleme agent'ı | Önerme (tarihsel karar; v2.0.0'da `correctness-reviewer` eklendi, aşağıdaki nota bak) | Yerleşik `/code-review`; alan reviewer'ları + varsayılan gate |
 | Mimari tutarlılık | Mevcut | `engineering-software-architect` |
 | Test oluşturma/doğrulama | Mevcut | İki test-developer + `verify-change` |
 | Güvenlik açığı tespiti | **IMPROVE** | `tenant-security-reviewer` denetim listesine girdi işleme/enjeksiyon/XSS/gömülü secret maddesi (A-07); yerleşik `/security-review` |
@@ -84,6 +84,23 @@ referans dosyası** önerilir. Geri kalan ihtiyaçlar mevcut bileşenlerin iyile
 | Görev sonu doğrulama kancası | Ertele | Önce `verify-change` model çağrısının etkisi ölçülsün |
 | Hatalı komut sınıflandırma | Önerme | Fayda kanıtı yok |
 | Proje profili üretme skill'i | Değerlendir (P3) | `docs/prompts/generate-project-profile.md` manuel skill olarak paketlenebilir |
+
+### Karar notu: `correctness-reviewer` (2026-12-21)
+
+Yukarıdaki "otomatik kod inceleme agent'ı: önerme" satırı tarihsel karardır. v2.0.0 `correctness-reviewer`'ı ekledi; gerekçe
+o sürümde "eksik roller" olarak geçti ve yerleşik `/code-review`'dan farkı ölçülmedi. Güncel karar: agent **koşullu** kalır.
+
+- **Kapsam:** genel hata taraması değil; diff'i ana oturumun verdiği amaca ve kabul ölçütlerine karşı ölçer (karşılanmayan
+  gereksinim, istenmeyen davranış değişikliği, bozulan çağıran, zayıflatılan test). Tavsiye niteliğindedir, varsayılan gate'e girmez.
+- **Yerleşikten beklenen fark:** amaç girdisi, `VERDICT` sözleşmesi ve diğer reviewer'larla aynı inceleme paketinde tek turda çalışma.
+  İlk karşılaştırma (ekilmiş diff, tek koşu; [rapor 13](13-implementation-status.md) madde 14) amaca özgü kusurları yalnız agent'ın,
+  genel kusurları (CSV enjeksiyonu gibi) yalnız yerleşiğin bulduğunu gösterdi; gerçek diff'lerde **ölçülmedi**.
+- **Kaldırma eşiği:** 2027-03-31'e kadar kullanım kaydında en az 5 çalışma **ve** aynı diff'te yerleşik `/code-review`'ın
+  kaçırıp bu agent'ın yakaladığı en az bir bulgu belgelenmezse agent kaldırılır; `verify-change` raporu genel doğruluk
+  incelemesi için yerleşik komutu işaret eder. Karşılaştırma [rapor 13](13-implementation-status.md)'e yazılır.
+- **Sınır:** `claude plugin eval`'in taban çizgisi bu soruyu yanıtlamaz (agent'ı adıyla çağıran vakada plugin'siz kol agent'ı
+  bulamaz); karşılaştırma gerçek diff'lerde elle veya yerleşik `/eval-builder` ile yapılır. Codex dağıtımında yerleşik
+  komut yoktur; oradaki değer ayrıca değerlendirilir.
 
 ## 3. Bileşen kararları (KEEP / IMPROVE / MERGE / SPLIT / REMOVE / REPLACE)
 

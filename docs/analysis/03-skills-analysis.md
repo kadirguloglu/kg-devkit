@@ -125,4 +125,4 @@ Keşfedilebilirlik puanları, skill'lerin bilinçli olarak manuel olmasını yan
 | API tasarımı, DB optimizasyonu | Önerme | İlgili reviewer agent'ları zaten denetim listesini taşıyor |
 | Framework'e özel standartlar | Önerme | `docs/inventory.md:78` bilinçli karar: ikinci aynı-yığın proje gelene kadar yok |
 | CI/CD | Önerme | `devops-engineer` + `kg-ops-safety` kapsıyor |
-| Proje profili üretme (`docs/prompts/generate-project-profile.md`) | **Değerlendir (P3)** | Bugün kopyala-yapıştır prompt; manuel bir `/kg-devkit:init-profile` skill'i yapılırsa plugin kurulumundan sonra tek adım olur. Yeni içerik gerektirmez, yalnız paketleme. |
+| Proje profili üretme (`docs/prompts/generate-project-profile.md`) | **Değerlendir (P3)** (tarihsel karar; `init-profile` skill'i olarak uygulandı, bkz. [rapor 13](13-implementation-status.md)) | Bugün kopyala-yapıştır prompt; manuel bir `/kg-devkit:init-profile` skill'i yapılırsa plugin kurulumundan sonra tek adım olur. Yeni içerik gerektirmez, yalnız paketleme. |

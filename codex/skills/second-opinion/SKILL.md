@@ -51,4 +51,6 @@ directly: the script is the only way.
      and do not revert anything yourself.
 5. Report briefly to the user: that agy was consulted (visible in the Antigravity panel), its `VERDICT`, where it
    agrees or disagrees with you and what you decided. When the two views conflict on something important, present both and let the user choose;
-   do not silently follow either.
+   do not silently follow either. For a hard-to-reverse decision, close by suggesting that the decision, the rejected
+   option and the reason be recorded where the project keeps decisions (an ADR or decision log, if the repo has one);
+   do not create one unasked.

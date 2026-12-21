@@ -4,6 +4,44 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
+## Yayınlanmadı
+- **Eklenen:** `/kg-devkit:init-profile` skill'i (yalnız kullanıcı çağırır): projeyi salt-okuma araştırır, ilgili her alanı
+  sorar ve `## Project profile` bölümünü yazar; kopyala-yapıştır prompt'un plugin içindeki karşılığıdır. İstenirse üç
+  başlangıç dosyası daha üretir: Claude Code'un yerleşik incelemesinin okuduğu kök `REVIEW.md`, PR şablonu ve resmî
+  `security-guidance` plugin'i için `.claude/security-patterns.json` (gömülü anahtar ve parolalı bağlantı dizesi desenleri;
+  profilde güvenlik kural belgesi varsa isteğe bağlı `.claude/claude-security-guidance.md` özeti).
+  Plugin kurmaz, `.claude/settings.json`'a kullanıcı istemeden dokunmaz, commit atmaz, secret değeri yazmaz (tek istisna: yalnız
+  yerel dev host'taki atılabilir hesabın, repoda zaten belgeli `Dev app` test parolası, kullanıcı onaylarsa); onay
+  politikası (`.claude/approvals.yml`) yazmaz, yalnız istemcinin kendi komutuna yönlendirir.
+- **Eklenen:** `/kg-devkit:postmortem` skill'i (yalnız kullanıcı çağırır) ve `references/postmortem-template.md`: hafifletilmiş
+  bir olay veya rollback için suçlamasız postmortem taslağı (zaman çizelgesi, etki, kök neden ve katkıda bulunan etkenler,
+  aksiyonlar). Yalnız eldeki kanıtı kullanır, bilinmeyeni `UNKNOWN`, doğrulanmayanı `HYPOTHESIS` yazar; canlı sistemde komut
+  çalıştırmaz. Olay sürüyorsa durur. Profilin `Production` alanına isteğe bağlı `postmortem dizini` eklendi.
+- **Eklenen:** Profil şablonuna isteğe bağlı `E2E tests` alanı (çatı, test dizini, komut, hedef ortam). Alan varsa ve
+  brief isterse `frontend-test-developer` kilit kullanıcı akışları için uçtan uca test de yazar ve yalnız o komutla,
+  profilin adlandırdığı ortama karşı çalıştırır (test girişini yalnız yerel dev host'ta kullanır; uygulama kapalıysa
+  yalnız profilin start komutuyla başlatır, olmazsa `STATUS: BLOCKED` döner); alan yoksa çatı kurmaz, akışı `HANDOFF`'ta bildirir.
+  `frontend-browser-tester` tekrar etmeye değer akışı adım ve beklenen sonuçla önerir.
+- **Değişen:** `correctness-reviewer`'ın açıklaması daraltıldı: işi bir değişikliği beyan edilen amaca ve kabul
+  ölçütlerine karşı ölçmektir (karşılanmayan gereksinim, istenmeyen davranış değişikliği, bozulan çağıran, geçsin diye
+  zayıflatılan test). Amaç verilmezse artık koddan varsaymaz: `NEEDS: intent` ve `VERDICT: UNCLEAR` döner, genel hata
+  taraması için istemcinin yerleşik kod incelemesini işaret eder; çağıran amaçlanan davranışı brief'e yazmalıdır.
+  Agent koşullu kalır: 2027-03-31'e kadar kullanılmaz veya yerleşik `/code-review`'dan farkı belgelenmezse kaldırılır
+  (karar notu `docs/analysis/09-recommendations.md`).
+- **Değişen:** `backend-test-developer` başka bir istemcinin tükettiği istek/yanıt biçimi değişince projede zaten var olan
+  sözleşme düzeyi testi günceller (araç kurmaz; boşluğu `HANDOFF`'ta bildirir). `verify-change` build, test, yapılandırma
+  veya kullanım biçimini değiştiren değişiklikte eski davranışı anlatan doküman pasajını arar ve konumuyla raporlar.
+  `second-opinion` geri dönüşü zor kararda kararın, reddedilen seçeneğin ve gerekçenin projenin karar kaydına (ADR)
+  yazılmasını önerir. Profilin `Security review` alanı içerik düzeyinde secret taramasının adını da taşıyabilir.
+- **Doküman/Altyapı:** CI manifestleri `claude plugin validate --strict` ile doğrular (Claude Code 2.1.352'ye sabitlendi).
+  Elle tetiklenen `eval.yml` işi davranış testlerini eşik (`--threshold`), maliyet tavanı (`--max-cost-usd`) ve isteğe
+  bağlı plugin'siz taban çizgisiyle koşar; `ANTHROPIC_API_KEY` secret'ı ister. `docs/inventory.md`'ye ölçüm döngüsü
+  eklendi (agent kaydı, yerleşik `/skill-doctor`, eval `Δ`) ve kaldırma ölçütü "çağrılmıyor **veya** yerleşikle aynı
+  sonucu üretiyor" olarak genişledi. Lint, `init-profile` şablonunun `docs/project-profile-template.md` ile birebir
+  aynı olduğunu ve desen dosyasının geçerliliğini denetler. Yeni eval vakası `test-developer-e2e-needs-profile`
+  (çekirdek 12, toplam 26 vaka); skill sayısı 14 (çekirdek 12). README'ye her agent, skill, kanca ve yardımcı parçanın ne işe
+  yaradığını ve ne zaman çalıştığını gösteren tablolar eklendi.
+
 ## 2.0.0 – 2026-12-20 ([#35](https://github.com/kadirguloglu/kg-devkit/pull/35))
 - **Kırıcı:** Üç agent kaldırıldı: `kg-devkit:engineering-software-architect`, `kg-devkit-seo:seo-lead`,
   `kg-devkit-aso:aso-lead`. Dört config dizinindeki gerçek kullanım kaydında (`agent-runs.jsonl`, 2026-12-01 → 12-20,

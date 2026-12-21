@@ -20,12 +20,15 @@ Ardından bulgu olup olmamasına bakmadan ilgili her alanı kullanıcıya sor. D
 - Mobile (isteğe bağlı): framework (React Native / Flutter / native), hedef platformlar ve en düşük OS sürümleri,
   lint/typecheck/test komutları, native build ve simülatör komutu (yazılmazsa agent çalıştırmaz), native proje konumları
   (mobile-developer okur)
+- E2E tests (isteğe bağlı): çatı (ör. Playwright, Cypress), test dizini, komut ve hangi ortama karşı çalıştığı
+  (frontend-test-developer okur; yazılmazsa agent uçtan uca test yazmaz ve çatı kurmaz)
 - Router / navigation files: `frontend/src/app/router/...`, `.../navigation.ts`
 - Rule docs: frontend=`...`, backend=`...`, tests=`...`; technical doc=`docs/...` (hangi bölüm ne için)
 - Conventions: tenancy / soft delete / audit / hata (Result) kuralları, para ve tarih kuralları, kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar, başarısız yazma temizliği
 - Scope mechanisms: mevcut büro/müşteri ayarı, özellik bayrağı ve lookup mekanizmalarının adları + belgeleri; kapsam sorusunun metni
   (scope-advisor okur; tenant'sız projede yazma, agent durur)
-- Security review: tenancy/yetki modeli ve güvenlik kural belgesi (tenant-security-reviewer okur)
+- Security review: tenancy/yetki modeli ve güvenlik kural belgesi (tenant-security-reviewer okur); içerik düzeyinde secret
+  taraması varsa adı (CI adımı, pre-commit veya `.claude/security-patterns.json`)
 - Persistence: ORM=`...`, migration komutu=`...`, migrations dizini=`...`, üretilen migration artefaktları (ör. EF Core: designer/snapshot),
   global filtre bypass API'leri (ör. EF Core `IgnoreQueryFilters`), adlandırma, izin zinciri, API tip üretimi komutu
 - API contract: şema/OpenAPI konumu, istemci tipi üretim komutu, versiyonlama ve kullanımdan kaldırma politikası, eski/harici istemciler
@@ -49,7 +52,8 @@ Ardından bulgu olup olmamasına bakmadan ilgili her alanı kullanıcıya sor. D
 - Release: changelog dosyası + sürüm kuralı (özellik=minor, düzeltme=patch), commit stili (dil, önek),
   gizli dosya listesi (commit'e girmeyecek)
 - Production: cluster context=`...`, namespace=`...`, bulut CLI kimlik komutu, status/deploy/rollback komutları, iş yükü adları,
-  sağlık URL'leri ve beklenen kodlar, registry repoları, topoloji sınırları (replika, güncelleme stratejisi, depolama), runbook=`...`, secret konumları
+  sağlık URL'leri ve beklenen kodlar, registry repoları, topoloji sınırları (replika, güncelleme stratejisi, depolama), runbook=`...`, secret konumları,
+  postmortem dizini=`docs/postmortems/` (isteğe bağlı; `postmortem` skill'i okur)
 - Second opinion (isteğe bağlı): agy=off|ask|auto, timeout=180s, model=<agy model slug>
   (`second-opinion` skill'i okur; yalnız kullanıcının `~/.config/kg-devkit/second-opinion` onay dosyası bu repoya izin veriyorsa geçerlidir; alan yoksa, değer
   geçersizse veya AGENTS.md/CLAUDE.md çelişirse off; timeout `s`/`m`, en çok 15 dk. `auto` sormadan Antigravity CLI'a
@@ -64,13 +68,14 @@ doğrulatmak için soru listesine al. Çelişen veya eski görünen değerleri i
 Her alan için değeri ve dayanak dosyayı (yol:satır) çıkar:
 - Layers / dirs: backend/frontend/mobile/test dizinleri, bağımlılık yönü
 - Commands: start, status, lint/typecheck/build, odaklı test, tam test (package.json, Makefile, CI, README)
-- Dev app: yerel URL ve test girişi (yalnız repoda belgelenmiş localhost hesabı; şifre/anahtar uydurma)
+- Dev app: yerel URL ve test girişi (yalnız repoda belgelenmiş localhost hesabı; şifre/anahtar uydurma). Parola yalnız yerel dev'e özgü, atılabilir ve repoda belgeli hesabınsa ve kullanıcı onaylarsa yazılır; aksi halde parolanın tutulduğu yer yazılır
 - Mobile (isteğe bağlı; yalnız mobil uygulama varsa): framework (package.json, pubspec.yaml, Gradle/Xcode projesi), hedef platformlar ve en düşük OS sürümleri, lint/typecheck/test komutları, native build ve simülatör komutu, native proje konumları. Native build/simülatör komutu belgeli değilse yazma; agent çalıştırmaz
+- E2E tests (isteğe bağlı; yalnız frontend varsa): uçtan uca test çatısı (Playwright, Cypress vb.), test dizini, komut ve hangi ortama karşı çalıştığı (package.json, CI, config dosyaları). Çatı yoksa alanı yazma; agent çatı kurmaz
 - Router / navigation files
 - Rule docs ve teknik doküman: docs/ altında frontend, backend, test kural belgeleri ve hangi bölümün ne için olduğu
 - Conventions: tenancy, soft delete, audit, hata/Result stili, para ve tarih, kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar, başarısız yazma temizliği
 - Scope mechanisms: müşteri/büro ayarı, özellik bayrağı, lookup mekanizmaları + belgeleri + kapsam sorusunun metni. Tek müşterili projede alanı hiç yazma (`scope-advisor` `NOT-APPLICABLE` döner)
-- Security review: tenancy/yetki modeli ve güvenlik kural belgesi
+- Security review: tenancy/yetki modeli ve güvenlik kural belgesi; içerik düzeyinde secret taraması (CI adımı, pre-commit, `.claude/security-patterns.json`) varsa adı
 - Persistence: ORM, migration komutu ve dizini, üretilen migration artefaktları (ör. EF Core: designer/snapshot), global filtre bypass API'leri ve ham SQL, adlandırma, izin zinciri, API tip üretimi komutu
 - API contract: şema/OpenAPI konumu, istemci tipi üretim komutu, versiyonlama/kullanımdan kaldırma politikası, eski veya harici istemciler
 - Dependencies: paket yöneticileri, lockfile konumları, izinli lisanslar, güvenlik taraması komutu, sabitleme/güncelleme politikası, özel registry
@@ -83,7 +88,7 @@ Her alan için değeri ve dayanak dosyayı (yol:satır) çıkar:
 - Finish gate: hangi değişiklik hangi bağımsız kontrolü/reviewer'ı gerektirir; reviewer geçti ifadesi (yalnız mevcut belgelerden). Projede web sitesi (SEO) veya mağaza listelemesi (ASO) varsa, ilgili değişikliklerde `seo-release-reviewer` / `aso-release-reviewer` zorunlu olsun mu diye sor; adlandırılmazsa zorunlu olmaz
 - Release: changelog + sürüm kuralı, commit stili, commit'e girmeyecek gizli dosyalar (.gitignore ve belgelenmiş dosya listesinden; zaten izlenen/stage edilmiş dosyalar da kapsamdadır)
 - Production: orkestratör/hedef (Kubernetes: context+namespace; değilse host/proje/stack), bulut CLI kimlik komutu, status/deploy/rollback komutları,
-  sağlık URL'leri ve beklenen kodlar, iş yükü adları, registry repoları, topoloji sınırları ve güncelleme stratejisi, runbook, secret KONUMLARI.
+  sağlık URL'leri ve beklenen kodlar, iş yükü adları, registry repoları, topoloji sınırları ve güncelleme stratejisi, runbook, secret KONUMLARI, postmortem dizini (varsa; yoksa `docs/postmortems/` öner, kullanıcı istemezse yazma).
   Rollback runbook'unda başarılı release kanıtı, image digest → kaynak commit/revision eşlemesi ve uygulanan şemayı salt-okunur doğrulama yöntemi var mı?
   Eski Release deploy/sağlık değerleri Production'da eksikse kullanılabilir; çelişen değerleri kullanıcıya netleştir, yeni yazımda Production'ı kullan.
 - SEO (isteğe bağlı): site/domain, iş türü/framework, hedef ülke/diller/kitle, önemli sayfalar, rakipler, organik dönüşüm hedefleri, Analytics/Search Console, CMS, sitemap, kısıtlar ve baseline dönemi; yalnız belgeli değerleri çıkar, eksikleri zorunlu sayma
@@ -98,9 +103,10 @@ Keşiften sonra ilgili alanları kısa bir tabloda göster (alan | durum | değe
 3. **Bulunamadı.** Baktığın dosyaları kısaca belirt ve değeri kullanıcıdan iste.
 
 `Production` hedefi ve deploy komutunu, `Hard limits` ve `Finish gate` alanlarını doğrudan kullanıcıya sor.
-`Dev app` kapsamı varsa test girişini de sor. Kullanıcı `Finish gate` istemezse alanı yazma. Kit'in varsayılan gate tablosu kullanılır.
+`Dev app` kapsamı varsa test girişini de sor (parolayı yalnız yukarıdaki istisna koşullarında ve kullanıcı onayıyla yaz). Kullanıcı `Finish gate` istemezse alanı yazma. Kit'in varsayılan gate tablosu kullanılır.
 Kiracı modelini doğrulat. Kullanıcı tek müşterili olduğunu doğrularsa kiracıya özgü alanları atla.
 App Store veya Google Play kapsamı varsa isteğe bağlı `ASO` alanını da aynı şekilde sor.
+Frontend varsa ve uçtan uca test çatısı kullanılıyorsa (veya kullanıcı istiyorsa) isteğe bağlı `E2E tests` alanını sor; çatı yoksa yazma.
 Mobil uygulama (React Native, Flutter, native iOS/Android) varsa `Layers / dirs` içine mobil dizini ve isteğe bağlı `Mobile` alanını sor; arayüz varsa isteğe bağlı `Accessibility` alanını (hedef standart/seviye) sor. Kullanıcı istemezse veya ilgili iş yoksa alanı yazma.
 İsteğe bağlı `Second opinion` alanını yalnız kullanıcı Antigravity CLI (`agy`) ile ikinci görüş istediğini söylerse sor
 (mod `ask` veya `auto`, süre, model). Seçenekleri açıkla: `auto` sormadan çalışır; soru ve agy'nin okuduğu repo dosyaları Google'a gider.
@@ -116,6 +122,8 @@ Ortam değişkenleri veya proje ayarları bu izni veremez; dosya yoksa her repo 
 kg-devkit-aso@kg-devkit`, `claude plugin install kg-devkit-seo@kg-devkit`, tercihen `--scope project`). İş varsa plugin'in kurulu
 olup olmadığını sor ve eksikse kurulumu öner (kendin kurma); iş yoksa plugin kurmayı önerme ve alanı yazma.
 
+Not: kg-devkit plugin'i kuruluysa aynı işi `/kg-devkit:init-profile` skill'i de yapar; bu prompt plugin olmadan da kullanılabilir.
+
 ## 3. Soru-cevap
 - Soruları gruplar halinde ve en çok 4 soruyla sor (AskUserQuestion varsa onu kullan: cevaplanabilir seçenekler + "Diğer").
   Her soruda neyi aradığını, nerede baktığını ve varsa önerini söyle. Gizli değerler için yalnız dosya yolunu belirt.
@@ -130,7 +138,9 @@ olup olmadığını sor ve eksikse kurulumu öner (kendin kurma); iş yoksa plug
 
 ## 4. Yazma kuralları
 - Yalnız ilgili alanları yaz, kullanılmayanı sil. Her alan tek satır/kısa madde; uzun açıklama için belgeye link.
-- Secret, şifre, token, bağlantı dizesi, özel anahtar ASLA yazma; yalnız dosya yolunu/adını yaz.
+- Secret, şifre, token, bağlantı dizesi, özel anahtar ASLA yazma; yalnız dosya yolunu/adını yaz. Tek istisna `Dev app` test girişi
+  parolası: yalnız yerel dev ortamına özgü, atılabilir ve repoda zaten belgeli bir hesabınsa ve kullanıcı tam olarak bunu onaylarsa yazılır;
+  aksi halde parolanın tutulduğu yeri (dosya veya değişken adı) yaz.
 - Production'ı agent'ın açıkça kullanabileceği biçimde yaz (Kubernetes: context+namespace; "geçerli context"e güvenme).
 - `Hard limits` yalnız ek kısıt koyar; agent'ların commit/push yapmama kuralını gevşetemez, bunu tekrar yazma.
   `release` skill'i yalnız kullanıcı `/release` çağırınca commit+push yapar; profile "onaysız" ifadesi koyma.

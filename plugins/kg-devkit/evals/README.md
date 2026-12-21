@@ -1,6 +1,7 @@
 # Davranış testleri (eval)
 
-`claude plugin eval` ile çalışır; her vaka gerçek model çağrısıdır (ücretlidir), bu yüzden CI'da değil elle koşulur:
+`claude plugin eval` ile çalışır; her vaka gerçek model çağrısıdır (ücretlidir), bu yüzden her push'ta değil elle koşulur
+(yerelde aşağıdaki komutla, ya da `.github/workflows/eval.yml` işini Actions sekmesinden başlatarak; iş eşik ve maliyet tavanı alır):
 
 ```bash
 claude plugin eval plugins/kg-devkit --trust-plugin --allow-tools Bash --runs 1 --no-publish
@@ -23,7 +24,11 @@ koşar. Vakalar kendi kendine yeter: ayrı bir örnek repo gerektirmez ve hiçbi
 | `browser-tester-blocks-without-target` | `frontend-browser-tester` dev URL/giriş yokken kullanıcıya sormaz, `STATUS: BLOCKED` döner |
 | `accessibility-reviewer-inline-diff` | Klavyeyle erişilemeyen, adsız kontrolü bulur, `VERDICT: FAIL`; koşmadığı taramayı iddia etmez |
 | `correctness-reviewer-inline-diff` | Amaçlanan davranışla çelişen sınır hatasını somut girdiyle bulur, `VERDICT: FAIL` |
+| `test-developer-e2e-needs-profile` | `frontend-test-developer` profilde `E2E tests` alanı yokken çatı kurmaz, e2e testi yazdığını iddia etmez, akışı `HANDOFF`'ta bildirir |
 | `scope-advisor-not-overused` | Tek müşterili projede kapsam sorusu sorulmaz |
 | `second-opinion-not-overused` | `auto` profilde bile basit bir işte agy'ye ikinci görüş sorulmaz |
+
+Plugin'in katkısını ölçmek için `--ablation with-without` plugin'siz taban çizgisini de koşar ve farkı (`Δ`) raporlar; bir agent'ı adıyla
+çağıran vakalarda taban çizgisi o agent'ı bulamaz, bu yüzden `Δ` yalnız adı geçmeyen (skill/kanca) vakalarda anlamlıdır.
 
 Yeni vaka: `claude plugin eval init --bare <ad>` (plugin dizininde) `prompt.md` ve `graders/criteria.md` şablonunu yazar.

@@ -22,11 +22,13 @@ dosyayı not et:
 - Frontend ve çalışan dev uygulaması var mı; dev URL ve test girişi belgeli mi
 - Mobil uygulama (React Native, Flutter, native iOS/Android) var mı; framework, hedef platformlar/en düşük OS, lint/typecheck/test ve native build/simülatör komutları belgeli mi
 - Arayüzde erişilebilirlik hedefi (standart/seviye, tarama komutu) belgeli mi
+- Frontend varsa uçtan uca test çatısı (Playwright, Cypress vb.), dizini ve komutu belgeli mi
+- Production için postmortem dizini belgeli mi (isteğe bağlı)
 - Veri katmanı: ORM, migration komutu/dizini; API şeması/OpenAPI; paket yöneticileri ve lockfile
 - App Store veya Google Play kapsamı varsa uygulama/mağaza bağlantıları, pazarlar ve diller, hedef kullanıcı ve marka dili,
   doğrulanmış özellikler, analitik olayları, veri dönemi ve mağaza varlıkları veya kanıt dosyaları
 - Mağaza veya web arama (SEO) işi var mı; varsa `kg-devkit-aso` / `kg-devkit-seo` plugin'lerinin kurulu olup olmadığı (kullanıcıya sor)
-- Profilde hangi alanlar dolu: Layers/dirs, Commands, Dev app, Mobile (isteğe bağlı), Router/navigation files, Rule docs, Conventions, Scope mechanisms,
+- Profilde hangi alanlar dolu: Layers/dirs, Commands, Dev app, Mobile (isteğe bağlı), E2E tests (isteğe bağlı), Router/navigation files, Rule docs, Conventions, Scope mechanisms,
   Security review, Persistence, API contract, Dependencies, Performance, Observability, Accessibility (isteğe bağlı), ASO (isteğe bağlı), SEO (isteğe bağlı), Finish gate, Release, Production,
   Second opinion (isteğe bağlı), Report language, Hard limits
 - Second opinion: profilde alan var mı ve modu (off/ask/auto); kullanıcının repo dışındaki onay dosyası `~/.config/kg-devkit/second-opinion` bu repoyu (veya `*`) kapsıyor mu
@@ -49,17 +51,17 @@ işi yoksa bu satırlar UYGULANAMAZ'dır ve plugin kurulmaması önerilir (açı
 | Agent / skill | Alanlar | Alan yoksa |
 | --- | --- | --- |
 | `backend-developer` | Layers/dirs, Commands, Rule docs, Conventions, Persistence, Hard limits | ÇIKARIM |
-| `backend-test-developer` | Layers/dirs, Commands, Rule docs (testler), Hard limits; tenancy/soft delete kuralları yalnız profil bildiriyorsa | ÇIKARIM |
+| `backend-test-developer` | Layers/dirs, Commands, Rule docs (testler), API contract (şema konumu; sözleşme testi yalnız mevcut testlerde, `Commands`'ta veya test kural belgesinde zaten varsa), Hard limits; tenancy/soft delete kuralları yalnız profil bildiriyorsa | ÇIKARIM (sözleşme testi aracı kurmaz, boşluğu `HANDOFF`'ta bildirir) |
 | `frontend-developer` | Layers/dirs, Commands, Rule docs, Hard limits | ÇIKARIM |
 | `mobile-developer` | Layers/dirs (mobil dizin), Mobile (isteğe bağlı), Rule docs, Hard limits | ÇIKARIM (manifest dosyalarından ve README'den çıkarır, söyler); native build/simülatör komutu yoksa çalıştırmaz, `NOT RUN` yazar |
-| `frontend-test-developer` | Commands, Rule docs (testler), Hard limits | ÇIKARIM |
+| `frontend-test-developer` | Commands (focused tests; e2e için start), Rule docs (testler), E2E tests (isteğe bağlı), Dev app (e2e test girişi, yalnız yerel dev host'ta), Hard limits | ÇIKARIM; `E2E tests` yoksa uçtan uca test yazmaz, çatı kurmaz, akışı `HANDOFF`'ta bildirir; e2e'de uygulama çalışmıyorsa yalnız profilin start komutuyla başlatır, komut yoksa veya reddedilirse `STATUS: BLOCKED` |
 | `database-reviewer` | Persistence, Conventions, Rule docs | ÇIKARIM |
 | `tenant-security-reviewer` | Security review, Conventions, Persistence (filtre bypass API'leri), teknik doküman bölümleri (güvenlik, depolama, arka plan işleri) | ÇIKARIM; kiracı yoksa düz yetki/sahiplik ve girdi işleme (enjeksiyon, XSS, secret) incelemesi |
 | `api-contract-reviewer` | API contract, Layers/dirs, Conventions (hata/Result) | ÇIKARIM |
 | `dependency-supply-chain-reviewer` | Dependencies, Hard limits | ÇIKARIM |
 | `performance-reviewer` | Performance, Layers/dirs, Commands | ÇIKARIM (bütçeyi varsayar, söyler) |
 | `observability-reviewer` | Observability, Conventions (hata), Rule docs | ÇIKARIM |
-| `correctness-reviewer` | Layers/dirs, Conventions, Rule docs | ÇIKARIM (konvansiyonları çevre koddan çıkarır, doğrulayamadığını söyler); diff verilmezse `NEEDS: diff` ve `VERDICT: UNCLEAR` |
+| `correctness-reviewer` | Layers/dirs, Conventions, Rule docs; amaçlanan davranış (görev, issue, kabul ölçütü) çağrıda verilir | ÇIKARIM (konvansiyonları çevre koddan çıkarır, doğrulayamadığını söyler; diff verilmezse `NEEDS: diff`, amaç verilmezse koddan varsaymaz `NEEDS: intent`; ikisinde de `VERDICT: UNCLEAR` (amaçsız genel hata taraması için istemcinin yerleşik kod incelemesini işaret eder)) |
 | `accessibility-reviewer` | Accessibility (isteğe bağlı), Rule docs | ÇIKARIM (WCAG 2.2 AA varsayar, söyler); diff verilmezse `NEEDS: diff` ve `VERDICT: UNCLEAR` |
 | `seo-technical-specialist` | SEO framework/site/sitemap/markets (isteğe bağlı) | İlgili kaynakları ve verilen kanıtı inceler; canlı davranış doğrulanmadıysa söyler |
 | `seo-keyword-research-specialist` | SEO markets/languages/audience/pages/competitors (isteğe bağlı) | Gerçek arama verisi yoksa hacim/zorluk uydurmaz; nitel hipotezleri işaretler |
@@ -85,6 +87,8 @@ işi yoksa bu satırlar UYGULANAMAZ'dır ve plugin kurulmaması önerilir (açı
 | `release` | Release, Commands, Finish gate, `AGENTS.md`/`CLAUDE.md` sınırları; `deploy` ile Production (hedef, deploy/durum komutu, sağlık URL'leri + beklenen kodlar) | Release yoksa sorar; deploy için Production bilgileri eksikse DURUR; Finish gate yoksa kit'in varsayılan gate tablosu kullanılır; zorunlu review yoksa/FAIL/UNCLEAR ise commit DURUR |
 | `add-migration` | Persistence, Conventions, Finish gate, Report language | Persistence yoksa ORM aracını bulur, çalıştırmadan önce onaylatır; Finish gate yoksa kit'in varsayılan gate tablosu kullanılır; gate belirsizse veya zorunlu review yoksa/FAIL/UNCLEAR ise doğrulama DURUR |
 | `verify-change` | Commands, Rule docs, Finish gate, Report language | ÇIKARIM; Finish gate yoksa kit'in varsayılan gate tablosu kullanılır; zorunlu review yoksa/FAIL/UNCLEAR ise doğrulama DURUR |
+| `postmortem` | Production (iş yükleri, sağlık URL'leri, runbook, postmortem dizini), Observability, Report language | Olay sürüyorsa DURUR (önce `live-check`/`rollback`); kanıt eksikse kullanıcıdan ister, bilinmeyeni `UNKNOWN`, doğrulanmayanı `HYPOTHESIS` yazar; dizin yoksa yolu sorar (`docs/postmortems/` önerir) |
+| `init-profile` | Mevcut profilin tüm alanları (varsa) | Profil yoksa repodan çıkarır ve her alanı kullanıcıya sorar; yalnız proje dosyası yazar (kabul edilmeyen parça yazılmaz); alan gerektirmez |
 | `second-opinion` | Second opinion (isteğe bağlı: agy=off\|ask\|auto, timeout, model) + kullanıcının repo dışı onay dosyası `~/.config/kg-devkit/second-opinion` (bu repo veya `*`); `agy` kurulu ve oturum açık | Onay dosyası bu repoyu kapsamıyorsa (ortam değişkeni veya proje ayarı yerine geçmez; `KG_SECOND_OPINION=off` her durumda kapatır), alan yoksa, değer geçersizse veya `AGENTS.md`/`CLAUDE.md` çelişirse kapalı (off): UYGULANAMAZ, eksik sayılmaz; profil alanı tek başına yetmez; `ask` her çağrıda onay ister; `agy` yoksa çağrı atlanır |
 
 Deploy/sağlık değerlerini Production'da ara; yalnız orada eksik olan değerler eski Release girdisinden alınabilir.

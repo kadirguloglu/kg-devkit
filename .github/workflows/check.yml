@@ -38,10 +38,11 @@ jobs:
         with:
           node-version: "22"
       - name: Claude Code kur
-        run: npm install -g @anthropic-ai/claude-code@2.1.304
+        run: npm install -g @anthropic-ai/claude-code@2.1.352
       - name: Marketplace ve plugin doğrula
         run: |
-          claude plugin validate .
-          claude plugin validate plugins/kg-devkit
-          claude plugin validate plugins/kg-devkit-aso
-          claude plugin validate plugins/kg-devkit-seo
+          # --strict: çalışma zamanının hoş gördüğü uyarılar (bilinmeyen alan, eksik metadata) da hata sayılır
+          claude plugin validate --strict .
+          claude plugin validate --strict plugins/kg-devkit
+          claude plugin validate --strict plugins/kg-devkit-aso
+          claude plugin validate --strict plugins/kg-devkit-seo
