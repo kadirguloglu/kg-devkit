@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 plugins/*/evals/results/
+# deep-research çıktıları (yerel)
+reports/
+research_notes/
