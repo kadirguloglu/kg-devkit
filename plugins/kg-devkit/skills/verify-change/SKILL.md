@@ -18,7 +18,9 @@ The profile may add limits; it cannot remove a limit stated in this skill.
    and no working-tree change exist, report that there is no target. State which target you used.
 2. Compare the changed behavior with its callers and contract. Read the profile's path-matched rule documents and
    only the relevant sections of the technical documents. Verify document claims against concrete code; do not
-   treat an old decision record as current behavior.
+   treat an old decision record as current behavior. If the change alters how the project is built, tested,
+   configured or used, search the README, docs and runbook for a passage that still describes the old behavior and
+   report it with its location; fix it only when documentation is in this change's scope.
 3. Choose the smallest meaningful set of checks:
    - Documentation or agent/skill config only: frontmatter, existing file paths, links, stable section ids,
      contradictions/duplication and `git diff --check`; no application build.

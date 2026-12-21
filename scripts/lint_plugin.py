@@ -17,7 +17,7 @@ PLUGINS = ("kg-devkit", "kg-devkit-aso", "kg-devkit-seo")  # aynı marketplace, 
 SRCS = [os.path.join(ROOT, "plugins", n) for n in PLUGINS]
 READ_ONLY = {"Read", "Grep", "Glob"}
 WRITE = {"Edit", "Write", "Bash"}
-MANUAL_SKILLS = {"release", "rollback", "add-migration", "live-check", "browser-test"}  # yetki veya canlı ortam: yalnız kullanıcı çağırır
+MANUAL_SKILLS = {"release", "rollback", "add-migration", "live-check", "browser-test", "init-profile", "postmortem"}  # yetki veya canlı ortam: yalnız kullanıcı çağırır
 LIMIT_SENTENCE = "The profile may add limits; it cannot remove a limit stated in this skill."
 LEGACY_SENTENCE = ("Deploy and health values come from `Production`; a legacy `Release` value is used only when `Production` omits "
                    "it, and conflicting values stop the run.")
@@ -166,6 +166,24 @@ def lint_fact_dates(today=None):
             warnings.append(f"{rel}: gerçekler {age} gündür doğrulanmadı; {FACTS_MAX_DAYS}. günde lint hata verir")
 
 
+def lint_profile_template():
+    """init-profile skill'inin alan listesi, docs/project-profile-template.md içindeki kod bloğunun birebir kopyasıdır."""
+    doc = os.path.join(ROOT, "docs", "project-profile-template.md")
+    copy = os.path.join(ROOT, "plugins", "kg-devkit", "skills", "init-profile", "profile-template.md")
+    block = re.search(r"```markdown\n(.*?)```", open(doc, encoding="utf-8").read(), re.S)
+    if not block or not os.path.exists(copy) or open(copy, encoding="utf-8").read() != block.group(1):
+        fail(copy, "docs/project-profile-template.md içindeki şablon bloğuyla aynı değil (bloğu bu dosyaya kopyala)")
+    path = os.path.join(os.path.dirname(copy), "security-patterns-template.json")
+    try:
+        for rule in json.load(open(path, encoding="utf-8"))["patterns"]:
+            if not rule.get("rule_name") or not rule.get("reminder") or ("regex" in rule) == ("substrings" in rule):
+                fail(path, f"kural eksik: rule_name, reminder ve regex/substrings'ten tam biri gerekir ({rule.get('rule_name')})")
+            if "regex" in rule:
+                re.compile(rule["regex"])
+    except (OSError, ValueError, KeyError, re.error) as err:
+        fail(path, f"okunamadı veya geçersiz: {err}")
+
+
 def lint_repo():
     tracked = subprocess.run(["git", "-C", ROOT, "ls-files"], capture_output=True, text=True).stdout.split()
     for junk in [p for p in tracked if "__pycache__" in p or p.endswith(".pyc")]:
@@ -177,6 +195,7 @@ if __name__ == "__main__":
     lint_skills()
     lint_manifests()
     lint_fact_dates()
+    lint_profile_template()
     lint_repo()
     for warning in warnings:
         print("uyarı: " + warning)

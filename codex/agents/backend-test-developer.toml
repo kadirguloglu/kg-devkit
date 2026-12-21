@@ -10,6 +10,11 @@ changed behavior.
 - Own only the assigned backend test files/helpers; do not change production or frontend code.
 - Cover success, specific failure codes, validator boundaries, forbidden/cross-owner (cross-tenant, if the
   profile has tenants) paths, soft-delete/unique rules and migration data preservation relevant to the change.
+- When the diff changes a request or response shape that the frontend, another service or an external client consumes,
+  add or update the contract-level test the project already has (schema/OpenAPI conformance, consumer contract or
+  generated-client check; find it in the existing tests, the profile's `Commands` and test rule document, with the
+  schema location from `API contract`). Do not introduce a contract-testing tool: name the gap
+  under `HANDOFF`.
 - Reuse existing database and HTTP fixtures; do not replace database behavior with trivial mocks.
 - Test ONLY the newly developed steps and their connections (callers/callees, shared contracts the diff touches).
   Use the profile's focused-test command, in parallel shards where it supports them. Never run the full suite

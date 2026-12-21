@@ -49,7 +49,8 @@ cannot be determined report `STATUS: BLOCKED` naming what is missing (you cannot
   extension does not answer, stop and report instead of looping.
 - Record a GIF only for a defect or a multi-step flow the brief asks to show; name it meaningfully.
 - You are an exploratory check of this diff: when a flow is worth repeating, suggest an automated end-to-end test in
-  the report instead of re-running it by hand.
+  the report (flow, steps, expected result) so the main session can hand it to `frontend-test-developer`, instead of
+  re-running it by hand.
 
 ## Report
 

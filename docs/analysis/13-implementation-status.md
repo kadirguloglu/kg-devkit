@@ -228,3 +228,26 @@ her oturumda bağlamdadır.
    halde kaldı; ölçütteki "kullanıcıya soru sormadı" koşulu eksik listesini soru saydığı için çıkarıldı. `mobile-developer`
    gerçek bir mobil projede denenmedi; vakası yalnız sözleşmeyi (mağazaya yüklememe, `STATUS:`) sınar. Bu üç rolün kullanım kaydı madde 10'daki gibi izlenir:
    çağrılmıyorlarsa kaldırılırlar.
+14. Boşluk analizi (2026-12-21, dış kaynaklarla; yeni agent önerilmedi) **uygulandı:**
+   - `init-profile` skill'i (rapor 03'te "değerlendir (P3)" idi): profil, isteğe bağlı `REVIEW.md`, PR şablonu ve
+     `security-guidance` desen dosyası. Şablon tek kaynaktan gelir (`lint_plugin.py` `docs/project-profile-template.md`
+     ile eşitliği denetler). Skill ve `postmortem` yalnız kullanıcı çağrısıyla çalışır (eval aracı
+     modelin çağıramadığı skill'i tetikleyemez). İkisi de bir kez canlı denendi (CLI 2.1.352, `claude -p "/kg-devkit:<ad>"`,
+     `--plugin-dir`, yalnız `Read, Grep, Glob`, dört dosyalık örnek repo, 2026-12-21): `init-profile` alan tablosunu
+     dayanaklarıyla çıkardı, kapsam dışı alanları atladı, dört soru sorup durdu, parolanın değerini değil tutulduğu yeri
+     istedi ve dosya yazmadı; `postmortem` olay notundan zaman çizelgesi, etki ve aksiyonları çıkardı, kök nedeni
+     `HYPOTHESIS` olarak işaretledi, bilinmeyenleri `UNKNOWN` yazdı ve dosya yazmadı. **Sınanmadı:** soru-cevap sonrası
+     yazma adımları (etkileşim gerekir), `review`/`security` parçaları ve sürekli bağlam maliyetleri.
+   - `postmortem` skill'i ve şablonu. `rollback`/`live-check` gerçek bir olayda hâlâ uçtan uca çalışmadı; ilk gerçek
+     olayda skill çıktısı gözden geçirilmeli.
+   - `frontend-test-developer` uçtan uca test kapsamı (profilin `E2E tests` alanına bağlı), `backend-test-developer`
+     sözleşme testi maddesi, `verify-change` doküman sapması sorusu, `second-opinion` ADR önerisi.
+   - `correctness-reviewer` açıklaması daraltıldı; karar kaydı ve kaldırma eşiği [rapor 09](09-recommendations.md)'da.
+   - Ölçüm: CI `validate --strict`, elle tetiklenen `eval.yml` (eşik, maliyet tavanı, taban çizgisi),
+     [ölçüm döngüsü](../inventory.md#ölçüm-döngüsü). `/skill-doctor` çıktısı henüz alınmadı (etkileşimli komut).
+   - Eval (CLI 2.1.352, 1 koşu): yeni `test-developer-e2e-needs-profile` 1/1; `writer-status-contract` 1/1;
+     `correctness-reviewer-inline-diff` `with-without` ile 1/1, plugin'siz kol 0 (`Δ` = 1). Bu fark agent'ın yerleşik
+     incelemeden iyi olduğunu **göstermez**: plugin'siz kolda adıyla çağrılan agent yoktur. Toplam ~0,38 USD.
+   - **Uygulanmadı (kanıt zayıf, beklemede):** ürün içi i18n, gizlilik/KVKK, yük testi, ayrı mobil test agent'ı,
+     SLO/üretime hazırlık belgeleri; bağımlılık güncelleme otomasyonu (zamanlanmış görev kişisel hesaba bağlıdır,
+     kit paketleyemez; projenin kendi Dependabot/Renovate yapılandırmasıdır) ve manifestte `engines`/`userConfig`.

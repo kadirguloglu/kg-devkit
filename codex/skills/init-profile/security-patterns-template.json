@@ -1,0 +1,15 @@
+{
+  "patterns": [
+    {
+      "rule_name": "hardcoded_cloud_or_payment_key",
+      "substrings": ["AKIA", "sk_live_", "-----BEGIN PRIVATE KEY-----", "-----BEGIN RSA PRIVATE KEY-----"],
+      "reminder": "This looks like a hardcoded credential. Load it from the project's secret store and keep the value out of the repository."
+    },
+    {
+      "rule_name": "hardcoded_connection_string",
+      "regex": "(postgres(ql)?|mysql|mongodb(\\+srv)?|redis|amqp)://[^\\s:/@]+:[^\\s@]+@",
+      "exclude_paths": ["**/*.md", "**/*.example", "**/docker-compose*.yml"],
+      "reminder": "Connection string with an inline password. Read it from configuration or the secret store."
+    }
+  ]
+}
