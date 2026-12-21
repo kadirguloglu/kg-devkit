@@ -4,7 +4,7 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
-## Yayınlanmadı
+## 2.1.0 – 2026-12-21 ([#36](https://github.com/kadirguloglu/kg-devkit/pull/36))
 - **Eklenen:** `/kg-devkit:init-profile` skill'i (yalnız kullanıcı çağırır): projeyi salt-okuma araştırır, ilgili her alanı
   sorar ve `## Project profile` bölümünü yazar; kopyala-yapıştır prompt'un plugin içindeki karşılığıdır. İstenirse üç
   başlangıç dosyası daha üretir: Claude Code'un yerleşik incelemesinin okuduğu kök `REVIEW.md`, PR şablonu ve resmî
