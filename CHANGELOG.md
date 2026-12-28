@@ -4,7 +4,7 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
-## Yayınlanmadı
+## 2.2.0 – 2026-12-28 ([#38](https://github.com/kadirguloglu/kg-devkit/pull/38))
 - **Eklenen:** Profil şablonuna isteğe bağlı `Agents off` alanı: bir projede kullanılmayacak kit agent'ları (ör.
   `frontend-developer, frontend-test-developer, frontend-browser-tester`). Ana oturum bu agent'lara iş vermez;
   `verify-change`, `release`, `add-migration`, `browser-test`, `seo-audit` ve `aso-audit` listedeki agent'ı çağırmaz;
