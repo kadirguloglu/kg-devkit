@@ -30,7 +30,9 @@ The profile may add limits; it cannot remove a limit stated in this skill.
      gate, read `${CLAUDE_PLUGIN_ROOT}/references/finish-gate-default.md` and use its table. Prepare the
      evidence once as `${CLAUDE_PLUGIN_ROOT}/references/review-packet.md` describes and launch all
      triggered reviewers in one turn; do not call reviewers the gate does not trigger. If a required reviewer is
-     unavailable, FAIL, UNCLEAR or returns no `VERDICT:` line, report verification as blocked, not passed.
+     unavailable, FAIL, UNCLEAR or returns no `VERDICT:` line, report verification as blocked, not passed. Never call
+     an agent the profile's `Agents off` lists; a required reviewer listed there counts as unavailable, and only a
+     `Finish gate` without it removes the requirement.
 4. Use a YAML/CLI validator when one exists; otherwise state the limit of the static check. Do not install new
    dependencies or plugins. Do not repeat checks that already passed for this same change without reason.
 5. Review the final diff. Investigate why a failed check failed; do not loosen assertions or pull unrelated

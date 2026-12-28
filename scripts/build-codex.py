@@ -57,6 +57,9 @@ If the sub-agent tool/role is unavailable, read the definition and do the same c
 
 An empty target means the default target defined in the agent's scope rules (working tree, else the last commit).
 
+If the profile's `Agents off` lists `frontend-browser-tester`, do not test: say that browser checks are turned off in
+this repo and that removing the agent from `Agents off` turns them back on.
+
 Do not change code or commit/push; report any defect with repro steps. The profile may add limits; it cannot remove a limit stated in this skill.
 """,
 }

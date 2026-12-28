@@ -24,10 +24,13 @@ Ardından bulgu olup olmamasına bakmadan ilgili her alanı kullanıcıya sor. D
   (frontend-test-developer okur; yazılmazsa agent uçtan uca test yazmaz ve çatı kurmaz)
 - Router / navigation files: `frontend/src/app/router/...`, `.../navigation.ts`
 - Rule docs: frontend=`...`, backend=`...`, tests=`...`; technical doc=`docs/...` (hangi bölüm ne için)
-- Conventions: tenancy / soft delete / audit / hata (Result) kuralları, para ve tarih kuralları, kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar, başarısız yazma temizliği
+- Conventions: soft delete / audit / hata (Result) kuralları, para ve tarih kuralları, kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar, başarısız yazma temizliği
+- Tenancy: `none` (tek müşterili; kiracı filtresi, kiracılar arası test ve kapsam sorusu yok) veya `multi` + kiracı anahtarı,
+  global filtre ve ayar kapsamı (scope-advisor, tenant-security-reviewer, database-reviewer, backend-test-developer okur;
+  yazılmazsa koddan çıkarırlar)
 - Scope mechanisms: mevcut büro/müşteri ayarı, özellik bayrağı ve lookup mekanizmalarının adları + belgeleri; kapsam sorusunun metni
   (scope-advisor okur; tenant'sız projede yazma, agent durur)
-- Security review: tenancy/yetki modeli ve güvenlik kural belgesi (tenant-security-reviewer okur); içerik düzeyinde secret
+- Security review: yetki modeli ve güvenlik kural belgesi (tenant-security-reviewer okur); içerik düzeyinde secret
   taraması varsa adı (CI adımı, pre-commit veya `.claude/security-patterns.json`)
 - Persistence: ORM=`...`, migration komutu=`...`, migrations dizini=`...`, üretilen migration artefaktları (ör. EF Core: designer/snapshot),
   global filtre bypass API'leri (ör. EF Core `IgnoreQueryFilters`), adlandırma, izin zinciri, API tip üretimi komutu
@@ -49,6 +52,10 @@ Ardından bulgu olup olmamasına bakmadan ilgili her alanı kullanıcıya sor. D
   Web sitesinde robots/meta/canonical/hreflang/sitemap/redirect değişikliği için `kg-devkit-seo:seo-release-reviewer`,
   mağaza metni/görseli için `kg-devkit-aso:aso-release-reviewer` yalnız burada adlandırılırsa zorunlu olur
   (yazılmazsa kit'in varsayılan gate tablosu kullanılır)
+- Agents off (isteğe bağlı): bu repoda iş verilmeyecek kit agent'ları ve sebebi, ör. `frontend-developer, frontend-test-developer,
+  frontend-browser-tester` (frontend ayrı ekipte); ana oturum ve skill'ler bunları çağırmaz, iş ana oturumda kalır. Gate'in zorunlu
+  kıldığı reviewer burada kapatılmaz, önce `Finish gate`'ten çıkarılır (listedeyken tetiklenirse doğrulama engellenir).
+  Claude Code'da zorlamak için `.claude/settings.json` → `permissions.deny`: `Agent(kg-devkit:<ad>)`
 - Release: changelog dosyası + sürüm kuralı (özellik=minor, düzeltme=patch), commit stili (dil, önek),
   gizli dosya listesi (commit'e girmeyecek)
 - Production: cluster context=`...`, namespace=`...`, bulut CLI kimlik komutu, status/deploy/rollback komutları, iş yükü adları,
@@ -73,9 +80,10 @@ Her alan için değeri ve dayanak dosyayı (yol:satır) çıkar:
 - E2E tests (isteğe bağlı; yalnız frontend varsa): uçtan uca test çatısı (Playwright, Cypress vb.), test dizini, komut ve hangi ortama karşı çalıştığı (package.json, CI, config dosyaları). Çatı yoksa alanı yazma; agent çatı kurmaz
 - Router / navigation files
 - Rule docs ve teknik doküman: docs/ altında frontend, backend, test kural belgeleri ve hangi bölümün ne için olduğu
-- Conventions: tenancy, soft delete, audit, hata/Result stili, para ve tarih, kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar, başarısız yazma temizliği
+- Conventions: soft delete, audit, hata/Result stili, para ve tarih, kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar, başarısız yazma temizliği
+- Tenancy: tek müşterili mi (`none`), çok kiracılı mı (`multi` + kiracı anahtarı, global filtre, ayar kapsamı); kod, belge ve DB şemasından çıkar. Tek müşterili projede `Tenancy: none` yaz (agent'lar kiracı kontrollerini atlar, tahmin yürütmez)
 - Scope mechanisms: müşteri/büro ayarı, özellik bayrağı, lookup mekanizmaları + belgeleri + kapsam sorusunun metni. Tek müşterili projede alanı hiç yazma (`scope-advisor` `NOT-APPLICABLE` döner)
-- Security review: tenancy/yetki modeli ve güvenlik kural belgesi; içerik düzeyinde secret taraması (CI adımı, pre-commit, `.claude/security-patterns.json`) varsa adı
+- Security review: yetki modeli ve güvenlik kural belgesi; içerik düzeyinde secret taraması (CI adımı, pre-commit, `.claude/security-patterns.json`) varsa adı
 - Persistence: ORM, migration komutu ve dizini, üretilen migration artefaktları (ör. EF Core: designer/snapshot), global filtre bypass API'leri ve ham SQL, adlandırma, izin zinciri, API tip üretimi komutu
 - API contract: şema/OpenAPI konumu, istemci tipi üretim komutu, versiyonlama/kullanımdan kaldırma politikası, eski veya harici istemciler
 - Dependencies: paket yöneticileri, lockfile konumları, izinli lisanslar, güvenlik taraması komutu, sabitleme/güncelleme politikası, özel registry
@@ -86,6 +94,7 @@ Her alan için değeri ve dayanak dosyayı (yol:satır) çıkar:
   doğrulanmış özellikleri, analitik olaylarını, veri dönemini ve varlık veya kanıt dosyalarının yollarını ara. Ürün belgelerini,
   mağaza taslaklarını ve mevcut raporları kullan.
 - Finish gate: hangi değişiklik hangi bağımsız kontrolü/reviewer'ı gerektirir; reviewer geçti ifadesi (yalnız mevcut belgelerden). Projede web sitesi (SEO) veya mağaza listelemesi (ASO) varsa, ilgili değişikliklerde `seo-release-reviewer` / `aso-release-reviewer` zorunlu olsun mu diye sor; adlandırılmazsa zorunlu olmaz
+- Agents off (isteğe bağlı): repodan çıkarılamaz (yalnız mevcut profilde veya `.claude/settings*.json` içindeki `permissions.deny` `Agent(...)` kurallarında iz olabilir); kullanıcıya sor
 - Release: changelog + sürüm kuralı, commit stili, commit'e girmeyecek gizli dosyalar (.gitignore ve belgelenmiş dosya listesinden; zaten izlenen/stage edilmiş dosyalar da kapsamdadır)
 - Production: orkestratör/hedef (Kubernetes: context+namespace; değilse host/proje/stack), bulut CLI kimlik komutu, status/deploy/rollback komutları,
   sağlık URL'leri ve beklenen kodlar, iş yükü adları, registry repoları, topoloji sınırları ve güncelleme stratejisi, runbook, secret KONUMLARI, postmortem dizini (varsa; yoksa `docs/postmortems/` öner, kullanıcı istemezse yazma).
@@ -104,7 +113,8 @@ Keşiften sonra ilgili alanları kısa bir tabloda göster (alan | durum | değe
 
 `Production` hedefi ve deploy komutunu, `Hard limits` ve `Finish gate` alanlarını doğrudan kullanıcıya sor.
 `Dev app` kapsamı varsa test girişini de sor (parolayı yalnız yukarıdaki istisna koşullarında ve kullanıcı onayıyla yaz). Kullanıcı `Finish gate` istemezse alanı yazma. Kit'in varsayılan gate tablosu kullanılır.
-Kiracı modelini doğrulat. Kullanıcı tek müşterili olduğunu doğrularsa kiracıya özgü alanları atla.
+Kiracı modelini doğrulat ve `Tenancy` alanını her zaman yaz (tek müşterili: `none`, çok kiracılı: `multi` + kiracı anahtarı). Kullanıcı tek müşterili olduğunu doğrularsa `Tenancy: none` yaz ve `Scope mechanisms` ile kiracıya özgü diğer alanları atla.
+İsteğe bağlı `Agents off` alanı için tek soruyla bu repoda kullanılmayacak kit agent'ı olup olmadığını sor (ör. frontend ayrı ekipteyse `frontend-developer, frontend-test-developer, frontend-browser-tester`). Tek müşterili proje için `tenant-security-reviewer`'ı kapatmayı önerme, `Tenancy: none` yeter. `Finish gate`'in zorunlu kıldığı bir reviewer (varsayılan tabloda `database-reviewer`, `tenant-security-reviewer`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`) `Agents off`'a yazılamaz: listedeyken doğrulama engellenir; kullanıcı yine de kapatmak isterse önce o reviewer'ı içermeyen bir `Finish gate` yazdırmayı öner. Claude Code'da zorlamak için `.claude/settings.json` (takım) veya `.claude/settings.local.json` içindeki `permissions.deny` kuralını (`Agent(kg-devkit:<ad>)`; ASO/SEO için `kg-devkit-aso:` / `kg-devkit-seo:`) kullanıcıya göster ve yalnız kullanıcı isterse oraya yaz (yalnız bu `permissions.deny` kuralları; başka ayar değişmez); Codex'te yalnız profil satırı geçerlidir. Kullanıcı istemezse alanı yazma.
 App Store veya Google Play kapsamı varsa isteğe bağlı `ASO` alanını da aynı şekilde sor.
 Frontend varsa ve uçtan uca test çatısı kullanılıyorsa (veya kullanıcı istiyorsa) isteğe bağlı `E2E tests` alanını sor; çatı yoksa yazma.
 Mobil uygulama (React Native, Flutter, native iOS/Android) varsa `Layers / dirs` içine mobil dizini ve isteğe bağlı `Mobile` alanını sor; arayüz varsa isteğe bağlı `Accessibility` alanını (hedef standart/seviye) sor. Kullanıcı istemezse veya ilgili iş yoksa alanı yazma.
@@ -150,7 +160,8 @@ Not: kg-devkit plugin'i kuruluysa aynı işi `/kg-devkit:init-profile` skill'i d
 
 ## 5. Doğrulama ve teslim
 - Yazdığın her yolun repoda var olduğunu, her komutun package.json/Makefile/CI'da geçtiğini kontrol et (çalıştırma).
-- Tek müşterili projede Scope mechanisms ve tenant alanlarının yazılmadığını doğrula.
+- Tek müşterili projede `Tenancy: none` yazıldığını, `Scope mechanisms` ve kiracıya özgü alanların yazılmadığını doğrula.
+- `Agents off` yazıldıysa her adın bir kit agent'ı olduğunu ve hiçbirinin `Finish gate`'in zorunlu kıldığı reviewer olmadığını doğrula.
 - Raporla: doldurulan alanlar, `BELİRTİLMEMİŞ` kalanlar, kullanıcıdan alınan cevaplar, açık noktalar.
 - Commit ve push yapma; yalnız istenirse yap.
 ````

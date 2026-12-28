@@ -35,6 +35,7 @@ ask the user to confirm the command before running it.
    `references/finish-gate-default.md` and use its table. Pass the evidence as
    `references/review-packet.md` describes. Ambiguous gate rules must be clarified
    before declaring verification complete. Required review that is unavailable, FAIL or UNCLEAR blocks a verified
-   handoff; do not invent a passing verdict.
+   handoff; do not invent a passing verdict. Never call an agent the profile's `Agents off` lists; a required
+   reviewer listed there counts as unavailable, and only a `Finish gate` without it removes the requirement.
 9. **Report** (profile's report language): migration name and files, `Up`/`Down` summary, effect on existing data,
    commands run and counts, checks that could not run (for example no Docker), reviewer verdicts.

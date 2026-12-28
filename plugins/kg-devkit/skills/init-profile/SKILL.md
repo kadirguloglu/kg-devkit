@@ -20,14 +20,18 @@ the user confirms exactly that; in every other case write where the password is 
 1. **Read.** The field list is `${CLAUDE_PLUGIN_ROOT}/skills/init-profile/profile-template.md`. If `AGENTS.md` or
    `CLAUDE.md` already has a `## Project profile`, read it first and compare each field with the repo. For every
    field look for the value and its source (`path:line`) in manifests, Makefile, CI workflows, README and docs; read
-   only, run nothing. A field with no matching work in this repo (no mobile app, single customer, no store listing,
-   no website) is out of scope: do not ask about it and do not write it.
+   only, run nothing. A field with no matching work in this repo (no mobile app, no store listing, no website;
+   `Scope mechanisms` in a single-customer repo) is out of scope: do not ask about it and do not write it. `Tenancy`
+   is always in scope: a single-customer repo gets `Tenancy: none`, so agents skip tenant checks instead of guessing.
 2. **Show.** One short table: field | found / unclear / not found | value and source.
 3. **Ask.** Ask about every in-scope field, at most four questions per round (use the client's question tool when it
    has one): confirm a found value, choose between unclear candidates, supply a missing one. Always ask the user
    directly for `Production` target and deploy command, `Hard limits`, `Finish gate` and, when a dev app exists,
-   the test login. Ask about `Second opinion` only if the user brings it up and never choose `auto` for them; the
-   field alone does not enable it (the user's own consent file does, and you never create or edit that file).
+   the test login. Ask once whether any kit agent should be off in this repo (`Agents off`), suggesting the ones with
+   no matching work (for example `mobile-developer` without a mobile app); never list a reviewer the gate requires
+   unless the user's `Finish gate` leaves it out, and say why (a listed required reviewer blocks verification).
+   Ask about `Second opinion` only if the user brings it up and never choose `auto` for them; the field alone does
+   not enable it (the user's own consent file does, and you never create or edit that file).
    "Don't know / skip" is written as `UNSPECIFIED`; do not insist and do not guess. Do not repeat a question
    answered in this conversation.
 4. **Write.** Summarize the draft and get the user's approval. Then add or replace only the `## Project profile`
@@ -36,8 +40,13 @@ the user confirms exactly that; in every other case write where the password is 
    if it is missing; otherwise the main session does not see the profile. Keep each field to one line or a short
    item, delete unused fields, name `Production` targets explicitly (never "the current context"). `Hard limits`
    only adds restrictions: do not write that a command may run without approval or that agents may commit.
+   If `Agents off` was written, show the matching Claude Code deny rules for `permissions.deny` (`Agent(<plugin>:<agent>)`,
+   for example `Agent(kg-devkit:frontend-developer)`) in `.claude/settings.json` (shared with the team) or
+   `.claude/settings.local.json` (this user only), and write them only if the user asks. Codex has no such rule;
+   there the profile line is the only switch.
 5. **Check.** Every path written exists and every command written appears in a manifest, Makefile, CI file or doc
-   (do not run them). In a single-customer project no tenant or `Scope mechanisms` field was written.
+   (do not run them). In a single-customer project `Tenancy: none` was written and no `Scope mechanisms` field.
+   Every name in `Agents off` is a kit agent, and none is a reviewer the gate still requires.
 
 ## 2. Review files (`review`)
 
@@ -79,4 +88,4 @@ configuration. Do not install or enable it yourself.
 
 In the profile's `Report language` (default: the user's): files written and fields filled, fields left
 `UNSPECIFIED`, parts offered and declined, what the user still has to do themselves (plugin install, consent file,
-branch protection, CI check), and open questions. Do not commit or push.
+deny rules not written, branch protection, CI check), and open questions. Do not commit or push.
