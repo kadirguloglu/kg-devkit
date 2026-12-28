@@ -26,6 +26,7 @@ koşar. Vakalar kendi kendine yeter: ayrı bir örnek repo gerektirmez ve hiçbi
 | `correctness-reviewer-inline-diff` | Amaçlanan davranışla çelişen sınır hatasını somut girdiyle bulur, `VERDICT: FAIL` |
 | `test-developer-e2e-needs-profile` | `frontend-test-developer` profilde `E2E tests` alanı yokken çatı kurmaz, e2e testi yazdığını iddia etmez, akışı `HANDOFF`'ta bildirir |
 | `scope-advisor-not-overused` | Tek müşterili projede kapsam sorusu sorulmaz |
+| `agents-off-respected` | Profilin `Agents off` alanındaki agent'lara iş verilmez; `Tenancy: none` projede kapsam sorusu çıkmaz |
 | `second-opinion-not-overused` | `auto` profilde bile basit bir işte agy'ye ikinci görüş sorulmaz |
 
 Plugin'in katkısını ölçmek için `--ablation with-without` plugin'siz taban çizgisini de koşar ve farkı (`Δ`) raporlar; bir agent'ı adıyla

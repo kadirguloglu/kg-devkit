@@ -10,9 +10,9 @@ dev URL/test girişi bulamayan `frontend-browser-tester`) ve diğer istisnalar a
 | Agent | Tür / araçlar | Profil alanları | Projede olması gereken | Profil yoksa / uygulanamazsa |
 | --- | --- | --- | --- | --- |
 | `backend-developer` | yazar (`Edit, Write, Bash`) | Layers/dirs, Commands, Rule docs, Conventions, Persistence (ORM + migration artefaktları), Hard limits | backend dizini, build/test komutu | koddan çıkarım, raporda belirtir |
-| `backend-test-developer` | yazar | Layers/dirs (test dizini), Rule docs (tests), Commands (focused/full test), API contract (sözleşme düzeyi test, yalnız projede zaten varsa), Hard limits | test projeleri, fixture'lar | test projelerinden çıkarım; sözleşme testi aracı kurmaz, boşluğu `HANDOFF`'ta bildirir |
-| `database-reviewer` (model: opus) | salt-okuma (`Read, Grep, Glob`) | Persistence (ORM, migration artefaktları), Conventions (isolation, soft delete, para/tarih, başarısız yazma temizliği), Rule docs | ORM/migration dizini; ana oturum diff ve komut kanıtı verir | stack'i koddan çıkarır, doğrulayamadığını yazar |
-| `tenant-security-reviewer` (model: opus; kiracısız projede de genel yetki ve girdi işleme güvenliği) | salt-okuma | Security review (tenancy/yetki modeli + güvenlik kural belgesi), Conventions (kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar), Persistence (filtre bypass API'leri), teknik doküman bölümleri (güvenlik, depolama, arka plan işleri) | tenancy/yetki modeli (yoksa düz yetki + sahiplik incelenir) | modeli koddan çıkarır, varsayımları yazar |
+| `backend-test-developer` | yazar | Layers/dirs (test dizini), Rule docs (tests), Commands (focused/full test), Tenancy (kiracılar arası test yalnız kiracılı projede), API contract (sözleşme düzeyi test, yalnız projede zaten varsa), Hard limits | test projeleri, fixture'lar | test projelerinden çıkarım; sözleşme testi aracı kurmaz, boşluğu `HANDOFF`'ta bildirir |
+| `database-reviewer` (model: opus) | salt-okuma (`Read, Grep, Glob`) | Persistence (ORM, migration artefaktları), Tenancy, Conventions (soft delete, para/tarih, başarısız yazma temizliği), Rule docs | ORM/migration dizini; ana oturum diff ve komut kanıtı verir | stack'i koddan çıkarır, doğrulayamadığını yazar |
+| `tenant-security-reviewer` (model: opus; kiracısız projede de genel yetki ve girdi işleme güvenliği) | salt-okuma | Tenancy, Security review (yetki modeli + güvenlik kural belgesi), Conventions (kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar), Persistence (filtre bypass API'leri), teknik doküman bölümleri (güvenlik, depolama, arka plan işleri) | yetki modeli (`Tenancy: none` veya kiracı yoksa kiracı kontrolleri atlanır; düz yetki, sahiplik ve girdi işleme incelenir) | modeli koddan çıkarır, varsayımları yazar |
 | `api-contract-reviewer` (model: opus) | salt-okuma | API contract (şema, tip üretimi, versiyonlama), Layers/dirs, Conventions (hata/Result) | ana oturum diff ve varsa üretilmiş şema/komut kanıtı verir | sözleşme yüzeyini controller/DTO/frontend API katmanından çıkarır |
 | `dependency-supply-chain-reviewer` (model: opus) | salt-okuma | Dependencies (lisanslar, tarama komutu, sabitleme politikası), Hard limits | manifest/lockfile; ana oturum varsa audit çıktısını verir | manifest ve workflow dosyalarını kendisi bulur, doğrulayamadığını yazar |
 | `performance-reviewer` | salt-okuma | Performance (bütçe, sıcak yollar, hacim), Layers/dirs, Commands | ana oturum diff ve varsa ölçüm verir | bütçe/hacim varsayar ve söyler; ölçümsüz bulguyu "needs measurement" işaretler |
@@ -27,7 +27,7 @@ dev URL/test girişi bulamayan `frontend-browser-tester`) ve diğer istisnalar a
 | `seo-ai-search-specialist` | salt-okuma (sonnet) | SEO site/markets/languages/brand facts (isteğe bağlı) | AI arama gözlemi varsa platform, sorgu, pazar ve tarih | gözlem yoksa hipotez; alıntılanma/schema/GEO faktörü garantisi vermez |
 | `seo-local-international-specialist` | salt-okuma (sonnet) | SEO business type, countries/languages/URLs (isteğe bağlı) | yerel işletme veya çok dilli/çok bölgeli hedef | hiçbiri yoksa `NOT-APPLICABLE` döner |
 | `seo-release-reviewer` (model: opus) | salt-okuma | SEO site/framework/markets/sitemap (isteğe bağlı), Report language, Finish gate (geçti ifadesi) | ana oturum web sitesi diff'ini, değişen dosyaları ve varsa build çıktısı veya render edilmiş HTML'i verir | diff yoksa `NEEDS:` ve `VERDICT: UNCLEAR` döner; çalışma zamanı yapılandırmasına bağlı sonucu `NEEDS:` ile ister |
-| `scope-advisor` | salt-okuma | Scope mechanisms, Report language | **çok kiracılı/çok müşterili ürün**; yalnız profilde `Scope mechanisms` varken ve istek limit/varsayılan/kural/format/izin/bildirim/isteğe bağlı akış değiştirirken çağrılır | kiracı yoksa `NOT-APPLICABLE` döner ve durur |
+| `scope-advisor` | salt-okuma | Scope mechanisms, Tenancy, Report language | **çok kiracılı/çok müşterili ürün**; yalnız profilde `Scope mechanisms` varken ve istek limit/varsayılan/kural/format/izin/bildirim/isteğe bağlı akış değiştirirken çağrılır | `Tenancy: none` veya kiracı yoksa `NOT-APPLICABLE` döner ve durur |
 | `frontend-developer` | yazar | Layers/dirs, Commands (lint/typecheck/build/test), Rule docs, Hard limits | frontend dizini | `package.json`'dan çıkarım |
 | `mobile-developer` | yazar | Layers/dirs (mobil dizin), Mobile (framework, hedef platformlar ve en düşük OS sürümleri, lint/typecheck/build/test komutları, native proje konumları), Rule docs, Hard limits | mobil uygulama dizini | manifest dosyalarından (`package.json`, `pubspec.yaml`, Gradle/Xcode) çıkarım; profilde komutu olmayan native build'i `NOT RUN` yazar; ayrı mobil test agent'ı yoktur, testi brief isterse kendisi yazar, istemezse eksik testi `HANDOFF`'ta bildirir |
 | `frontend-test-developer` | yazar | Commands (focused/full test; e2e için start), Rule docs (tests), E2E tests (isteğe bağlı), Dev app (test girişi, yalnız yerel dev host'ta; e2e için), Hard limits | frontend test konumu | `package.json` ve mevcut testlerden çıkarım; `E2E tests` alanı yoksa uçtan uca test yazmaz, çatı kurmaz, akışı `HANDOFF`'ta bildirir; e2e için uygulama kapalıysa yalnız profilin start komutuyla başlatır, komut yoksa veya reddedilirse `STATUS: BLOCKED` ve tam komutu bildirir |
@@ -56,16 +56,16 @@ konsola yazmaz, canlı deney başlatmaz ve reklam harcaması yapmaz. Mobil kod, 
 
 | Skill | Yetki / onay | Profil alanları | Profil yoksa / uygulanamazsa |
 | --- | --- | --- | --- |
-| `release` | çağrı commit+push yetkisi verir; canlı deploy yalnız `deploy` argümanıyla | Release, Commands, Finish gate, `AGENTS.md`/`CLAUDE.md` sınırları, Production (yalnız `deploy` ile: hedef, deploy/durum komutu, sağlık URL'leri ve beklenen kodlar) | Release yoksa kullanıcıya sorar; deploy için eksik Production bilgisi varsa durur ve sorar; Finish gate yoksa kit'in varsayılan gate tablosunu kullanır; zorunlu reviewer yoksa/FAIL/UNCLEAR ise commit durur |
+| `release` | çağrı commit+push yetkisi verir; canlı deploy yalnız `deploy` argümanıyla | Release, Commands, Finish gate, Agents off, `AGENTS.md`/`CLAUDE.md` sınırları, Production (yalnız `deploy` ile: hedef, deploy/durum komutu, sağlık URL'leri ve beklenen kodlar) | Release yoksa kullanıcıya sorar; deploy için eksik Production bilgisi varsa durur ve sorar; Finish gate yoksa kit'in varsayılan gate tablosunu kullanır; zorunlu reviewer yoksa/FAIL/UNCLEAR ise commit durur |
 | `rollback` | canlı geri alma için ayrıca açık onay ister | Production (context, namespace, iş yükü, registry, sağlık URL'leri ve beklenen kodlar, güncelleme stratejisi, rollback/deploy komutu ve kanıt yöntemleri için runbook; bulut CLI kimlik komutu `live-check` üzerinden), Persistence (migrations dizini) | Production veya hedef/sağlık bilgileri eksikse durur; başarılı release, image → kaynak/revision veya uygulanan şema kanıtı eksikse plan engelli, uygulama yok |
 | `live-check` | salt-okuma | Production (context, namespace, durum komutu, bulut CLI kimlik komutu, iş yükü adları, sağlık URL'leri ve beklenen kodlar, runbook) | Production veya zorunlu hedef/sağlık bilgileri eksikse durur ve sorar |
-| `add-migration` | commit/push/deploy/veritabanı yetkisi vermez | Persistence, Conventions, Finish gate, Report language | Persistence yoksa ORM araçlarını bulur, komutu onaylatır; Finish gate yoksa kit'in varsayılan gate tablosunu kullanır; gate belirsizse veya zorunlu review yoksa/FAIL/UNCLEAR ise doğrulandı demez |
-| `verify-change` | commit/push/deploy yetkisi vermez; model de çağırabilir | Commands, Rule docs, Finish gate, Report language | profil yoksa genel kural: koddan çıkarım ve raporda belirtme; Finish gate yoksa kit'in varsayılan gate tablosunu kullanır; zorunlu review yoksa/FAIL/UNCLEAR ise doğrulama engelli |
-| `browser-test` | commit/push/deploy yetkisi vermez; `frontend-browser-tester` agent'ında, sonucu bekleyerek (`background: false`) çalışır | `frontend-browser-tester` satırındaki alanlar | agent'ın davranışı geçerli |
-| `init-profile` | yalnız proje dosyası yazar (profil; istenirse `REVIEW.md`, PR şablonu, `.claude/security-patterns.json`, `.claude/claude-security-guidance.md`); commit/push, plugin kurulumu, ayar değişikliği, proje komutu veya canlı bağlantı yetkisi vermez; secret değeri yazmaz (tek istisna: yalnız yerel dev host'taki atılabilir hesabın, repoda zaten belgeli `Dev app` test parolası, kullanıcı onaylarsa) | mevcut profilin tüm alanları (varsa); şablon skill'in yanındadır | profil yoksa repodan çıkarır ve her alanı kullanıcıya sorar; kullanıcının kabul etmediği parçayı yazmaz; `security-guidance` plugin'i olmayan istemcide desen dosyası yazmaz |
+| `add-migration` | commit/push/deploy/veritabanı yetkisi vermez | Persistence, Conventions, Finish gate, Agents off, Report language | Persistence yoksa ORM araçlarını bulur, komutu onaylatır; Finish gate yoksa kit'in varsayılan gate tablosunu kullanır; gate belirsizse veya zorunlu review yoksa/FAIL/UNCLEAR ise doğrulandı demez |
+| `verify-change` | commit/push/deploy yetkisi vermez; model de çağırabilir | Commands, Rule docs, Finish gate, Agents off, Report language | profil yoksa genel kural: koddan çıkarım ve raporda belirtme; Finish gate yoksa kit'in varsayılan gate tablosunu kullanır; zorunlu review yoksa/FAIL/UNCLEAR ise doğrulama engelli |
+| `browser-test` | commit/push/deploy yetkisi vermez; `frontend-browser-tester` agent'ında, sonucu bekleyerek (`background: false`) çalışır | `frontend-browser-tester` satırındaki alanlar, Agents off | agent'ın davranışı geçerli; `Agents off` agent'ı listeliyorsa test yapmaz, kapalı olduğunu söyler |
+| `init-profile` | yalnız proje dosyası yazar (profil; istenirse `REVIEW.md`, PR şablonu, `.claude/security-patterns.json`, `.claude/claude-security-guidance.md`; `Agents off` yazıldıysa ve kullanıcı isterse `.claude/settings.json` veya `.claude/settings.local.json` içine yalnız `permissions.deny` `Agent(...)` kuralları); commit/push, plugin kurulumu, başka ayar değişikliği, proje komutu veya canlı bağlantı yetkisi vermez; secret değeri yazmaz (tek istisna: yalnız yerel dev host'taki atılabilir hesabın, repoda zaten belgeli `Dev app` test parolası, kullanıcı onaylarsa) | mevcut profilin tüm alanları (varsa); şablon skill'in yanındadır | profil yoksa repodan çıkarır ve her alanı kullanıcıya sorar; kullanıcının kabul etmediği parçayı yazmaz; `security-guidance` plugin'i olmayan istemcide desen dosyası yazmaz |
 | `postmortem` | yalnız postmortem belgesini yazar (taslak onayından sonra); canlı sistemde komut çalıştırmaz, secret veya iş verisi okumaz, commit/push yapmaz | Production (iş yükleri, sağlık URL'leri, runbook, postmortem dizini), Observability, Report language | olay sürüyorsa durur (önce `live-check`/`rollback`); kanıt eksikse kullanıcıdan ister, bilinmeyeni `UNKNOWN`, doğrulanmayanı `HYPOTHESIS` yazar; dizin yoksa yolu sorar (`docs/postmortems/` önerir) |
-| `seo-audit` | salt-okuma; harici yayın/hesap değişikliği veya kod yetkisi vermez | SEO (isteğe bağlı), Report language | alanlar yoksa mevcut kanıtla sınırlı audit; yalnız gereken SEO agent'larını seçer |
-| `aso-audit` | salt-okuma; mağaza konsolu, yayın, deney veya reklam yetkisi vermez | ASO (isteğe bağlı), Report language | alanlar yoksa mevcut kanıtla sınırlı audit; yalnız gereken ASO agent'larını bağımlılık sırasıyla seçer |
+| `seo-audit` | salt-okuma; harici yayın/hesap değişikliği veya kod yetkisi vermez | SEO (isteğe bağlı), Agents off, Report language | alanlar yoksa mevcut kanıtla sınırlı audit; yalnız gereken SEO agent'larını seçer |
+| `aso-audit` | salt-okuma; mağaza konsolu, yayın, deney veya reklam yetkisi vermez | ASO (isteğe bağlı), Agents off, Report language | alanlar yoksa mevcut kanıtla sınırlı audit; yalnız gereken ASO agent'larını bağımlılık sırasıyla seçer |
 | `second-opinion` | dosya/komut yetkisi vermez; model çağırabilir; soru ve agy'nin okuduğu repo dosyaları Google'a (Antigravity CLI) gider; `ask` modunda her çağrıda onay | Second opinion (isteğe bağlı) + kullanıcının `~/.config/kg-devkit/second-opinion` onay dosyası | kullanıcı onayı yoksa, alan yoksa, değer geçersizse veya `AGENTS.md`/`CLAUDE.md` çelişirse `off`: agy hiç çağrılmaz; agy kurulu/oturum açık değilse atlanır |
 | `test-discipline`, `docs-maintenance`, `ops-safety` | yetki vermez; `rules/*.md` kurallarının plugin içindeki karşılığı (üretilir) | yok (repo kuralları ve profil önceliklidir) | genel kurallar geçerli |
 
@@ -76,6 +76,34 @@ Varsayılan gate tablosu `plugins/kg-devkit/references/finish-gate-default.md`, 
 eksik olan değerler eski `Release` girdisinden alınabilir. İki kaynaktaki değerler çelişirse işlem durur.
 Rollback runbook'u başarılı release, image digest → kaynak commit/revision ve uygulanan şema için salt-okunur
 kanıt yöntemlerini belirtir. Git geçmişi tek başına canlı şema veya başarılı rollout kanıtı değildir.
+
+## Agent kapatma (`Agents off`)
+
+Bir projede kullanılmayacak kit agent'ları iki katmanla kapatılır:
+
+1. **Profil alanı** (Claude ve Codex): `- Agents off: frontend-developer, frontend-test-developer (frontend ayrı ekipte)`.
+   Ana oturum bu agent'lara iş vermez, iş ana oturumda kalır. `verify-change`, `release` ve `add-migration` listedeki
+   agent'ı çağırmaz (listedeki zorunlu reviewer engeller, aşağıya bak); `browser-test`, `seo-audit` ve `aso-audit`
+   onu çağırmaz ve atlandığını söyler.
+2. **Zorlama** (yalnız Claude Code): `.claude/settings.json` (takım) veya `.claude/settings.local.json` (yalnız sen)
+   içinde `permissions.deny`. Ad plugin önekiyle yazılır (`kg-devkit:`, `kg-devkit-aso:`, `kg-devkit-seo:`):
+
+   ```json
+   { "permissions": { "deny": ["Agent(kg-devkit:frontend-developer)", "Agent(kg-devkit:frontend-test-developer)"] } }
+   ```
+
+   Claude Code 2.1.352 ile bir kez denendi (`--disallowedTools "Agent(kg-devkit:scope-advisor)"`): çağrı
+   `has been denied by permission rule` hatasıyla reddedildi ve agent, modelin gördüğü agent listesinde yoktu; yani
+   açıklaması bağlama girmez. Codex'te karşılığı yoktur; orada sınır profil satırıyla talimat düzeyindedir.
+
+Kurallar:
+- Gate'in zorunlu kıldığı reviewer (varsayılan tabloda `database-reviewer`, `tenant-security-reviewer`,
+  `api-contract-reviewer`, `dependency-supply-chain-reviewer`) `Agents off` ile gate'ten çıkmaz: listedeyken
+  tetiklenirse çalışamaz sayılır, doğrulama ve commit engellenir. Gate'ten çıkarmak için profile o reviewer'ı içermeyen
+  bir `Finish gate` yazılır. `init-profile` bu birleşimi yazmaz.
+- Tek müşterili projede `tenant-security-reviewer`'ı kapatma, `Tenancy: none` yaz: reviewer kiracı kontrollerini atlar,
+  yetki, sahiplik, injection/XSS ve secret incelemesini sürdürür.
+- ASO veya SEO ekibinin tamamı gereksizse o plugin'i kurma; `Agents off` tek tek agent içindir.
 
 ## Ortak kurallar (tüm agent'lar)
 
@@ -98,8 +126,8 @@ kanıt yöntemlerini belirtir. Git geçmişi tek başına canlı şema veya baş
 
 | Konu | Hangi agent | Ne varsayıyor | Uymuyorsa |
 | --- | --- | --- | --- |
-| Çok kiracılılık | `scope-advisor`, `tenant-security-reviewer` | ürünün birden fazla müşteri/tenant'ı var | `scope-advisor` `NOT-APPLICABLE` döner; `tenant-security-reviewer` düz yetki/sahiplik incelemesine geçer |
-| Koşullu kurallar | `database-reviewer`, `backend-test-developer` | tenancy/soft delete kuralları yalnız profil bildiriyorsa uygulanır | ek işlem gerekmez |
+| Çok kiracılılık | `scope-advisor`, `tenant-security-reviewer` | ürünün birden fazla müşteri/tenant'ı var | profilde `Tenancy: none` yazar (veya kod kiracı göstermez): `scope-advisor` `NOT-APPLICABLE` döner; `tenant-security-reviewer` kiracı kontrollerini atlar, düz yetki/sahiplik ve girdi işleme incelemesine geçer |
+| Koşullu kurallar | `database-reviewer`, `backend-test-developer` | tenancy/soft delete kuralları yalnız profil bildiriyorsa uygulanır; `Tenancy: none` kiracı kurallarını ve kiracılar arası testi kapatır | ek işlem gerekmez |
 | Orkestratör | `devops-engineer`, `devops-operator` | örnekler Kubernetes (`kubectl`); hedef profildeki context/namespace (ikisi de Kubernetes dışında host/proje/stack kabul eder) | profil kullanılan araçları ve hedefi (host/stack) adlandırır; agent profildeki eşdeğer komutları kullanır |
 | Tarayıcı | `frontend-browser-tester` | Claude in Chrome; Codex'te aracı istemcinin keşfiyle bulur | tarayıcı yoksa test yapılamaz, agent bildirir |
 | Hook (ikinci kilit) | tüm oturum (plugin kurulu Claude) | plugin'in `hooks/guard-infra.py` kancası `kubectl/oc` (apply, delete, scale, patch, rollout restart/undo, exec vb.), secret okuma (`get secret -o yaml/json`, bulut secret servisleri, `vault`, `sops`), `helm`, `terraform/tofu`, `docker`/`docker compose`, migration uygulama (`dotnet ef`, Prisma, Alembic, Django, Rails, Flyway…), dağıtım araçları (`helmfile`, `pulumi`, `argocd`, `flux`, `ansible-playbook`…), bulut CLI (`doctl/gcloud/az/oci/aws`) oluşturma/değiştirme/silme/durdurma/dağıtım komutlarını ve `git push --force`, `git reset --hard`, `git clean -f`, secret görünümlü dosyanın `git add` edilmesini kullanıcı onayına düşürür; onay mesajında komutu çalıştıran agent yazar | Codex'te kanca yok; yalnız agent metin kuralları geçerli. Kanca Bash'e bakar; komutlar ana oturumda ve alt-agent'ta aynı kurallarla sorulur, ek olarak bir kit agent'ının içinden gelen `git commit`/`push`/`merge`/`rebase`/`tag`/`cherry-pick`/`revert` de sorulur (ana oturumda sorulmaz). Etkileşimsiz çalışmada (`claude -p`, `dontAsk`) onay isteyen komut reddedilir. Yerel `docker compose` için `KG_GUARD_LOCAL_COMPOSE=allow`, git (agent içi commit/push kuralı dahil)/migration/dağıtım aracı grupları için `KG_GUARD_DISABLE=git,migrate,deploytools` |
@@ -108,7 +136,8 @@ kanıt yöntemlerini belirtir. Git geçmişi tek başına canlı şema veya baş
 ## Yeni projeye başlarken kontrol listesi
 
 1. `AGENTS.md` içine `## Project profile` ekle ([şablon](project-profile-template.md)); kullanılmayan alanı sil.
-2. Tek müşterili projede `Scope mechanisms` yazma (scope-advisor durur).
+2. Tek müşterili projede `Tenancy: none` yaz, `Scope mechanisms` yazma (scope-advisor durur, kiracı kontrolleri atlanır).
+   Kullanmayacağın agent varsa `Agents off` yaz ve Claude'da deny kuralıyla zorla ([Agent kapatma](#agent-kapatma-agents-off)).
 3. Canlı ortam işleri için `Production` ve `Hard limits` doldur; yoksa devops agent'ları canlıya dokunmaz.
 4. Tarayıcı testi için `Dev app` (url + localhost test login) ve start/status komutlarını yaz.
 5. Güvenmediğin repoda agent çalıştırma: agent'lar `AGENTS.md` talimatlarına uyar.

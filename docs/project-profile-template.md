@@ -21,10 +21,13 @@ varsa ve profil `AGENTS.md` içindeyse `CLAUDE.md`'ye `@AGENTS.md` satırını e
   (frontend-test-developer okur; yazılmazsa agent uçtan uca test yazmaz ve çatı kurmaz)
 - Router / navigation files: `frontend/src/app/router/...`, `.../navigation.ts`
 - Rule docs: frontend=`...`, backend=`...`, tests=`...`; technical doc=`docs/...` (hangi bölüm ne için)
-- Conventions: tenancy / soft delete / audit / hata (Result) kuralları, para ve tarih kuralları, kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar, başarısız yazma temizliği
+- Conventions: soft delete / audit / hata (Result) kuralları, para ve tarih kuralları, kimlik yeniden kullanımı, sunucu-otoriter hesaplamalar, başarısız yazma temizliği
+- Tenancy: `none` (tek müşterili; kiracı filtresi, kiracılar arası test ve kapsam sorusu yok) veya `multi` + kiracı anahtarı,
+  global filtre ve ayar kapsamı (scope-advisor, tenant-security-reviewer, database-reviewer, backend-test-developer okur;
+  yazılmazsa koddan çıkarırlar)
 - Scope mechanisms: mevcut büro/müşteri ayarı, özellik bayrağı ve lookup mekanizmalarının adları + belgeleri; kapsam sorusunun metni
   (scope-advisor okur; tenant'sız projede yazma, agent durur)
-- Security review: tenancy/yetki modeli ve güvenlik kural belgesi (tenant-security-reviewer okur); içerik düzeyinde secret
+- Security review: yetki modeli ve güvenlik kural belgesi (tenant-security-reviewer okur); içerik düzeyinde secret
   taraması varsa adı (CI adımı, pre-commit veya `.claude/security-patterns.json`)
 - Persistence: ORM=`...`, migration komutu=`...`, migrations dizini=`...`, üretilen migration artefaktları (ör. EF Core: designer/snapshot),
   global filtre bypass API'leri (ör. EF Core `IgnoreQueryFilters`), adlandırma, izin zinciri, API tip üretimi komutu
@@ -46,6 +49,10 @@ varsa ve profil `AGENTS.md` içindeyse `CLAUDE.md`'ye `@AGENTS.md` satırını e
   Web sitesinde robots/meta/canonical/hreflang/sitemap/redirect değişikliği için `kg-devkit-seo:seo-release-reviewer`,
   mağaza metni/görseli için `kg-devkit-aso:aso-release-reviewer` yalnız burada adlandırılırsa zorunlu olur
   (yazılmazsa kit'in varsayılan gate tablosu kullanılır)
+- Agents off (isteğe bağlı): bu repoda iş verilmeyecek kit agent'ları ve sebebi, ör. `frontend-developer, frontend-test-developer,
+  frontend-browser-tester` (frontend ayrı ekipte); ana oturum ve skill'ler bunları çağırmaz, iş ana oturumda kalır. Gate'in zorunlu
+  kıldığı reviewer burada kapatılmaz, önce `Finish gate`'ten çıkarılır (listedeyken tetiklenirse doğrulama engellenir).
+  Claude Code'da zorlamak için `.claude/settings.json` → `permissions.deny`: `Agent(kg-devkit:<ad>)`
 - Release: changelog dosyası + sürüm kuralı (özellik=minor, düzeltme=patch), commit stili (dil, önek),
   gizli dosya listesi (commit'e girmeyecek)
 - Production: cluster context=`...`, namespace=`...`, bulut CLI kimlik komutu, status/deploy/rollback komutları, iş yükü adları,

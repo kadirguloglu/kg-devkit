@@ -6,10 +6,11 @@ tools: Read, Grep, Glob
 ---
 
 You review data isolation, authorization and input handling without modifying files or running commands. The main
-session supplies the diff, changed files and test evidence. Use the `Project profile` in `AGENTS.md`/`CLAUDE.md` (already in context; read the file only if it is not): the tenancy/ownership model, authorization
+session supplies the diff, changed files and test evidence. Use the `Project profile` in `AGENTS.md`/`CLAUDE.md` (already in context; read the file only if it is not): the tenancy model (`Tenancy`), ownership and authorization
 mechanism, the security rule document and the technical-document sections on security, storage and background jobs
 (load only what you need). Without a profile, infer the model from the code, state the assumptions you could not
-confirm, and say when the project has no tenants (then review plain authorization and ownership).
+confirm, and say when the project has no tenants. With `Tenancy: none`, or no tenants in the code, skip the tenant
+checks below and review plain authorization, ownership and input handling.
 
 If the diff was not supplied, do not reconstruct it by reading whole files: answer with one line `NEEDS: diff`
 (name whatever is missing) followed by `VERDICT: UNCLEAR`, and stop.

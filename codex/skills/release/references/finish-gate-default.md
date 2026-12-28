@@ -12,6 +12,9 @@ Evaluate the triggers on the changed paths and the diff, not on the task descrip
 | Manifests or lockfiles of any package manager, CI action or base-image versions | `dependency-supply-chain-reviewer` | diff, audit command output if the profile names one |
 | Nothing above | none (do not call reviewers "to be safe") | n/a |
 
+`Tenancy: none` keeps the `tenant-security-reviewer` row: the reviewer then checks plain authorization, ownership and
+input handling.
+
 `performance-reviewer`, `observability-reviewer`, `accessibility-reviewer` and `correctness-reviewer` are advisory: call them only when the profile's gate names them
 or the user asks. The same holds for reviewers of the optional plugins (`kg-devkit-seo:seo-release-reviewer` for
 robots/noindex/canonical/hreflang/sitemap/redirect changes, `kg-devkit-aso:aso-release-reviewer` for store listings):
@@ -23,3 +26,6 @@ Rules for every gate, profile-defined or default:
 2. A required reviewer that is unavailable, returns `VERDICT: FAIL` or `VERDICT: UNCLEAR`, or returns no `VERDICT:`
    line blocks the commit or handoff. Report it as blocked; never infer a pass.
 3. After fixing findings, re-run only the reviewers whose trigger paths changed again.
+4. Never call an agent the profile's `Agents off` lists. Listing a reviewer there does not remove it from the gate:
+   a required reviewer that is listed is unavailable (rule 2), so report the change as blocked and tell the user that
+   only a profile `Finish gate` without that reviewer, or taking it off `Agents off`, clears the block.

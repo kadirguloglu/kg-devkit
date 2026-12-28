@@ -62,8 +62,9 @@ bağlı agent TOML'unu yüklemediği için agent'lar kopyalanır: `git pull` son
     `seo-release-reviewer`.
 
   Riskli işler için `devops-operator`, `database-reviewer`,
-  `tenant-security-reviewer`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`, `seo-release-reviewer` ve `aso-release-reviewer` `opus`, diğerleri `sonnet` modelini kullanır. `tenant-security-reviewer` ve `scope-advisor`
-  çok kiracılı projeler içindir (tek müşterili projede `scope-advisor` `NOT-APPLICABLE` döner). Ayrıntı: [agent gereksinimleri](docs/agent-requirements.md).
+  `tenant-security-reviewer`, `api-contract-reviewer`, `dependency-supply-chain-reviewer`, `seo-release-reviewer` ve `aso-release-reviewer` `opus`, diğerleri `sonnet` modelini kullanır. `scope-advisor`
+  çok kiracılı projeler içindir. Tek müşterili projede profile `Tenancy: none` yazılır: `scope-advisor` `NOT-APPLICABLE` döner,
+  `tenant-security-reviewer` kiracı kontrollerini atlar, yetki ve girdi işleme incelemesini sürdürür. Ayrıntı: [agent gereksinimleri](docs/agent-requirements.md).
 - **Skill'ler:** yalnız açıkça çağrılanlar `browser-test`, `add-migration`, `release`, `rollback`, `live-check`, `init-profile`, `postmortem`; `verify-change`
   yetki vermediği için model iş bitiminde kendiliğinden de çağırabilir. Reviewer tetikleme profilin `Finish gate` alanından,
   o yoksa kit'in varsayılan tablosundan (`references/finish-gate-default.md`) gelir. `second-opinion` belirsiz bir kararda
@@ -83,7 +84,7 @@ bağlı agent TOML'unu yüklemediği için agent'lar kopyalanır: `git pull` son
   korumaları (`deny` kuralları, sandbox, süzülmüş ortam, değişiklik kontrolü) dışında çalışır.
 - **Kurulum ve olay sonrası:** `/kg-devkit:init-profile` plugin kurulduktan sonra projeyi araştırır, alanları sorar ve `## Project profile`
   bölümünü yazar; istenirse yerleşik incelemenin okuduğu `REVIEW.md`'yi, PR şablonunu ve resmî `security-guidance` plugin'i için
-  `.claude/security-patterns.json` başlangıç desenlerini (ve profilde güvenlik kural belgesi varsa `.claude/claude-security-guidance.md` özetini) de üretir (plugin kurmaz, ayar değiştirmez, commit atmaz; kit'in kancası dosya
+  `.claude/security-patterns.json` başlangıç desenlerini (ve profilde güvenlik kural belgesi varsa `.claude/claude-security-guidance.md` özetini) de üretir (plugin kurmaz, commit atmaz; ayar dosyasına yalnız `Agents off` için ve kullanıcı isterse `permissions.deny` `Agent(...)` kuralı yazar; kit'in kancası dosya
   içeriğine bakmadığı için içerik düzeyinde secret uyarısı bu plugin'den, engelleyici kontrol projenin CI'ından gelir).
   `/kg-devkit:postmortem` hafifletilmiş bir olay için suçlamasız postmortem taslağı yazar: zaman çizelgesi, etki, kök neden ve
   aksiyonlar yalnız kanıttan çıkar, canlı sisteme dokunmaz ([şablon](plugins/kg-devkit/references/postmortem-template.md)).
@@ -120,6 +121,11 @@ bağlı agent TOML'unu yüklemediği için agent'lar kopyalanır: `git pull` son
 
 Agent'ları ana oturum görev devrederken veya sen adıyla isteyince çalıştırır; hiçbiri başka agent başlatmaz, commit/push yapmaz.
 "Gate" profilin `Finish gate` alanıdır; alan yoksa kit'in varsayılan tablosu geçerlidir. Ayrıntı ve profil alanları: [agent gereksinimleri](docs/agent-requirements.md).
+
+Bir projede kullanılmayacak agent'lar profilin `Agents off` alanıyla kapatılır (ör. `frontend-developer, frontend-test-developer`):
+ana oturum ve skill'ler onlara iş vermez. Claude Code'da `.claude/settings.json` içindeki `permissions.deny` girdisi
+(`Agent(kg-devkit:<ad>)`) bunu zorlar; agent modelin listesinden de çıkar. Gate'in zorunlu kıldığı reviewer bu yolla
+kapatılmaz, önce `Finish gate`'ten çıkarılır. Ayrıntı: [agent kapatma](docs/agent-requirements.md#agent-kapatma-agents-off).
 
 ### Çekirdek agent'lar (`kg-devkit`)
 

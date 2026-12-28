@@ -25,6 +25,8 @@ block work.
      evidence and the analyst's experiment plan if one was made. Its `VERDICT: FAIL` or `VERDICT: UNCLEAR` blocks
      publication advice; fix inside the drafts and re-run only the reviewer.
    Do not run the whole team for a narrow question; a single deliverable goes straight to its specialist.
+   Never call a specialist the profile's `Agents off` lists; name it in the report as skipped and the part of the
+   audit left uncovered (a listed `aso-release-reviewer` means no publication advice).
 4. Give each specialist the same relevant profile context and a bounded packet: question, platform, country and
    language, evidence file paths, limits and requested output. Do not make them repeat collection already done.
 5. Consolidate duplicates and conflicts against evidence, by platform and market. Mark observations, hypotheses and

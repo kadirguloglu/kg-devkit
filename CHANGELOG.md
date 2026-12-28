@@ -4,6 +4,25 @@ Sürümler `main`'e her push'ta otomatik artar (`bump-version.yml`): varsayılan
 ile seviye seçilir; aynı commit ilk `## Yayınlanmadı` başlığını sürüm başlığına çevirir. Bu dosya kullanıcıya dönük etkiyi özetler; taslağı `kit-release-notes` agent'ı çıkarır
 (bkz. [docs/inventory.md](docs/inventory.md)). Kategoriler: **Kırıcı**, **Eklenen**, **Değişen**, **Düzeltilen**, **Doküman/Altyapı**.
 
+## Yayınlanmadı
+- **Eklenen:** Profil şablonuna isteğe bağlı `Agents off` alanı: bir projede kullanılmayacak kit agent'ları (ör.
+  `frontend-developer, frontend-test-developer, frontend-browser-tester`). Ana oturum bu agent'lara iş vermez;
+  `verify-change`, `release`, `add-migration`, `browser-test`, `seo-audit` ve `aso-audit` listedeki agent'ı çağırmaz;
+  son üçü atlandığını raporlar. Claude Code'da zorlamak için `.claude/settings.json` (veya `.claude/settings.local.json`) içinde
+  `permissions.deny`: `Agent(kg-devkit:<ad>)`; bu kural çağrıyı reddeder ve agent'ı modelin listesinden çıkarır (Claude
+  Code 2.1.352 ile denendi). Codex'te yalnız profil satırı geçerlidir. Gate'in zorunlu kıldığı reviewer bu alanla gate'ten
+  çıkmaz: listedeyken tetiklenirse doğrulama ve commit engellenir; çıkarmak için o reviewer'ı içermeyen bir `Finish gate`
+  yazılır.
+- **Eklenen:** Profil şablonuna `Tenancy: none | multi` alanı. `none` ile `scope-advisor` `NOT-APPLICABLE` döner,
+  `tenant-security-reviewer` kiracı kontrollerini atlayıp yetki, sahiplik ve girdi işleme incelemesini sürdürür,
+  `database-reviewer` kiracı kurallarını, `backend-test-developer` kiracılar arası testi atlar. Alan yoksa davranış
+  değişmez (koddan çıkarım). Kiracı modeli artık `Conventions` ve `Security review` yerine bu alanda yazılır.
+- **Değişen:** `/kg-devkit:init-profile` tek müşterili repoya `Tenancy: none` yazar, kapatılacak agent'ları bir kez sorar
+  (gate'in zorunlu reviewer'ını listeye koymaz) ve eşleşen deny kurallarını gösterir; ayar dosyasına yalnız kullanıcı
+  isterse yazar.
+- **Doküman/Altyapı:** `docs/agent-requirements.md`'ye "Agent kapatma" bölümü; yeni eval vakası `agents-off-respected`
+  (çekirdek 13, toplam 27 vaka).
+
 ## 2.1.0 – 2026-12-21 ([#36](https://github.com/kadirguloglu/kg-devkit/pull/36))
 - **Eklenen:** `/kg-devkit:init-profile` skill'i (yalnız kullanıcı çağırır): projeyi salt-okuma araştırır, ilgili her alanı
   sorar ve `## Project profile` bölümünü yazar; kopyala-yapıştır prompt'un plugin içindeki karşılığıdır. İstenirse üç

@@ -15,7 +15,7 @@ Claude'da üç plugin aynı marketplace'ten ayrı kurulur ve aynı sürümü ta�
 | Skill (14) | `plugins/kg-devkit/skills/*/SKILL.md` (9 iş akışı + kurallardan üretilen 3 disiplin skill'i), `plugins/kg-devkit-seo/skills/seo-audit/`, `plugins/kg-devkit-aso/skills/aso-audit/` | plugin, `/<plugin>:<ad>` | `codex/skills/*` → `~/.agents/skills` (symlink), `$<ad>`; skill klasöründeki yardımcı dosya (ör. `second_opinion.py`, `init-profile` şablonları) SKILL.md'nin yanına kopyalanır |
 | Ortak referans (7) | `plugins/kg-devkit/references/*.md` (3), `plugins/kg-devkit-seo/references/` (`seo-report-contract.md`, `seo-evidence-collection.md`), `plugins/kg-devkit-aso/references/` (`aso-report-contract.md`, `aso-evidence-collection.md`) | skill'ler ve agent'lar `${CLAUDE_PLUGIN_ROOT}/references/...` yoluyla okur | skill'in `references/` klasörüne kopyalanır; agent'ın andığı SEO/ASO sözleşmesi Codex TOML'unun sonuna eklenir |
 | Kanca (4 betik, 4 olay) | `plugins/kg-devkit/hooks/` | çekirdek plugin ile gelir; sonuç satırı kancası `kg-devkit-aso:`/`kg-devkit-seo:` agent'larını da kapsar | yok |
-| Davranış testi (26 vaka) | `plugins/kg-devkit/evals/` (12), `plugins/kg-devkit-seo/evals/` (9), `plugins/kg-devkit-aso/evals/` (5) | `claude plugin eval` (elle veya `.github/workflows/eval.yml`, elle tetiklenir) | yok |
+| Davranış testi (27 vaka) | `plugins/kg-devkit/evals/` (13), `plugins/kg-devkit-seo/evals/` (9), `plugins/kg-devkit-aso/evals/` (5) | `claude plugin eval` (elle veya `.github/workflows/eval.yml`, elle tetiklenir) | yok |
 | Kural (3) | `rules/*.md` (tek kaynak) | plugin içinde disiplin skill'i olarak; isteğe bağlı `~/.claude/rules` symlink | disiplin skill'leri olarak (`$test-discipline` vb.) |
 | Repo bakım agent'ı (4) | `.claude/agents/*.md` | yalnız bu repoda | `.codex/agents/*.toml`, yalnız bu repoda |
 | Repo bakım kancası | `.claude/settings.json`, `.claude/hooks/kit-review-gate.py` | yerel `Stop` kancası | `.codex/hooks.json`, `.codex/hooks/kit-review-gate.py` |
@@ -86,7 +86,15 @@ yeteneğiyle aynı sonucu üretiyor (`Δ` ≈ 0 ve elle karşılaştırmada fark
   karşılaştırması kullanır. Deploy/sağlık değerleri `Production`'dan, migration dizini `Persistence`'dan okunur;
   eski `Release` deploy/sağlık değerleri yalnız Production'da eksikse kullanılır, çelişkide işlem durur.
 - **Kapsam:** `scope-advisor` tek müşterili projede `NOT-APPLICABLE` döner ve durur; `tenant-security-reviewer` kiracı yoksa
-  durmaz, düz yetki/sahiplik incelemesine geçer.
+  durmaz, düz yetki/sahiplik incelemesine geçer. Kiracı durumu profilde açık bir alandır (`Tenancy: none | multi`): alanın
+  yazılmaması "doldurulmadı" ile "geçerli değil"i ayırt etmiyordu, bu yüzden `init-profile` tek müşterili repoya `none` yazar.
+- **Agent kapatma:** kullanıcılar bazı agent'ların kendi projelerinde hiç çalışmamasını istedi (ör. frontend ayrı ekipte).
+  Tercih profilin `Agents off` alanıdır (Claude ve Codex okur, skill'ler uyar); Claude Code'da istemcinin kendi
+  `permissions.deny` `Agent(<plugin>:<ad>)` kuralı zorlar. Kit kendi kancasını yazmaz: yerleşik kural hem çağrıyı reddeder
+  hem agent'ı modelin listesinden çıkarır (Claude Code 2.1.352, bir kez `--disallowedTools` ile denendi), Markdown profili
+  kancada ayrıştırmak ise kırılgan olurdu. Gate'in zorunlu reviewer'ı `Agents off` ile gate'ten çıkmaz (listedeyse
+  çalışamaz sayılır ve engeller); gate'in tek kaynağı `Finish gate` kalır, güvenlik incelemesi sessizce düşmez.
+  Kiracısızlık bir kapatma nedeni değildir: o durum `Tenancy: none` ile söylenir.
 - **Otomatik sürüm:** `main`'e her push'ta `.github/workflows/bump-version.yml`, `scripts/bump-version.py` ile
   `plugins/*/.claude-plugin/plugin.json` içindeki ortak sürümü (üç plugin birlikte) artırıp `chore(release): vX.Y.Z` commit'i atar. Varsayılan
   patch; birleştirme/commit mesajında `[minor]` veya `[major]` varsa o seviye. Aynı commit `CHANGELOG.md`'deki ilk `## Yayınlanmadı`

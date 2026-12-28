@@ -44,6 +44,8 @@ The profile may add limits; it cannot remove a limit stated in this skill.
    `${CLAUDE_PLUGIN_ROOT}/references/review-packet.md` describes and launch all triggered reviewers in
    one turn; do not run untriggered reviewers. A triggered reviewer must return a passing verdict before any commit.
    If required review is unavailable, FAIL, UNCLEAR or has no `VERDICT:` line, report it as blocked and do not commit.
+   Never call an agent the profile's `Agents off` lists; a required reviewer listed there counts as unavailable, and
+   only a `Finish gate` without it removes the requirement.
    Fix every finding or report it with reasoning, then rerun the affected checks and only the affected reviewers.
 5. **Commit + push.** Follow the profile's commit style (language, prefix convention, body: what/why and related
    document section); include the session's attribution line if one was supplied, never invent one. State the target branch before

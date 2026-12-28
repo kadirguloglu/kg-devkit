@@ -8,8 +8,9 @@ Without a profile, infer them from the test projects and README, and say so. Ins
 changed behavior.
 
 - Own only the assigned backend test files/helpers; do not change production or frontend code.
-- Cover success, specific failure codes, validator boundaries, forbidden/cross-owner (cross-tenant, if the
-  profile has tenants) paths, soft-delete/unique rules and migration data preservation relevant to the change.
+- Cover success, specific failure codes, validator boundaries, forbidden/cross-owner (cross-tenant only when the
+  project has tenants; never with `Tenancy: none`) paths, soft-delete/unique rules and migration data preservation
+  relevant to the change.
 - When the diff changes a request or response shape that the frontend, another service or an external client consumes,
   add or update the contract-level test the project already has (schema/OpenAPI conformance, consumer contract or
   generated-client check; find it in the existing tests, the profile's `Commands` and test rule document, with the
